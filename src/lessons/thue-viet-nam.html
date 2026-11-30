@@ -1,0 +1,136 @@
+<h2>Ba lớp yêu cầu khi triển khai ở Việt Nam</h2>
+<table>
+<tr><th>Lớp</th><th>Nội dung</th><th>SAP đáp ứng bằng</th></tr>
+<tr><td>Chế độ kế toán</td><td>Hệ thống tài khoản, chứng từ, sổ kế toán, báo cáo tài chính theo chế độ kế toán doanh nghiệp của Bộ Tài chính</td><td>Chart of accounts / alternative account, ledger, financial statement version, báo cáo tuỳ chỉnh</td></tr>
+<tr><td>Thuế</td><td>VAT đầu vào / đầu ra, thuế nhà thầu, TNDN, kê khai</td><td>Tax procedure, tax code, withholding tax, báo cáo thuế</td></tr>
+<tr><td>Hoá đơn điện tử</td><td>Lập, ký, gửi cơ quan thuế cấp mã, nhận hoá đơn đầu vào</td><td>Tích hợp với nhà cung cấp dịch vụ hoá đơn điện tử, hoặc SAP Document and Reporting Compliance qua đối tác</td></tr>
+</table>
+<aside class="warn"><p>Văn bản pháp luật thay đổi thường xuyên. Bài này nêu khung để thiết kế. Trước khi chốt cấu hình, luôn đối chiếu văn bản gốc hiện hành và xác nhận với kế toán trưởng / tư vấn thuế của doanh nghiệp. Consultant không tự diễn giải luật thuế.</p></aside>
+
+<h2>Chế độ kế toán: Thông tư 99/2025 thay Thông tư 200</h2>
+<p>Bộ Tài chính ban hành <b>Thông tư 99/2025/TT-BTC</b> (ngày 27/10/2025) hướng dẫn chế độ kế toán doanh nghiệp, có hiệu lực từ <b>01/01/2026</b>, áp dụng cho năm tài chính bắt đầu từ ngày đó, thay thế Thông tư 200/2014/TT-BTC (một số nội dung chuyển tiếp theo quy định của thông tư). Với dự án SAP, điều này nghĩa là:</p>
+<ul>
+<li>Rà lại <b>danh mục tài khoản</b>: tài khoản thêm / bỏ / đổi tên / đổi nội dung → cập nhật mapping operating ↔ VAS, OBYC, VKOA, AO90, tax account... nếu operating CoA chính là VAS.</li>
+<li>Rà lại <b>mẫu báo cáo tài chính</b> (financial statement version, báo cáo tuỳ chỉnh) và mẫu chứng từ, sổ.</li>
+<li>Kế hoạch chuyển đổi: thời điểm áp dụng (đầu năm tài chính), xử lý số dư chuyển sang tài khoản mới, so sánh số liệu năm trước trên báo cáo.</li>
+</ul>
+<p>Nguồn tóm tắt điểm mới đáng tin cậy: bài phân tích của <a href="https://kpmg.com/vn/vi/home/phan-tich-chuyen-sau/2025/11/key-changes-in-vietnamese-accounting-system-for-enterprises.html" target="_blank" rel="noopener">KPMG Việt Nam</a>, <a href="https://www.forvismazars.com/vn/vi/n-ph-m-s-ki-n/c-p-nh-t-v-vi-t-nam/b-n-tin-thong-bao-chuyen-mon/b-n-tin-v-k-toan/c-p-nh-t-chinh-thong-t-99-2025-tt-btc" target="_blank" rel="noopener">Forvis Mazars</a>, và văn bản gốc trên các cổng văn bản pháp luật.</p>
+
+<h3>Thiết kế chart of accounts đáp ứng VAS</h3>
+<table>
+<tr><th>Mô hình</th><th>Cách làm</th><th>Hợp với</th></tr>
+<tr><td>A. Operating CoA = VAS mở rộng</td><td>Tài khoản 8 số bắt đầu bằng số hiệu VAS (1121xxxx). Báo cáo VAS đọc trực tiếp</td><td>Doanh nghiệp Việt Nam</td></tr>
+<tr><td>B. Operating CoA tập đoàn + country CoA VAS</td><td>Mỗi GL có alternative account number (VAS). Báo cáo VAS đọc theo country CoA. Yêu cầu mapping n:1 (nhiều tài khoản tập đoàn → một VAS), và tách tài khoản khi một tài khoản tập đoàn cần map vào hai VAS</td><td>Công ty con của tập đoàn nước ngoài</td></tr>
+<tr><td>C. Thêm ledger VAS</td><td>Leading ledger theo chuẩn tập đoàn, ledger 2L cho các khác biệt định giá (khấu hao, dự phòng)</td><td>Khi khác biệt không chỉ là tên tài khoản mà là số tiền</td></tr>
+</table>
+
+<h3>Báo cáo tài chính và sổ</h3>
+<ul>
+<li><b>Bảng cân đối kế toán, báo cáo kết quả kinh doanh</b>: financial statement version (<code>OB58</code>) có thể dựng theo mẫu, nhưng thường phải xử lý tài khoản lưỡng tính (131, 331 dư Nợ / dư Có trình bày hai bên) theo từng đối tượng, nên đa số dự án <b>phát triển báo cáo</b> theo mẫu B01, B02.</li>
+<li><b>Báo cáo lưu chuyển tiền tệ</b> (trực tiếp / gián tiếp): cần quy tắc phân loại dòng tiền (theo tài khoản đối ứng, flow type, hoặc mã dòng tiền gán khi hạch toán), gần như luôn phải phát triển.</li>
+<li><b>Sổ nhật ký chung, sổ cái, sổ chi tiết</b>: báo cáo tuỳ chỉnh từ ACDOCA / BSEG, có tài khoản đối ứng (SAP không lưu "tài khoản đối ứng" từng dòng như phần mềm Việt Nam, phải suy ra từ các dòng cùng chứng từ: đây là điểm khó khi viết spec).</li>
+</ul>
+<aside class="real"><p>"Tài khoản đối ứng" là yêu cầu gần như mọi kế toán Việt Nam đặt ra và là nguồn tranh cãi lớn. Chứng từ SAP nhiều dòng Nợ nhiều dòng Có không có cặp đối ứng tự nhiên. Spec phải quy định quy tắc ghép (theo tỷ lệ, theo dòng lớn nhất, hoặc tách chứng từ ngay khi hạch toán để luôn một Nợ một Có). Thống nhất sớm với kế toán trưởng.</p></aside>
+
+<h2>Thuế GTGT trên SAP</h2>
+<h3>Tax procedure và tax code</h3>
+<ul>
+<li>Mỗi quốc gia gán một <b>tax procedure</b> (<code>OBBG</code>), định nghĩa ở <code>OBQ3</code>: danh sách condition type thuế và account key (<code>VST</code> đầu vào, <code>MWS</code> đầu ra, <code>NAV</code>/<code>NVV</code> không được khấu trừ).</li>
+<li><b>Tax code</b> (<code>FTXP</code>): mã 2 ký tự, loại đầu vào (V) / đầu ra (A), thuế suất.</li>
+<li><b>Tax account</b> (<code>OB40</code>): account key → GL (13311, 33311...).</li>
+<li>GL account có <b>tax category</b> (<code>&lt;</code> chỉ đầu vào, <code>&gt;</code> chỉ đầu ra, <code>*</code> mọi loại, hoặc một mã cụ thể) và "posting without tax allowed".</li>
+</ul>
+<table>
+<tr><th>Mã ví dụ</th><th>Ý nghĩa</th></tr>
+<tr><td><code>V0</code> / <code>A0</code></td><td>Thuế suất 0% (đầu vào / đầu ra, ví dụ xuất khẩu)</td></tr>
+<tr><td><code>V5</code> / <code>A5</code></td><td>5%</td></tr>
+<tr><td><code>V8</code> / <code>A8</code></td><td>8% (mức giảm tạm thời theo nghị quyết, kiểm tra thời hạn và danh mục hàng hoá áp dụng hiện hành)</td></tr>
+<tr><td><code>V1</code> / <code>A1</code></td><td>10%</td></tr>
+<tr><td><code>VK</code> / <code>AK</code></td><td>Không chịu thuế (để vẫn lên bảng kê với cột riêng)</td></tr>
+<tr><td><code>VN</code></td><td>Đầu vào không được khấu trừ (tính vào chi phí / giá vốn)</td></tr>
+</table>
+<aside class="tip"><p>Khi thuế suất thay đổi theo thời gian (như giảm 10% xuống 8%), <b>tạo tax code mới</b> thay vì sửa thuế suất của mã cũ: chứng từ cũ vẫn phải hiển thị và báo cáo theo thuế suất cũ. Đồng thời cập nhật tax code mặc định trong điều kiện tìm thuế của SD (MWST) và MM, và thông báo người dùng.</p></aside>
+
+<h3>Thuế đầu vào trên PO / MIRO</h3>
+<p>Tax code có thể đề xuất từ info record / PO (tax indicator), người dùng MIRO kiểm tra theo hoá đơn thật. Hàng nhập khẩu: VAT nhập khẩu nộp theo tờ khai hải quan, thường hạch toán bằng MIRO planned delivery cost cho hải quan (thuế nhập khẩu vào giá vốn) và FI cho VAT nhập khẩu (vào 1331), tuỳ thiết kế.</p>
+
+<h3>Báo cáo thuế</h3>
+<ul>
+<li>Báo cáo thuế chuẩn <code>S_ALR_87012357</code> (Advance Return for Tax on Sales/Purchases) cho dữ liệu nền.</li>
+<li>Tờ khai GTGT và bảng kê theo mẫu của cơ quan thuế thường được lập bằng phần mềm kê khai (HTKK / eTax) từ file xuất SAP. Spec báo cáo cần: số hoá đơn, ký hiệu, ngày, MST người bán / người mua, giá trị chưa thuế, thuế suất, tiền thuế. Đảm bảo các trường này có trong chứng từ SAP (Reference, trường tuỳ chỉnh cho ký hiệu, MST trên BP).</li>
+<li>Hoá đơn một lần cho khách vãng lai (không có BP riêng): dùng one-time customer / vendor (account group CPD) và nhập MST, tên, địa chỉ trên chứng từ.</li>
+</ul>
+
+<h2>Hoá đơn điện tử</h2>
+<p>Doanh nghiệp bắt buộc dùng hoá đơn điện tử theo Nghị định 123/2020/NĐ-CP (đã được sửa đổi, bổ sung, trong đó có Nghị định 70/2025/NĐ-CP) và hướng dẫn của Bộ Tài chính. Với SAP, đầu ra thường là luồng:</p>
+<fig type="seq" caption="Luồng hoá đơn điện tử đầu ra điển hình">
+actors: [go] SAP S/4HANA, [ext] Nhà cung cấp HĐĐT, [ext] Cơ quan thuế, [fe] Khách hàng
+SAP S/4HANA -> SAP S/4HANA: Billing / FB70 tạo chứng từ
+SAP S/4HANA -> Nhà cung cấp HĐĐT: dữ liệu hoá đơn (API / file)
+Nhà cung cấp HĐĐT -> Cơ quan thuế: ký số, gửi xin cấp mã
+Cơ quan thuế --> Nhà cung cấp HĐĐT: mã của cơ quan thuế
+Nhà cung cấp HĐĐT --> SAP S/4HANA: số hoá đơn, ký hiệu, mã tra cứu
+SAP S/4HANA -> SAP S/4HANA: ghi số hoá đơn vào chứng từ (XBLNR / trường tuỳ chỉnh)
+Nhà cung cấp HĐĐT -> Khách hàng: gửi hoá đơn (email / cổng tra cứu)
+</fig>
+<ul>
+<li>Cách tích hợp: (1) add-on / interface tự phát triển gọi API của nhà cung cấp hoá đơn điện tử (VNPT, Viettel, MISA, FPT, BKAV...), (2) giải pháp của đối tác SAP tích hợp với <b>SAP Document and Reporting Compliance</b>. Chọn phương án là quyết định kiến trúc lớn, thường do BA + kiến trúc sư giải pháp đề xuất.</li>
+<li>Spec cần: thời điểm phát hành (khi billing, hay khi kế toán duyệt), xử lý hoá đơn điều chỉnh / thay thế, hoá đơn bị cơ quan thuế từ chối, hoá đơn nhiều thuế suất, tiền tệ ngoại tệ, đơn vị tính, tên hàng tiếng Việt dài, trường hợp hệ thống nhà cung cấp lỗi.</li>
+<li>Hoá đơn đầu vào: nhận XML, đối chiếu với dữ liệu MIRO / FB60, kiểm tra hoá đơn hợp lệ trên cổng cơ quan thuế. Nhiều doanh nghiệp dùng công cụ bên ngoài để quản lý hoá đơn đầu vào rồi tích hợp.</li>
+</ul>
+
+<h2>Những điểm đặc thù khác</h2>
+<table>
+<tr><th>Điểm</th><th>Lưu ý trên SAP</th></tr>
+<tr><td>VND không có số lẻ</td><td>Làm tròn khi chia (thuế, phân bổ, giá đơn vị), chênh lệch làm tròn cần tài khoản riêng. Giá đơn vị có thể cần nhiều chữ số thập phân: dùng price unit (giá cho 1.000 đơn vị)</td></tr>
+<tr><td>Số tiền bằng chữ</td><td>Mẫu in cần hàm đọc số tiền bằng chữ tiếng Việt (function <code>SPELL_AMOUNT</code> không hỗ trợ tốt tiếng Việt, thường viết riêng)</td></tr>
+<tr><td>Font tiếng Việt</td><td>Mẫu in Adobe / Smart Forms cần font Unicode hỗ trợ đầy đủ dấu</td></tr>
+<tr><td>Chi nhánh hạch toán phụ thuộc kê khai thuế riêng</td><td>Business place / section code (phân tách theo nơi kê khai), hoặc profit center + báo cáo theo địa phương</td></tr>
+<tr><td>Thuế nhà thầu nước ngoài</td><td>Extended withholding tax (bài {{n:phai-tra}})</td></tr>
+<tr><td>Thuế TNDN tạm nộp quý</td><td>Bút toán thủ công theo tờ khai, thường không tự động</td></tr>
+<tr><td>Dự phòng (hàng tồn kho, nợ khó đòi, đầu tư)</td><td>Báo cáo hỗ trợ tính + bút toán điều chỉnh, có thể chỉ ở ledger VAS</td></tr>
+<tr><td>Country version Việt Nam</td><td>Kiểm tra SAP Help, mục "Country/Region-Specific Functions" cho Việt Nam trong phiên bản S/4HANA đang dùng, và các SAP Note localization liên quan trước khi quyết định phát triển</td></tr>
+</table>
+
+<quiz q="Thuế suất VAT giảm từ 10% xuống 8% trong một giai đoạn. Cách cấu hình đúng?">
+- Sửa thuế suất của tax code V1 thành 8%
++ Tạo tax code mới cho 8%, cập nhật điều kiện tìm thuế mặc định, giữ nguyên mã 10% cho chứng từ cũ
+- Hạch toán thuế bằng tay
+- Đổi tax procedure
+? Sửa mã cũ làm sai báo cáo của các chứng từ đã hạch toán. Mỗi thuế suất một tax code.
+</quiz>
+<quiz q="Từ năm tài chính 2026, chế độ kế toán doanh nghiệp theo văn bản nào thay Thông tư 200/2014?">
+- Thông tư 133/2016
++ Thông tư 99/2025/TT-BTC
+- Nghị định 123/2020
+- Thông tư 78/2021
+? Thông tư 99/2025/TT-BTC có hiệu lực từ 01/01/2026, thay thế Thông tư 200/2014/TT-BTC (trừ các nội dung chuyển tiếp theo quy định).
+</quiz>
+<quiz q="Kế toán yêu cầu sổ nhật ký chung có cột tài khoản đối ứng. Vì sao đây là yêu cầu khó?">
++ Chứng từ SAP có thể nhiều dòng Nợ và nhiều dòng Có, không lưu cặp đối ứng, phải định nghĩa quy tắc ghép
+- Vì SAP không lưu tài khoản Có
+- Vì ACDOCA không có số chứng từ
+- Vì SAP không có sổ nhật ký
+? Cần quy tắc ghép đối ứng rõ ràng trong spec, hoặc thiết kế hạch toán để chứng từ luôn đơn giản.
+</quiz>
+
+<details class="ex"><summary>Danh sách quyết định thiết kế cho localization Việt Nam</summary>
+<p>Lập danh sách tối thiểu 12 câu hỏi cần chốt với kế toán trưởng trong workshop localization (ví dụ: mô hình CoA, tài khoản đối ứng, hoá đơn điện tử...). Với mỗi câu, ghi phương án mặc định bạn đề xuất.</p>
+<details class="sol"><summary>Gợi ý một số câu</summary>
+<ol>
+<li>Operating CoA theo VAS hay tập đoàn? Có cần ledger VAS riêng?</li>
+<li>Quy tắc tài khoản đối ứng trên sổ sách?</li>
+<li>Loại chứng từ và đánh số phiếu thu / chi / báo Nợ / báo Có?</li>
+<li>Tỷ giá ghi nhận theo nghiệp vụ dùng loại nào (mua / bán / trung bình), nguồn tỷ giá?</li>
+<li>Đánh giá lại ngoại tệ: kỳ nào, có đảo đầu kỳ không, hạch toán qua tài khoản nào?</li>
+<li>Hoá đơn điện tử: nhà cung cấp nào, phát hành lúc nào, ai xử lý hoá đơn bị từ chối?</li>
+<li>Trường nào lưu số / ký hiệu hoá đơn đầu vào?</li>
+<li>Thuế nhà thầu: gross-up hay net, khấu trừ khi ghi nhận hay khi trả?</li>
+<li>Công cụ dụng cụ quản lý thế nào?</li>
+<li>Giá thực tế hay giá chuẩn cho thành phẩm, có dùng ML actual costing?</li>
+<li>Mẫu báo cáo tài chính, sổ, thẻ kho, thẻ tài sản nào cần phát triển?</li>
+<li>Chi nhánh phụ thuộc kê khai thuế riêng: cần business place hay profit center?</li>
+<li>Kế hoạch chuyển sang danh mục tài khoản theo Thông tư 99/2025 (nếu go-live gần mốc 2026)?</li>
+</ol>
+</details>
+</details>

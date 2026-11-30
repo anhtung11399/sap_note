@@ -1,0 +1,113 @@
+<h2>House bank và bank account</h2>
+<p><b>House bank</b> là ngân hàng mà công ty có tài khoản (VCB chi nhánh HCM), mỗi house bank có một hoặc nhiều <b>account ID</b> (tài khoản VND thanh toán, VND thu, USD). Mỗi account ID trỏ tới một GL account.</p>
+<ul>
+<li>Bank key (mã ngân hàng / chi nhánh) tạo ở <code>FI01</code>, dữ liệu ngân hàng chung cho cả nhà cung cấp, khách hàng.</li>
+<li>House bank: <code>FI12_HBANK</code>. Bank account trong S/4 quản lý bằng <b>Bank Account Management</b> (Fiori Manage Bank Accounts), có thể có quy trình duyệt mở / đóng tài khoản.</li>
+</ul>
+<h3>Mô hình tài khoản ngân hàng</h3>
+<table>
+<tr><th>GL</th><th>Vai trò</th><th>Open item</th></tr>
+<tr><td>11210100 TGNH VCB VND</td><td>Tài khoản chính, khớp số dư sao kê</td><td>Không</td></tr>
+<tr><td>11210101 VCB - trung gian chi ra</td><td>F110 / thanh toán ghi Có vào đây, sao kê đối trừ</td><td>Có</td></tr>
+<tr><td>11210102 VCB - trung gian thu vào</td><td>Thu tiền ghi Nợ vào đây, sao kê đối trừ</td><td>Có</td></tr>
+<tr><td>11210109 VCB - chờ xử lý</td><td>Khoản trên sao kê chưa xác định được</td><td>Có</td></tr>
+</table>
+<p>Số dư tài khoản trung gian = các khoản đã ghi sổ nhưng ngân hàng chưa xử lý (hoặc ngược lại). Đó chính là bảng đối chiếu ngân hàng.</p>
+<aside class="real"><p>Nhiều doanh nghiệp Việt Nam vẫn muốn ghi thẳng vào tài khoản tiền gửi khi lập uỷ nhiệm chi (không qua trung gian) cho đơn giản. Hãy giải thích lợi ích của trung gian (đối chiếu tự động, biết khoản nào ngân hàng chưa chi) và thống nhất từ đầu.</p></aside>
+
+<h2>Sao kê ngân hàng</h2>
+<fig type="flow" caption="Xử lý sao kê điện tử">
+[ext] Ngân hàng / MT940, CAMT.053, Excel
+-> import
+[go] FF_5 / Manage Bank Statements
+-> external transaction type → posting rule
+[warn] Hạch toán / bank accounting + subledger (clear khoản mở)
+-> khoản chưa khớp
+[ok] Xử lý tay / FEBAN, Reprocess Bank Statement Items
+</fig>
+<ul>
+<li><b>External transaction type</b> (mã nghiệp vụ trên sao kê, ví dụ <code>NTRF</code>, <code>NCHG</code> phí) được ánh xạ sang <b>posting rule</b> (<code>OT83</code>, hoặc Fiori Manage Bank Statement Reprocessing Rules). Posting rule định nghĩa bút toán: Nợ / Có tài khoản nào, có clear không.</li>
+<li><b>Interpretation algorithm</b>: hệ thống tìm số chứng từ / số tham chiếu trong nội dung chuyển khoản để tự clear hoá đơn khách hàng hoặc khoản trung gian.</li>
+<li><b>Sao kê thủ công</b>: <code>FF67</code> (khi ngân hàng không có file chuẩn).</li>
+<li>Khoản không tự khớp: <code>FEBAN</code> để xử lý lại.</li>
+</ul>
+<aside class="tip"><p>Ngân hàng Việt Nam thường cung cấp MT940 qua kênh doanh nghiệp / host-to-host, hoặc Excel. Nội dung chuyển khoản của khách hàng thường lộn xộn (tiếng Việt không dấu, viết tắt). Để tự động hoá thu tiền, đề nghị khách hàng ghi mã khách hàng / số hoá đơn theo quy ước, hoặc dùng tài khoản định danh (virtual account) theo khách hàng nếu ngân hàng hỗ trợ.</p></aside>
+
+<h2>Tiền mặt: cash journal</h2>
+<p><code>FBCJ</code> (Cash Journal) cho thủ quỹ nhập phiếu thu / chi tiền mặt, xem số dư quỹ theo ngày, in phiếu. Cấu hình cash journal (<code>FBCJC0</code>), business transactions (thu tiền khách, chi tạm ứng, chi phí...) và mẫu in. Nhiều dự án Việt Nam dùng FBCJ cho phiếu thu chi, hoặc dùng document type riêng với FB50 / F-28 / F-53 và in phiếu từ chứng từ.</p>
+
+<h2>Tỷ giá</h2>
+<ul>
+<li>Bảng tỷ giá <code>OB08</code> (Fiori Currency Exchange Rates) theo <b>exchange rate type</b>: <code>M</code> (trung bình, mặc định khi hạch toán), có thể thêm loại mua / bán của ngân hàng (<code>G</code>, <code>B</code>) hoặc loại riêng cho tỷ giá hải quan, tỷ giá đánh giá cuối kỳ.</li>
+<li>Translation ratio (<code>OBBS</code>): tỷ lệ quy đổi (1 USD = x VND).</li>
+<li>Tỷ giá cập nhật hằng ngày thường qua interface / job lấy từ ngân hàng (spec cho developer hoặc dùng dịch vụ của SAP / bên thứ ba).</li>
+</ul>
+<aside class="real"><p>Quy định Việt Nam về tỷ giá khi ghi nhận giao dịch và đánh giá lại (tỷ giá mua / bán của ngân hàng thương mại nơi doanh nghiệp giao dịch, tuỳ loại khoản mục) khác với cách "một tỷ giá M" mặc định của SAP. Thiết kế cần nhiều exchange rate type và quy tắc chọn loại tỷ giá theo nghiệp vụ. Xem kỹ chế độ kế toán đang áp dụng và thống nhất với kế toán trưởng.</p></aside>
+
+<h2>Chênh lệch tỷ giá đã thực hiện</h2>
+<p>Hoá đơn mua 10.000 USD ghi nhận tỷ giá 25.000 (250.000.000 VND). Trả tiền khi tỷ giá 25.300:</p>
+<je title="Thanh toán hoá đơn USD, lỗ tỷ giá đã thực hiện" ref="F-53 / F110">
+N 33120000 Phải trả NCC nước ngoài (theo giá trị ghi sổ) | 250.000.000 | 25
+N 63500000 Lỗ chênh lệch tỷ giá đã thực hiện | 3.000.000 |
+C 11220100 Tiền gửi USD (10.000 × 25.300) | 253.000.000 | 50
+</je>
+<p>Tài khoản lãi / lỗ chênh lệch tỷ giá đã thực hiện khi clear khoản mở ngoại tệ cấu hình ở <code>OBA1</code> (Exchange rate differences for open items) theo từng reconciliation account.</p>
+
+<h2>Đánh giá lại ngoại tệ cuối kỳ: FAGL_FCV</h2>
+<p>Cuối kỳ (Việt Nam: tối thiểu tại ngày lập báo cáo tài chính), các khoản mục tiền tệ có gốc ngoại tệ được đánh giá lại theo tỷ giá cuối kỳ:</p>
+<ul>
+<li><b>Khoản mở</b> công nợ ngoại tệ (phải thu, phải trả, tạm ứng).</li>
+<li><b>Số dư</b> tài khoản ngân hàng ngoại tệ (tài khoản "only balances in local currency" = không, account currency USD).</li>
+</ul>
+<sap title="Foreign Currency Valuation" tcode="FAGL_FCV">
+Company Code: 1000
+Valuation Key Date: 31.12.2025
+Valuation Area: VN
+Ledger: 0L
+# Postings
+Post Valuation: X
+Reverse Postings (ngày): 01.01.2026
+# Open Items
+Valuate Supplier Open Items: X
+Valuate Customer Open Items: X
+# G/L Account Balances
+Valuate G/L Balances: X
+| Tài khoản | Ngoại tệ | Số dư ngoại tệ | Giá trị ghi sổ | Tỷ giá đánh giá | Chênh lệch |
+| 11220100 | USD | 50.000 | 1.250.000.000 | 25.400 | +20.000.000 |
+| NCC 3000010 | USD | -10.000 | -250.000.000 | 25.400 | -4.000.000 |
+</sap>
+<ul>
+<li><b>Valuation method</b> (<code>OB59</code>): dùng exchange rate type nào cho số dư Nợ / Có, có đảo ngày đầu kỳ sau không.</li>
+<li><b>Valuation area</b>: cho phép chạy nhiều cách đánh giá (theo VAS, theo IFRS) với accounting principle khác nhau.</li>
+<li>Tài khoản lãi / lỗ chưa thực hiện: <code>OBA1</code> (key <code>KDF</code> cho khoản mở, <code>KDB</code> cho số dư GL). Theo VAS, chênh lệch đánh giá lại có thể đi qua tài khoản trung gian (413) rồi kết chuyển. Thống nhất cách hạch toán với kế toán trưởng.</li>
+<li>Có đảo đầu kỳ sau (reverse) hay không (đánh giá luỹ kế): quyết định ảnh hưởng cách tính chênh lệch đã thực hiện khi thanh toán. Đây là điểm thiết kế cần thảo luận kỹ.</li>
+</ul>
+<aside class="warn"><p>Chạy FAGL_FCV ở chế độ test trước, kiểm tra tỷ giá cuối kỳ đã nhập đủ cho mọi loại tiền và rate type cần thiết. Thiếu tỷ giá là lỗi phổ biến nhất của bước này.</p></aside>
+
+<quiz q="Tài khoản tiền gửi USD cần được đánh giá lại cuối kỳ. Điều kiện trên GL account?">
++ Account currency là USD và không bật "only balances in local currency", được chọn trong FAGL_FCV phần G/L balances
+- Bật open item management
+- Là reconciliation account
+- Gán exchange rate type M
+? Đánh giá số dư GL áp dụng cho tài khoản quản lý số dư theo ngoại tệ.
+</quiz>
+<quiz q="Vì sao dùng tài khoản trung gian thu / chi cho ngân hàng?">
+- Vì luật bắt buộc
++ Để đối chiếu tự động với sao kê: khoản đã ghi sổ nhưng ngân hàng chưa xử lý nằm lại ở trung gian
+- Để tránh VAT
+- Để F110 chạy nhanh hơn
+? Mô hình trung gian biến việc đối chiếu ngân hàng thành việc xem các khoản mở của tài khoản trung gian.
+</quiz>
+
+<details class="ex"><summary>Posting rule cho sao kê</summary>
+<p>Thiết kế posting rule cho ba loại dòng trên sao kê VCB: (1) tiền khách hàng chuyển đến, (2) ngân hàng xác nhận đã chi uỷ nhiệm chi từ F110, (3) phí ngân hàng. Mỗi loại: bút toán bank accounting (posting area 1) và subledger (posting area 2) nếu có.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<table>
+<tr><th>Dòng</th><th>Area 1 (GL)</th><th>Area 2 (subledger)</th></tr>
+<tr><td>Thu tiền KH</td><td>Nợ TGNH chính / Có trung gian thu</td><td>Nợ trung gian thu / Có KH, clear hoá đơn tìm theo nội dung (interpretation algorithm)</td></tr>
+<tr><td>Xác nhận chi</td><td>Nợ trung gian chi / Có TGNH chính, clear khoản mở trên trung gian chi (tìm theo số tiền / số chứng từ thanh toán)</td><td></td></tr>
+<tr><td>Phí ngân hàng</td><td>Nợ chi phí phí ngân hàng (cost center tài chính) / Có TGNH chính</td><td></td></tr>
+</table>
+<p>Khoản không khớp được ghi vào tài khoản "chờ xử lý" để không chặn cả sao kê, kế toán xử lý sau bằng FEBAN.</p>
+</details>
+</details>

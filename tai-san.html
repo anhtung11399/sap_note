@@ -35,11 +35,114 @@
     <p class="lead">Chart of depreciation, depreciation area, asset class, mua tài sản, xây dựng dở dang, khấu hao, thanh lý, điều chuyển, chuyển đổi số dư tài sản khi go-live.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Cấu hình Asset Accounting cho công ty Việt Nam</li><li>Chạy khấu hao và đọc lỗi</li><li>Chuyển đổi dữ liệu tài sản</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="asset-accounting-trong-s-4hana"><a href="#asset-accounting-trong-s-4hana" class="anchor" aria-hidden="true">#</a>Asset Accounting trong S/4HANA</h2>
+<p>S/4HANA bắt buộc dùng <b>New Asset Accounting</b>: mỗi giao dịch tài sản ghi thẳng vào Universal Journal cho từng ledger / accounting principle cùng lúc, không còn chạy định kỳ chuyển số liệu (ví dụ ECC cần <code>ASKB</code> cho area song song). Bảng dòng giá trị tài sản <code>ANEP</code> / <code>ANLC</code> trở thành view trên ACDOCA.</p>
+
+<h2 id="cac-khai-niem-cau-hinh"><a href="#cac-khai-niem-cau-hinh" class="anchor" aria-hidden="true">#</a>Các khái niệm cấu hình</h2>
+<table>
+<tr><th>Khái niệm</th><th>Ý nghĩa</th><th>Cấu hình</th></tr>
+<tr><td><b>Chart of depreciation</b></td><td>Bộ quy tắc khấu hao theo quốc gia, gán cho company code. Thường copy từ mẫu của country version</td><td><code>EC08</code> copy, <code>OAOB</code> gán company code</td></tr>
+<tr><td><b>Depreciation area</b></td><td>Mỗi cách tính khấu hao song song: sổ sách (01), thuế, tập đoàn, quản trị. Trong S/4 mỗi area gán accounting principle / ledger group</td><td><code>OADB</code></td></tr>
+<tr><td><b>Asset class</b></td><td>Nhóm tài sản: nhà cửa, máy móc, phương tiện vận tải, thiết bị văn phòng, phần mềm, xây dựng dở dang (AuC)</td><td><code>OAOA</code></td></tr>
+<tr><td><b>Account determination</b></td><td>Tài khoản nguyên giá, hao mòn luỹ kế, chi phí khấu hao, lãi lỗ thanh lý cho từng asset class / area</td><td><code>AO90</code></td></tr>
+<tr><td><b>Depreciation key</b></td><td>Phương pháp: đường thẳng (<code>LINS</code>...), số dư giảm dần, không khấu hao (<code>0000</code>)</td><td><code>AFAMA</code></td></tr>
+<tr><td>Screen layout, number range</td><td>Trường bắt buộc trên master tài sản, dải số theo class</td><td><code>AO21</code>, <code>AS08</code></td></tr>
+</table>
+<table>
+<tr><th>Depreciation area ví dụ (doanh nghiệp FDI)</th><th>Ledger</th><th>Ghi chú</th></tr>
+<tr><td>01 Book depreciation - IFRS</td><td>0L</td><td>Theo chính sách tập đoàn</td></tr>
+<tr><td>30 Local GAAP - VAS</td><td>2L</td><td>Theo khung khấu hao của Bộ Tài chính, thời gian có thể khác IFRS</td></tr>
+<tr><td>20 Cost accounting</td><td>(không hạch toán)</td><td>Cho CO nếu cần giá trị khác</td></tr>
+</table>
+<p>Doanh nghiệp Việt Nam không có tập đoàn nước ngoài thường chỉ cần một area hạch toán (01) theo VAS, có thể thêm area thuế nếu khấu hao kế toán khác khấu hao được trừ khi tính thuế.</p>
+
+<h2 id="vong-doi-mot-tai-san"><a href="#vong-doi-mot-tai-san" class="anchor" aria-hidden="true">#</a>Vòng đời một tài sản</h2>
+<figure class="dg"><svg viewBox="0 0 1023.6 86" style="min-width:600px;max-width:1023.6px" role="img" aria-label="Các giao dịch chính"><g class="nd go"><rect x="10" y="10" width="116" height="66" rx="10"/><text x="68" y="40" class="tt" text-anchor="middle">Tạo master</text><text x="68" y="58" class="ts" text-anchor="middle">AS01</text></g><line x1="128" y1="43" x2="192" y2="43" class="ln" marker-end="url(#ar)"/><text x="161" y="34" class="tl" text-anchor="middle">mua</text><g class="nd warn"><rect x="196" y="10" width="214.16000000000003" height="66" rx="10"/><text x="303.08000000000004" y="40" class="tt" text-anchor="middle">Ghi tăng</text><text x="303.08000000000004" y="58" class="ts" text-anchor="middle">F-90, MIRO, Post Acquisition</text></g><line x1="412.16" y1="43" x2="502.96000000000004" y2="43" class="ln" marker-end="url(#ar)"/><text x="458.56000000000006" y="34" class="tl" text-anchor="middle">hằng tháng</text><g class="nd go"><rect x="506.96000000000004" y="10" width="116" height="66" rx="10"/><text x="564.96" y="40" class="tt" text-anchor="middle">Khấu hao</text><text x="564.96" y="58" class="ts" text-anchor="middle">AFAB</text></g><line x1="624.96" y1="43" x2="688.96" y2="43" class="ln" marker-end="url(#ar)"/><g class="nd go"><rect x="692.96" y="10" width="122.4" height="66" rx="10"/><text x="754.1600000000001" y="40" class="tt" text-anchor="middle">Điều chuyển</text><text x="754.1600000000001" y="58" class="ts" text-anchor="middle">ABUMN</text></g><line x1="817.36" y1="43" x2="893.6" y2="43" class="ln" marker-end="url(#ar)"/><text x="856.48" y="34" class="tl" text-anchor="middle">cuối đời</text><g class="nd ok"><rect x="897.6" y="10" width="116" height="66" rx="10"/><text x="955.6" y="40" class="tt" text-anchor="middle">Thanh lý</text><text x="955.6" y="58" class="ts" text-anchor="middle">ABAON, ABAVN</text></g></svg><figcaption>Các giao dịch chính</figcaption></figure>
+<h3>Ghi tăng tài sản</h3>
+<table>
+<tr><th>Cách</th><th>Khi nào</th></tr>
+<tr><td>PO account assignment <code>A</code> → MIGO / MIRO</td><td>Mua tài sản qua mua hàng. Nhập kho (nếu GR có định giá) hoặc hoá đơn ghi tăng nguyên giá</td></tr>
+<tr><td><code>F-90</code> / Fiori Post Acquisition (Integrated AP)</td><td>Mua không qua PO, ghi nhận cùng công nợ nhà cung cấp</td></tr>
+<tr><td><code>ABZON</code> / Post Acquisition - Automatic Offsetting</td><td>Ghi tăng với đối ứng tự động (tài khoản trung gian), ví dụ tài sản được tặng, tài sản phát hiện thừa</td></tr>
+<tr><td>Settlement từ AuC / internal order / WBS</td><td>Tài sản tự xây dựng, lắp đặt</td></tr>
+</table>
+<div class="je"><div class="je-h">Mua máy móc qua F-90<small>F-90, transaction type 100</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">21120000 Nguyên giá máy móc thiết bị (tài sản 100023)</td><td class="amt">500.000.000</td><td class="key">70</td></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">13320000 Thuế GTGT được khấu trừ của TSCĐ</td><td class="amt">50.000.000</td><td class="key">40</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33110000 Phải trả NCC</td><td class="amt">550.000.000</td><td class="key">31</td></tr></table></div>
+<h3>Khấu hao</h3>
+<ul>
+<li>SAP tính khấu hao kế hoạch tự động trên từng tài sản theo depreciation key và useful life. Xem trong <code>AW01N</code> (Asset Explorer).</li>
+<li><code>AFAB</code> (Fiori: Schedule Depreciation Posting Run) hạch toán khấu hao của kỳ vào sổ. Chạy hằng tháng, có chế độ test.</li>
+<li>Ngày bắt đầu khấu hao phụ thuộc <b>period control</b> (ngày ghi tăng, đầu tháng sau...). Kế toán Việt Nam thường muốn khấu hao theo ngày hoặc từ tháng đưa vào sử dụng: kiểm tra period control method của depreciation key (<code>OAVH</code>) và ngày "capitalization date" trên master.</li>
+</ul>
+<div class="je"><div class="je-h">Khấu hao tháng<small>AFAB</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">62740000 Chi phí khấu hao TSCĐ - CC sản xuất</td><td class="amt">8.333.333</td><td class="key">40</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">21410000 Hao mòn luỹ kế máy móc thiết bị</td><td class="amt">8.333.333</td><td class="key">75</td></tr></table></div>
+<aside class="warn"><p>Lỗi AFAB hay gặp: tài sản có cost center đã bị khoá / hết hiệu lực, kỳ kế toán chưa mở cho loại tài khoản A và S, chạy lại kỳ đã chạy mà không chọn "repeat". Xem log, sửa master tài sản, chạy lại. Trong S/4 khấu hao được tính và ghi theo từng tài sản, nên lỗi một tài sản không chặn toàn bộ nhưng phải xử lý trước khi đóng kỳ.</p></aside>
+
+<h3>Thanh lý</h3>
+<table>
+<tr><th>Nghiệp vụ</th><th>T-code / app</th><th>Kết quả</th></tr>
+<tr><td>Bán tài sản có khách hàng</td><td><code>F-92</code>, Post Retirement (Integrated AR)</td><td>Ghi giảm nguyên giá và hao mòn, doanh thu thanh lý, lãi / lỗ</td></tr>
+<tr><td>Thanh lý có doanh thu, không qua công nợ</td><td><code>ABAON</code></td><td>Đối ứng tài khoản trung gian</td></tr>
+<tr><td>Huỷ bỏ, không thu tiền</td><td><code>ABAVN</code></td><td>Giá trị còn lại vào chi phí</td></tr>
+</table>
+<div class="je"><div class="je-h">Bán máy cũ: nguyên giá 500tr, hao mòn 400tr, giá bán 120tr chưa VAT<small>F-92</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">13110000 Phải thu KH</td><td class="amt">132.000.000</td><td class="key">01</td></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">21410000 Hao mòn luỹ kế</td><td class="amt">400.000.000</td><td class="key"></td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">21120000 Nguyên giá</td><td class="amt">500.000.000</td><td class="key">75</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">71100000 Thu nhập thanh lý TSCĐ</td><td class="amt">120.000.000</td><td class="key"></td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33311000 VAT đầu ra</td><td class="amt">12.000.000</td><td class="key"></td></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">81100000 Giá trị còn lại của TSCĐ thanh lý</td><td class="amt">100.000.000</td><td class="key"></td></tr></table></div>
+<p>Cách trình bày lãi / lỗ (một tài khoản ròng hay tách thu nhập và chi phí như VAS) điều khiển bằng AO90 và cấu hình "Post net book value instead of gain/loss". Kế toán Việt Nam thường muốn tách: thu nhập (711) và giá trị còn lại (811).</p>
+
+<h3>Xây dựng dở dang (AuC)</h3>
+<p>Chi phí xây dựng được tập hợp vào tài sản AuC (asset class có "status of AuC"), có thể theo dòng chi tiết (line item settlement). Khi hoàn thành: <code>AIAB</code> (settlement rule: chuyển sang tài sản cố định nào bao nhiêu %), <code>AIBU</code> (hạch toán chuyển). Đầu tư lớn thường quản lý qua internal order (bài 18) hoặc WBS rồi settle vào AuC.</p>
+
+<h2 id="cuoi-ky-cuoi-nam"><a href="#cuoi-ky-cuoi-nam" class="anchor" aria-hidden="true">#</a>Cuối kỳ, cuối năm</h2>
+<ul>
+<li>Hằng tháng: AFAB, đối chiếu sổ tài sản với GL (<code>ABST2</code>, báo cáo Asset History).</li>
+<li>Cuối năm: chuyển năm tài sản được tích hợp vào chuyển số dư năm của FI trong S/4 (ECC phải chạy <code>AJRW</code>). Đóng năm tài sản bằng <code>AJAB</code> sau khi khấu hao đủ 12 tháng, chặn hạch toán vào năm cũ.</li>
+<li>Kiểm kê tài sản: dùng trường inventory number / ngày kiểm kê trên master, báo cáo theo vị trí / cost center.</li>
+</ul>
+
+<h2 id="chuyen-doi-so-du-tai-san-khi-go-live"><a href="#chuyen-doi-so-du-tai-san-khi-go-live" class="anchor" aria-hidden="true">#</a>Chuyển đổi số dư tài sản khi go-live</h2>
+<ul>
+<li>Dữ liệu cần: master tài sản (class, mô tả, cost center, ngày đưa vào sử dụng, thời gian khấu hao), <b>nguyên giá</b> và <b>hao mòn luỹ kế</b> tại ngày chuyển đổi, khấu hao đã trích trong năm (nếu go-live giữa năm).</li>
+<li>Công cụ: <b>Migration Cockpit</b> object "Fixed asset (incl. balances and transactions)" (S/4), hoặc <code>AS91</code> thủ công. Số dư GL tài sản được chuyển riêng (qua tài khoản chuyển đổi), sau đó đối chiếu sổ tài sản với GL.</li>
+<li>Go-live giữa năm: quyết định có chuyển khấu hao đã trích từng tháng không, để báo cáo năm đúng.</li>
+</ul>
+
+<h2 id="dac-thu-viet-nam"><a href="#dac-thu-viet-nam" class="anchor" aria-hidden="true">#</a>Đặc thù Việt Nam</h2>
+<ul>
+<li>Khung thời gian trích khấu hao theo quy định của Bộ Tài chính về quản lý, sử dụng, trích khấu hao TSCĐ: dùng làm useful life mặc định theo asset class, rà lại khi văn bản thay đổi.</li>
+<li><b>Công cụ dụng cụ</b> (giá trị dưới ngưỡng TSCĐ, phân bổ dần): nhiều dự án không quản lý như tài sản mà ghi nhận chi phí trả trước (242) và phân bổ bằng bút toán định kỳ / chương trình phân bổ. Một số dự án dùng asset class riêng cho CCDC để quản lý theo từng chiếc và "khấu hao" như phân bổ. Thảo luận với kế toán.</li>
+<li>Báo cáo: sổ TSCĐ, thẻ TSCĐ, bảng tính và phân bổ khấu hao theo mẫu Việt Nam thường phải phát triển.</li>
+</ul>
+
+<h2 id="bao-cao-tai-san"><a href="#bao-cao-tai-san" class="anchor" aria-hidden="true">#</a>Báo cáo tài sản</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Nội dung</th></tr>
+<tr><td><code>AW01N</code></td><td>Asset Explorer / Manage Fixed Assets</td><td>Mọi giá trị kế hoạch và đã hạch toán của một tài sản</td></tr>
+<tr><td><code>S_ALR_87011990</code></td><td>Asset History Sheet</td><td>Biến động nguyên giá, hao mòn trong kỳ</td></tr>
+<tr><td><code>AR01</code></td><td>Asset Balances</td><td>Danh sách tài sản và số dư</td></tr>
+<tr><td><code>S_ALR_87012936</code></td><td>Depreciation Simulation</td><td>Mô phỏng khấu hao tương lai</td></tr>
+</table>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Tài sản được ghi tăng ngày 15/3 nhưng kế toán muốn bắt đầu khấu hao từ 1/4. Xem cấu hình gì?</p><div class="qo"><button type="button" class="opt">AO90</button><button type="button" class="opt" data-ok>Period control method của depreciation key và ngày bắt đầu khấu hao trên master tài sản</button><button type="button" class="opt">OB52</button><button type="button" class="opt">Asset class screen layout</button></div><p class="why" hidden>Period control quyết định khấu hao bắt đầu từ ngày nào tuỳ loại giao dịch (ghi tăng, thanh lý...).</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Trong S/4HANA, khấu hao cho area theo VAS (ledger 2L) và area theo IFRS (0L) được ghi sổ thế nào?</p><div class="qo"><button type="button" class="opt" data-ok>Mỗi area gán ledger / accounting principle, giao dịch và khấu hao ghi vào ledger tương ứng trong ACDOCA</button><button type="button" class="opt">Phải chạy ASKB để chuyển area song song</button><button type="button" class="opt">Chỉ area 01 được ghi sổ</button><button type="button" class="opt">Ghi bằng bút toán thủ công</button></div><p class="why" hidden>New Asset Accounting hạch toán song song theo ledger, không cần chương trình chuyển định kỳ như ECC.</p></div>
+
+<details class="ex"><summary>Thiết kế asset class</summary>
+<p>Doanh nghiệp có: nhà xưởng, máy móc sản xuất, xe tải, xe con, máy tính, phần mềm ERP, đất thuê trả tiền một lần, công trình đang xây. Đề xuất asset class, tài khoản nguyên giá / hao mòn theo VAS, depreciation key, thời gian khấu hao mặc định (tham khảo khung quy định hiện hành), class nào là AuC, class nào không khấu hao.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<table>
+<tr><th>Class</th><th>Nguyên giá</th><th>Hao mòn</th><th>Key</th></tr>
+<tr><td>1100 Nhà cửa, vật kiến trúc</td><td>2111</td><td>2141</td><td>Đường thẳng</td></tr>
+<tr><td>2100 Máy móc thiết bị</td><td>2112</td><td>2141</td><td>Đường thẳng</td></tr>
+<tr><td>3100 Phương tiện vận tải</td><td>2113</td><td>2141</td><td>Đường thẳng</td></tr>
+<tr><td>4100 Thiết bị văn phòng</td><td>2114</td><td>2141</td><td>Đường thẳng</td></tr>
+<tr><td>5100 Phần mềm</td><td>2135</td><td>2143</td><td>Đường thẳng</td></tr>
+<tr><td>5200 Quyền sử dụng đất có thời hạn</td><td>2131</td><td>2143</td><td>Theo thời hạn</td></tr>
+<tr><td>9000 XDCB dở dang (AuC)</td><td>241</td><td></td><td>Không khấu hao</td></tr>
+</table>
+<p>Đối chiếu số hiệu tài khoản với danh mục tài khoản của chế độ kế toán đang áp dụng (Thông tư 99/2025 từ 2026). Xe tải và xe con có thể tách class nếu thời gian khấu hao khác nhau.</p>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="tai-san">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="phai-thu.html"><small>Bài trước</small>Công nợ phải thu, tích hợp SD và quản lý tín dụng</a><a class="next" href="ngan-hang-ngoai-te.html"><small>Bài tiếp theo</small>Ngân hàng, tiền mặt và ngoại tệ</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#asset-accounting-trong-s-4hana">Asset Accounting trong S/4HANA</a><a href="#cac-khai-niem-cau-hinh">Các khái niệm cấu hình</a><a href="#vong-doi-mot-tai-san">Vòng đời một tài sản</a><a href="#cuoi-ky-cuoi-nam">Cuối kỳ, cuối năm</a><a href="#chuyen-doi-so-du-tai-san-khi-go-live">Chuyển đổi số dư tài sản khi go-live</a><a href="#dac-thu-viet-nam">Đặc thù Việt Nam</a><a href="#bao-cao-tai-san">Báo cáo tài sản</a></nav>
 </div>
 </body>
 </html>

@@ -325,3 +325,6 @@ details.ex .sol > summary { cursor: pointer; color: var(--go-d); font-weight: 60
 .sapw-msg { margin-top: 8px; padding: 5px 10px; border-radius: 4px; font-size: 13px; }
 .sapw-msg.ok { background: #f1fdf6; border-left: 4px solid #107e3e; } .sapw-msg.err { background: #fff4f4; border-left: 4px solid #bb0000; } .sapw-msg.warn { background: #fef7f1; border-left: 4px solid #e9730c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sapw { filter: brightness(.92); } }
+.je table { display: table !important; width: 100% !important; overflow: visible; }
+.prose table td:first-child { min-width: 120px; }
+.je td.dc, .je table td:first-child { min-width: 0; }

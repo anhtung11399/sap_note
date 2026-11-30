@@ -1,0 +1,127 @@
+<h2>Order-to-Cash nhìn từ FI</h2>
+<fig type="flow" caption="Order-to-Cash: bước nào sinh bút toán">
+[go] Sales order / VA01
+->
+[go] Delivery / VL01N
+-> PGI 601
+[warn] Xuất kho / giá vốn
+-> VF01
+[warn] Billing / doanh thu, công nợ, thuế
+-> F-28 / sao kê
+[ok] Thu tiền
+</fig>
+<je title="Xuất kho giao hàng (PGI)" ref="VL02N, movement 601">
+N 63210000 Giá vốn hàng bán | 70.000.000 | GBB-VAX
+C 15510000 Thành phẩm | 70.000.000 | BSX
+</je>
+<je title="Billing" ref="VF01, document type RV">
+N 13110000 Phải thu khách hàng (KH 1000456) | 110.000.000 | 01
+C 51120000 Doanh thu bán thành phẩm | 100.000.000 | ERL
+C 33311000 Thuế GTGT đầu ra phải nộp | 10.000.000 | MWS
+</je>
+<p>Hai bút toán nằm ở hai thời điểm. Giữa PGI và billing, giá vốn đã ghi nhưng doanh thu chưa: cuối tháng cần đảm bảo mọi delivery đã PGI đều đã billing (báo cáo <code>VF04</code>, <code>VFX3</code> cho billing chưa chuyển sang kế toán).</p>
+
+<h2>Account determination SD → FI: VKOA</h2>
+<p>Tài khoản doanh thu, chiết khấu, thuế đầu ra của billing được tìm bằng condition technique, cấu hình ở <code>VKOA</code>:</p>
+<fig type="flow" dir="down" caption="Các chiều thường dùng để tìm tài khoản doanh thu">
+[fe] Application V, condition type KOFI / KOFK
+-> access sequence
+[go] Chart of accounts + sales org
+-> +
+[go] Account assignment group KH / trên customer (sales area)
+-> +
+[go] Account assignment group vật tư / trên material (sales view)
+-> +
+[go] Account key / ERL doanh thu, ERS chiết khấu, MWS thuế
+-> =
+[ok] GL account
+</fig>
+<table>
+<tr><th>Account key</th><th>Ý nghĩa</th><th>Ví dụ VAS</th></tr>
+<tr><td><code>ERL</code></td><td>Doanh thu (condition giá PR00 hoặc tương ứng)</td><td>5111, 5112, 5113</td></tr>
+<tr><td><code>ERS</code></td><td>Chiết khấu, giảm giá</td><td>5211 (hoặc tài khoản giảm trừ theo chế độ hiện hành)</td></tr>
+<tr><td><code>ERF</code></td><td>Cước vận chuyển thu khách</td><td></td></tr>
+<tr><td><code>MWS</code></td><td>Thuế đầu ra (tài khoản thực tế lấy từ cấu hình thuế OB40)</td><td>33311</td></tr>
+<tr><td><code>EVV</code></td><td>Cash clearing (bán thu tiền ngay)</td><td></td></tr>
+</table>
+<p>Ví dụ thiết kế: account assignment group KH <code>01</code> trong nước, <code>02</code> nước ngoài, <code>03</code> bên liên quan; account assignment group vật tư <code>10</code> thành phẩm, <code>20</code> hàng hoá, <code>30</code> dịch vụ. VKOA cho ra 5112 (thành phẩm), 5111 (hàng hoá), 5113 (dịch vụ), tách riêng doanh thu nội bộ cho bên liên quan.</p>
+<aside class="warn"><p>Billing không chuyển được sang kế toán (trạng thái "Error in account determination") khi thiếu dòng VKOA cho tổ hợp mới. Xem bằng <code>VFX3</code>, phân tích bằng nút "Account determination analysis" trong billing (<code>VF02</code> → Goto → Header → Account determination). Sửa VKOA rồi chuyển lại từ VF02 (Release to Accounting).</p></aside>
+
+<h2>Hoá đơn khách hàng không từ SD</h2>
+<p>Doanh thu khác (cho thuê, thanh lý, dịch vụ không qua SD) nhập bằng <code>FB70</code> (Fiori Create Outgoing Invoices): Nợ khách hàng / Có doanh thu, thuế đầu ra.</p>
+
+<h2>Thu tiền</h2>
+<table>
+<tr><th>Cách</th><th>T-code / app</th><th>Ghi chú</th></tr>
+<tr><td>Thu tiền thủ công, chọn hoá đơn để clear</td><td><code>F-28</code>, Fiori Post Incoming Payments</td><td>Chọn khoản mở theo số hoá đơn / assignment / số tiền</td></tr>
+<tr><td>Thu tiền từ sao kê ngân hàng</td><td><code>FF_5</code> / Manage Bank Statements</td><td>Search string / interpretation algorithm tự tìm hoá đơn theo nội dung chuyển khoản (bài {{n:ngan-hang-ngoai-te}})</td></tr>
+<tr><td>Thu bằng lockbox / cash application tự động</td><td></td><td>Phổ biến ở Mỹ, ít ở Việt Nam</td></tr>
+<tr><td>Đối trừ hoá đơn và credit memo</td><td><code>F-32</code></td><td></td></tr>
+</table>
+<h3>Chênh lệch khi thu tiền</h3>
+<ul>
+<li><b>Thu thiếu ít</b> (phí ngân hàng bị trừ): ghi vào tài khoản chênh lệch / phí ngân hàng qua <b>reason code</b> (<code>OBBE</code>) và tolerance (<code>OBA3</code> theo nhóm khách hàng, <code>OBA4</code> theo nhóm nhân viên).</li>
+<li><b>Thu một phần</b>: partial payment (hoá đơn còn mở, khoản thu là khoản mở riêng) hoặc residual (clear hoá đơn, phần còn lại thành khoản mới).</li>
+<li><b>Thu thừa</b>: để khoản mở bên Có cho khách, hoặc chuyển thành tạm ứng (special GL).</li>
+</ul>
+<je title="Khách trả 109.980.000 cho hoá đơn 110.000.000, ngân hàng trừ phí 20.000" ref="F-28 với reason code">
+N 11210100 Tiền gửi VCB | 109.980.000 | 40
+N 64250000 Phí ngân hàng | 20.000 | 40
+C 13110000 Phải thu KH 1000456 (clear hoá đơn) | 110.000.000 | 15
+</je>
+
+<h2>Tạm ứng của khách hàng</h2>
+<p>Giống bên nhà cung cấp, dùng special GL <code>A</code> (khách hàng trả trước, trình bày bên nguồn vốn): <code>F-37</code> yêu cầu, <code>F-29</code> nhận tạm ứng, <code>F-39</code> đối trừ khi có hoá đơn. Trong SD có thể dùng billing plan / down payment request tích hợp với sales order.</p>
+
+<h2>Nhắc nợ (dunning)</h2>
+<p>Dunning (<code>F150</code>) gửi thư nhắc nợ theo cấp độ (lần 1, 2, 3), tính lãi chậm trả nếu muốn. Cấu hình <b>dunning procedure</b> (<code>FBMP</code>): số cấp, số ngày giữa các lần, số tiền tối thiểu, mẫu thư. Gán dunning procedure cho khách hàng. Ở Việt Nam, nhiều doanh nghiệp không gửi thư tự động mà dùng báo cáo tuổi nợ để bộ phận bán hàng gọi điện. Khi đó chỉ cần báo cáo tốt.</p>
+
+<h2>Quản lý tín dụng (S/4HANA: SAP Credit Management)</h2>
+<p>Trong S/4, kiểm tra hạn mức tín dụng khi tạo đơn bán dùng <b>SAP Credit Management</b> (FIN-FSCM-CR) thay cho credit management cũ của SD (FD32, OVA8 kiểu cũ).</p>
+<ul>
+<li>Dữ liệu tín dụng nằm trên BP role <b>UKM000</b> (Credit Management): <b>credit segment</b>, hạn mức, risk class, check rule (<code>UKM_BP</code> / app Manage Credit Accounts).</li>
+<li>Đơn bán vượt hạn mức bị khoá (credit block), xử lý ở <code>UKM_CASE</code> / <code>VKM1</code> tuỳ cấu hình, Fiori Manage Documented Credit Decisions.</li>
+<li>Credit exposure gồm: công nợ mở, đơn hàng đang mở, giao hàng chưa billing.</li>
+</ul>
+
+<h2>Báo cáo phải thu</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Dùng để</th></tr>
+<tr><td><code>FBL5N</code> / <code>FBL5H</code></td><td>Manage Customer Line Items</td><td>Chi tiết khoản mở / đã thu</td></tr>
+<tr><td><code>FD10N</code></td><td>Display Customer Balances</td><td>Số dư theo kỳ</td></tr>
+<tr><td><code>S_ALR_87012168</code></td><td>Aging Analysis, Overdue Receivables</td><td>Tuổi nợ</td></tr>
+<tr><td><code>S_ALR_87012172</code></td><td></td><td>Số dư khách hàng theo nội tệ</td></tr>
+<tr><td><code>VF04</code>, <code>VFX3</code></td><td></td><td>Delivery chưa billing / billing chưa sang kế toán</td></tr>
+</table>
+<aside class="real"><p>Dự phòng nợ phải thu khó đòi theo quy định Việt Nam (theo tuổi nợ quá hạn và tỷ lệ) thường được tính bằng báo cáo tuổi nợ + bút toán điều chỉnh thủ công, hoặc phát triển chương trình tính dự phòng. Ghi rõ trong thiết kế.</p></aside>
+
+<quiz q="Billing đã tạo nhưng không có chứng từ kế toán, VFX3 báo lỗi account determination. Sửa ở đâu?">
+- OBYC
++ VKOA cho tổ hợp sales org / account assignment group KH / vật tư / account key còn thiếu
+- OB52
+- FBZP
+? Doanh thu của billing tìm tài khoản qua VKOA. OBYC dùng cho bút toán MM như giá vốn.
+</quiz>
+<quiz q="Giá vốn hàng bán khi giao hàng (PGI) được tìm tài khoản qua đâu?">
++ OBYC, transaction key GBB với modifier VAX (hoặc VAY)
+- VKOA với account key ERL
+- OBXR
+- FS00 của tài khoản doanh thu
+? PGI là giao dịch kho (601), nên dùng account determination của MM.
+</quiz>
+
+<details class="ex"><summary>Thiết kế VKOA</summary>
+<p>Doanh nghiệp bán: thành phẩm (trong nước và xuất khẩu), hàng hoá thương mại, dịch vụ lắp đặt, và bán cho công ty con. Kế toán muốn tài khoản doanh thu tách theo loại hàng và tách doanh thu nội bộ. Đề xuất account assignment group cho khách hàng và vật tư, bảng VKOA.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>AAG KH</th><th>AAG vật tư</th><th>Key</th><th>GL</th></tr>
+<tr><td>01 Trong nước</td><td>10 Thành phẩm</td><td>ERL</td><td>51121000</td></tr>
+<tr><td>02 Xuất khẩu</td><td>10 Thành phẩm</td><td>ERL</td><td>51122000</td></tr>
+<tr><td>01 / 02</td><td>20 Hàng hoá</td><td>ERL</td><td>51110000</td></tr>
+<tr><td>01 / 02</td><td>30 Dịch vụ</td><td>ERL</td><td>51130000</td></tr>
+<tr><td>03 Bên liên quan</td><td>(mọi)</td><td>ERL</td><td>51190000 (doanh thu nội bộ, để loại trừ khi hợp nhất)</td></tr>
+<tr><td>(mọi)</td><td>(mọi)</td><td>ERS</td><td>Tài khoản giảm trừ doanh thu</td></tr>
+</table>
+<p>Dùng access sequence có bảng "Cust.Grp/MaterialGrp/AcctKey" (chuẩn có sẵn). Khách hàng nội bộ (03) có thể cần một bảng riêng chỉ theo AAG KH để không phải khai báo từng AAG vật tư.</p>
+</details>
+</details>

@@ -35,11 +35,93 @@
     <p class="lead">Order-to-Cash nhìn từ FI, account determination VKOA, thu tiền, thanh toán một phần, dunning, credit management, tranh chấp.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Hiểu bút toán của billing</li><li>Cấu hình VKOA</li><li>Xử lý thu tiền và cấn trừ công nợ</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="order-to-cash-nhin-tu-fi"><a href="#order-to-cash-nhin-tu-fi" class="anchor" aria-hidden="true">#</a>Order-to-Cash nhìn từ FI</h2>
+<figure class="dg"><svg viewBox="0 0 1011.2800000000001 86" style="min-width:600px;max-width:1011.2800000000001px" role="img" aria-label="Order-to-Cash: bước nào sinh bút toán"><g class="nd go"><rect x="10" y="10" width="122.4" height="66" rx="10"/><text x="71.2" y="40" class="tt" text-anchor="middle">Sales order</text><text x="71.2" y="58" class="ts" text-anchor="middle">VA01</text></g><line x1="134.4" y1="43" x2="198.4" y2="43" class="ln" marker-end="url(#ar)"/><g class="nd go"><rect x="202.4" y="10" width="116" height="66" rx="10"/><text x="260.4" y="40" class="tt" text-anchor="middle">Delivery</text><text x="260.4" y="58" class="ts" text-anchor="middle">VL01N</text></g><line x1="320.4" y1="43" x2="389.36" y2="43" class="ln" marker-end="url(#ar)"/><text x="355.88" y="34" class="tl" text-anchor="middle">PGI 601</text><g class="nd warn"><rect x="393.36" y="10" width="116" height="66" rx="10"/><text x="451.36" y="40" class="tt" text-anchor="middle">Xuất kho</text><text x="451.36" y="58" class="ts" text-anchor="middle">giá vốn</text></g><line x1="511.36" y1="43" x2="575.36" y2="43" class="ln" marker-end="url(#ar)"/><text x="544.36" y="34" class="tl" text-anchor="middle">VF01</text><g class="nd warn"><rect x="579.36" y="10" width="187.28000000000003" height="66" rx="10"/><text x="673" y="40" class="tt" text-anchor="middle">Billing</text><text x="673" y="58" class="ts" text-anchor="middle">doanh thu, công nợ, thuế</text></g><line x1="768.6400000000001" y1="43" x2="881.2800000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="825.9600000000002" y="34" class="tl" text-anchor="middle">F-28 / sao kê</text><g class="nd ok"><rect x="885.2800000000001" y="10" width="116" height="66" rx="10"/><text x="943.2800000000001" y="48" class="tt" text-anchor="middle">Thu tiền</text></g></svg><figcaption>Order-to-Cash: bước nào sinh bút toán</figcaption></figure>
+<div class="je"><div class="je-h">Xuất kho giao hàng (PGI)<small>VL02N, movement 601</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">63210000 Giá vốn hàng bán</td><td class="amt">70.000.000</td><td class="key">GBB-VAX</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">15510000 Thành phẩm</td><td class="amt">70.000.000</td><td class="key">BSX</td></tr></table></div>
+<div class="je"><div class="je-h">Billing<small>VF01, document type RV</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">13110000 Phải thu khách hàng (KH 1000456)</td><td class="amt">110.000.000</td><td class="key">01</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">51120000 Doanh thu bán thành phẩm</td><td class="amt">100.000.000</td><td class="key">ERL</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33311000 Thuế GTGT đầu ra phải nộp</td><td class="amt">10.000.000</td><td class="key">MWS</td></tr></table></div>
+<p>Hai bút toán nằm ở hai thời điểm. Giữa PGI và billing, giá vốn đã ghi nhưng doanh thu chưa: cuối tháng cần đảm bảo mọi delivery đã PGI đều đã billing (báo cáo <code>VF04</code>, <code>VFX3</code> cho billing chưa chuyển sang kế toán).</p>
+
+<h2 id="account-determination-sd-fi-vkoa"><a href="#account-determination-sd-fi-vkoa" class="anchor" aria-hidden="true">#</a>Account determination SD → FI: VKOA</h2>
+<p>Tài khoản doanh thu, chiết khấu, thuế đầu ra của billing được tìm bằng condition technique, cấu hình ở <code>VKOA</code>:</p>
+<figure class="dg"><svg viewBox="0 0 490.80000000000007 676" style="min-width:490.80000000000007px;max-width:490.80000000000007px" role="img" aria-label="Các chiều thường dùng để tìm tài khoản doanh thu"><g class="nd fe"><rect x="10" y="10" width="321.6" height="66" rx="10"/><text x="170.8" y="40" class="tt" text-anchor="middle">Application V, condition type KOFI</text><text x="170.8" y="58" class="ts" text-anchor="middle">KOFK</text></g><line x1="170.8" y1="80" x2="170.8" y2="124" class="ln" marker-end="url(#ar)"/><text x="184.8" y="107" class="tl" text-anchor="start">access sequence</text><g class="nd go"><rect x="10" y="128" width="321.6" height="66" rx="10"/><text x="170.8" y="166" class="tt" text-anchor="middle">Chart of accounts + sales org</text></g><line x1="170.8" y1="198" x2="170.8" y2="242" class="ln" marker-end="url(#ar)"/><text x="184.8" y="225" class="tl" text-anchor="start">+</text><g class="nd go"><rect x="10" y="246" width="321.6" height="66" rx="10"/><text x="170.8" y="276" class="tt" text-anchor="middle">Account assignment group KH</text><text x="170.8" y="294" class="ts" text-anchor="middle">trên customer (sales area)</text></g><line x1="170.8" y1="316" x2="170.8" y2="360" class="ln" marker-end="url(#ar)"/><text x="184.8" y="343" class="tl" text-anchor="start">+</text><g class="nd go"><rect x="10" y="364" width="321.6" height="66" rx="10"/><text x="170.8" y="394" class="tt" text-anchor="middle">Account assignment group vật tư</text><text x="170.8" y="412" class="ts" text-anchor="middle">trên material (sales view)</text></g><line x1="170.8" y1="434" x2="170.8" y2="478" class="ln" marker-end="url(#ar)"/><text x="184.8" y="461" class="tl" text-anchor="start">+</text><g class="nd go"><rect x="10" y="482" width="321.6" height="66" rx="10"/><text x="170.8" y="512" class="tt" text-anchor="middle">Account key</text><text x="170.8" y="530" class="ts" text-anchor="middle">ERL doanh thu, ERS chiết khấu, MWS thuế</text></g><line x1="170.8" y1="552" x2="170.8" y2="596" class="ln" marker-end="url(#ar)"/><text x="184.8" y="579" class="tl" text-anchor="start">=</text><g class="nd ok"><rect x="10" y="600" width="321.6" height="66" rx="10"/><text x="170.8" y="638" class="tt" text-anchor="middle">GL account</text></g></svg><figcaption>Các chiều thường dùng để tìm tài khoản doanh thu</figcaption></figure>
+<table>
+<tr><th>Account key</th><th>Ý nghĩa</th><th>Ví dụ VAS</th></tr>
+<tr><td><code>ERL</code></td><td>Doanh thu (condition giá PR00 hoặc tương ứng)</td><td>5111, 5112, 5113</td></tr>
+<tr><td><code>ERS</code></td><td>Chiết khấu, giảm giá</td><td>5211 (hoặc tài khoản giảm trừ theo chế độ hiện hành)</td></tr>
+<tr><td><code>ERF</code></td><td>Cước vận chuyển thu khách</td><td></td></tr>
+<tr><td><code>MWS</code></td><td>Thuế đầu ra (tài khoản thực tế lấy từ cấu hình thuế OB40)</td><td>33311</td></tr>
+<tr><td><code>EVV</code></td><td>Cash clearing (bán thu tiền ngay)</td><td></td></tr>
+</table>
+<p>Ví dụ thiết kế: account assignment group KH <code>01</code> trong nước, <code>02</code> nước ngoài, <code>03</code> bên liên quan; account assignment group vật tư <code>10</code> thành phẩm, <code>20</code> hàng hoá, <code>30</code> dịch vụ. VKOA cho ra 5112 (thành phẩm), 5111 (hàng hoá), 5113 (dịch vụ), tách riêng doanh thu nội bộ cho bên liên quan.</p>
+<aside class="warn"><p>Billing không chuyển được sang kế toán (trạng thái "Error in account determination") khi thiếu dòng VKOA cho tổ hợp mới. Xem bằng <code>VFX3</code>, phân tích bằng nút "Account determination analysis" trong billing (<code>VF02</code> → Goto → Header → Account determination). Sửa VKOA rồi chuyển lại từ VF02 (Release to Accounting).</p></aside>
+
+<h2 id="hoa-don-khach-hang-khong-tu-sd"><a href="#hoa-don-khach-hang-khong-tu-sd" class="anchor" aria-hidden="true">#</a>Hoá đơn khách hàng không từ SD</h2>
+<p>Doanh thu khác (cho thuê, thanh lý, dịch vụ không qua SD) nhập bằng <code>FB70</code> (Fiori Create Outgoing Invoices): Nợ khách hàng / Có doanh thu, thuế đầu ra.</p>
+
+<h2 id="thu-tien"><a href="#thu-tien" class="anchor" aria-hidden="true">#</a>Thu tiền</h2>
+<table>
+<tr><th>Cách</th><th>T-code / app</th><th>Ghi chú</th></tr>
+<tr><td>Thu tiền thủ công, chọn hoá đơn để clear</td><td><code>F-28</code>, Fiori Post Incoming Payments</td><td>Chọn khoản mở theo số hoá đơn / assignment / số tiền</td></tr>
+<tr><td>Thu tiền từ sao kê ngân hàng</td><td><code>FF_5</code> / Manage Bank Statements</td><td>Search string / interpretation algorithm tự tìm hoá đơn theo nội dung chuyển khoản (bài 14)</td></tr>
+<tr><td>Thu bằng lockbox / cash application tự động</td><td></td><td>Phổ biến ở Mỹ, ít ở Việt Nam</td></tr>
+<tr><td>Đối trừ hoá đơn và credit memo</td><td><code>F-32</code></td><td></td></tr>
+</table>
+<h3>Chênh lệch khi thu tiền</h3>
+<ul>
+<li><b>Thu thiếu ít</b> (phí ngân hàng bị trừ): ghi vào tài khoản chênh lệch / phí ngân hàng qua <b>reason code</b> (<code>OBBE</code>) và tolerance (<code>OBA3</code> theo nhóm khách hàng, <code>OBA4</code> theo nhóm nhân viên).</li>
+<li><b>Thu một phần</b>: partial payment (hoá đơn còn mở, khoản thu là khoản mở riêng) hoặc residual (clear hoá đơn, phần còn lại thành khoản mới).</li>
+<li><b>Thu thừa</b>: để khoản mở bên Có cho khách, hoặc chuyển thành tạm ứng (special GL).</li>
+</ul>
+<div class="je"><div class="je-h">Khách trả 109.980.000 cho hoá đơn 110.000.000, ngân hàng trừ phí 20.000<small>F-28 với reason code</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">11210100 Tiền gửi VCB</td><td class="amt">109.980.000</td><td class="key">40</td></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">64250000 Phí ngân hàng</td><td class="amt">20.000</td><td class="key">40</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">13110000 Phải thu KH 1000456 (clear hoá đơn)</td><td class="amt">110.000.000</td><td class="key">15</td></tr></table></div>
+
+<h2 id="tam-ung-cua-khach-hang"><a href="#tam-ung-cua-khach-hang" class="anchor" aria-hidden="true">#</a>Tạm ứng của khách hàng</h2>
+<p>Giống bên nhà cung cấp, dùng special GL <code>A</code> (khách hàng trả trước, trình bày bên nguồn vốn): <code>F-37</code> yêu cầu, <code>F-29</code> nhận tạm ứng, <code>F-39</code> đối trừ khi có hoá đơn. Trong SD có thể dùng billing plan / down payment request tích hợp với sales order.</p>
+
+<h2 id="nhac-no-dunning"><a href="#nhac-no-dunning" class="anchor" aria-hidden="true">#</a>Nhắc nợ (dunning)</h2>
+<p>Dunning (<code>F150</code>) gửi thư nhắc nợ theo cấp độ (lần 1, 2, 3), tính lãi chậm trả nếu muốn. Cấu hình <b>dunning procedure</b> (<code>FBMP</code>): số cấp, số ngày giữa các lần, số tiền tối thiểu, mẫu thư. Gán dunning procedure cho khách hàng. Ở Việt Nam, nhiều doanh nghiệp không gửi thư tự động mà dùng báo cáo tuổi nợ để bộ phận bán hàng gọi điện. Khi đó chỉ cần báo cáo tốt.</p>
+
+<h2 id="quan-ly-tin-dung-s-4hana-sap-credit-management"><a href="#quan-ly-tin-dung-s-4hana-sap-credit-management" class="anchor" aria-hidden="true">#</a>Quản lý tín dụng (S/4HANA: SAP Credit Management)</h2>
+<p>Trong S/4, kiểm tra hạn mức tín dụng khi tạo đơn bán dùng <b>SAP Credit Management</b> (FIN-FSCM-CR) thay cho credit management cũ của SD (FD32, OVA8 kiểu cũ).</p>
+<ul>
+<li>Dữ liệu tín dụng nằm trên BP role <b>UKM000</b> (Credit Management): <b>credit segment</b>, hạn mức, risk class, check rule (<code>UKM_BP</code> / app Manage Credit Accounts).</li>
+<li>Đơn bán vượt hạn mức bị khoá (credit block), xử lý ở <code>UKM_CASE</code> / <code>VKM1</code> tuỳ cấu hình, Fiori Manage Documented Credit Decisions.</li>
+<li>Credit exposure gồm: công nợ mở, đơn hàng đang mở, giao hàng chưa billing.</li>
+</ul>
+
+<h2 id="bao-cao-phai-thu"><a href="#bao-cao-phai-thu" class="anchor" aria-hidden="true">#</a>Báo cáo phải thu</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Dùng để</th></tr>
+<tr><td><code>FBL5N</code> / <code>FBL5H</code></td><td>Manage Customer Line Items</td><td>Chi tiết khoản mở / đã thu</td></tr>
+<tr><td><code>FD10N</code></td><td>Display Customer Balances</td><td>Số dư theo kỳ</td></tr>
+<tr><td><code>S_ALR_87012168</code></td><td>Aging Analysis, Overdue Receivables</td><td>Tuổi nợ</td></tr>
+<tr><td><code>S_ALR_87012172</code></td><td></td><td>Số dư khách hàng theo nội tệ</td></tr>
+<tr><td><code>VF04</code>, <code>VFX3</code></td><td></td><td>Delivery chưa billing / billing chưa sang kế toán</td></tr>
+</table>
+<aside class="real"><p>Dự phòng nợ phải thu khó đòi theo quy định Việt Nam (theo tuổi nợ quá hạn và tỷ lệ) thường được tính bằng báo cáo tuổi nợ + bút toán điều chỉnh thủ công, hoặc phát triển chương trình tính dự phòng. Ghi rõ trong thiết kế.</p></aside>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Billing đã tạo nhưng không có chứng từ kế toán, VFX3 báo lỗi account determination. Sửa ở đâu?</p><div class="qo"><button type="button" class="opt">OBYC</button><button type="button" class="opt" data-ok>VKOA cho tổ hợp sales org / account assignment group KH / vật tư / account key còn thiếu</button><button type="button" class="opt">OB52</button><button type="button" class="opt">FBZP</button></div><p class="why" hidden>Doanh thu của billing tìm tài khoản qua VKOA. OBYC dùng cho bút toán MM như giá vốn.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Giá vốn hàng bán khi giao hàng (PGI) được tìm tài khoản qua đâu?</p><div class="qo"><button type="button" class="opt" data-ok>OBYC, transaction key GBB với modifier VAX (hoặc VAY)</button><button type="button" class="opt">VKOA với account key ERL</button><button type="button" class="opt">OBXR</button><button type="button" class="opt">FS00 của tài khoản doanh thu</button></div><p class="why" hidden>PGI là giao dịch kho (601), nên dùng account determination của MM.</p></div>
+
+<details class="ex"><summary>Thiết kế VKOA</summary>
+<p>Doanh nghiệp bán: thành phẩm (trong nước và xuất khẩu), hàng hoá thương mại, dịch vụ lắp đặt, và bán cho công ty con. Kế toán muốn tài khoản doanh thu tách theo loại hàng và tách doanh thu nội bộ. Đề xuất account assignment group cho khách hàng và vật tư, bảng VKOA.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>AAG KH</th><th>AAG vật tư</th><th>Key</th><th>GL</th></tr>
+<tr><td>01 Trong nước</td><td>10 Thành phẩm</td><td>ERL</td><td>51121000</td></tr>
+<tr><td>02 Xuất khẩu</td><td>10 Thành phẩm</td><td>ERL</td><td>51122000</td></tr>
+<tr><td>01 / 02</td><td>20 Hàng hoá</td><td>ERL</td><td>51110000</td></tr>
+<tr><td>01 / 02</td><td>30 Dịch vụ</td><td>ERL</td><td>51130000</td></tr>
+<tr><td>03 Bên liên quan</td><td>(mọi)</td><td>ERL</td><td>51190000 (doanh thu nội bộ, để loại trừ khi hợp nhất)</td></tr>
+<tr><td>(mọi)</td><td>(mọi)</td><td>ERS</td><td>Tài khoản giảm trừ doanh thu</td></tr>
+</table>
+<p>Dùng access sequence có bảng "Cust.Grp/MaterialGrp/AcctKey" (chuẩn có sẵn). Khách hàng nội bộ (03) có thể cần một bảng riêng chỉ theo AAG KH để không phải khai báo từng AAG vật tư.</p>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="phai-thu">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="phai-tra.html"><small>Bài trước</small>Công nợ phải trả và chạy thanh toán (F110)</a><a class="next" href="tai-san.html"><small>Bài tiếp theo</small>Tài sản cố định (Asset Accounting mới)</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#order-to-cash-nhin-tu-fi">Order-to-Cash nhìn từ FI</a><a href="#account-determination-sd-fi-vkoa">Account determination SD → FI: VKOA</a><a href="#hoa-don-khach-hang-khong-tu-sd">Hoá đơn khách hàng không từ SD</a><a href="#thu-tien">Thu tiền</a><a href="#tam-ung-cua-khach-hang">Tạm ứng của khách hàng</a><a href="#nhac-no-dunning">Nhắc nợ (dunning)</a><a href="#quan-ly-tin-dung-s-4hana-sap-credit-management">Quản lý tín dụng (S/4HANA: SAP Credit Management)</a><a href="#bao-cao-phai-thu">Báo cáo phải thu</a></nav>
 </div>
 </body>
 </html>

@@ -35,11 +35,88 @@
     <p class="lead">Danh sách việc đóng sổ tháng và năm theo thứ tự, trích trước, phân loại lại GR/IR, đánh giá ngoại tệ, kết chuyển số dư, financial statement version, Closing Cockpit / Financial Closing.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Lập checklist đóng sổ cho doanh nghiệp</li><li>Biết thứ tự phụ thuộc giữa các bước MM, FI, CO</li><li>Xử lý lỗi thường gặp khi đóng sổ</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="dong-so-la-chuoi-phu-thuoc-giua-cac-phan-he"><a href="#dong-so-la-chuoi-phu-thuoc-giua-cac-phan-he" class="anchor" aria-hidden="true">#</a>Đóng sổ là chuỗi phụ thuộc giữa các phân hệ</h2>
+<p>Đóng sổ không phải việc riêng của FI. Thứ tự sai (ví dụ phân bổ CO trước khi khấu hao) cho ra số sai và phải làm lại. Consultant cần nắm thứ tự và lập <b>checklist</b> có người phụ trách, hạn hoàn thành, cách kiểm tra.</p>
+<figure class="dg"><svg viewBox="0 0 418.56000000000006 558" style="min-width:418.56000000000006px;max-width:418.56000000000006px" role="img" aria-label="Thứ tự đóng tháng điển hình (doanh nghiệp sản xuất)"><g class="nd go"><rect x="10" y="10" width="358.56000000000006" height="66" rx="10"/><text x="189.28000000000003" y="40" class="tt" text-anchor="middle">1. Logistics</text><text x="189.28000000000003" y="58" class="ts" text-anchor="middle">chốt nhập xuất, PGI, billing, MIRO, chuyển kỳ MM</text></g><line x1="189.28000000000003" y1="80" x2="189.28000000000003" y2="124" class="ln" marker-end="url(#ar)"/><g class="nd go"><rect x="10" y="128" width="358.56000000000006" height="66" rx="10"/><text x="189.28000000000003" y="158" class="tt" text-anchor="middle">2. FI chứng từ</text><text x="189.28000000000003" y="176" class="ts" text-anchor="middle">chi phí, trích trước, tiền, công nợ</text></g><line x1="189.28000000000003" y1="198" x2="189.28000000000003" y2="242" class="ln" marker-end="url(#ar)"/><g class="nd warn"><rect x="10" y="246" width="358.56000000000006" height="66" rx="10"/><text x="189.28000000000003" y="276" class="tt" text-anchor="middle">3. Định kỳ FI</text><text x="189.28000000000003" y="294" class="ts" text-anchor="middle">khấu hao, bút toán định kỳ, ngoại tệ, GR/IR</text></g><line x1="189.28000000000003" y1="316" x2="189.28000000000003" y2="360" class="ln" marker-end="url(#ar)"/><g class="nd q"><rect x="10" y="364" width="358.56000000000006" height="66" rx="10"/><text x="189.28000000000003" y="394" class="tt" text-anchor="middle">4. CO</text><text x="189.28000000000003" y="412" class="ts" text-anchor="middle">phân bổ, giá thành, settlement, ML</text></g><line x1="189.28000000000003" y1="434" x2="189.28000000000003" y2="478" class="ln" marker-end="url(#ar)"/><g class="nd ok"><rect x="10" y="482" width="358.56000000000006" height="66" rx="10"/><text x="189.28000000000003" y="512" class="tt" text-anchor="middle">5. Báo cáo</text><text x="189.28000000000003" y="530" class="ts" text-anchor="middle">kiểm tra, khoá kỳ</text></g></svg><figcaption>Thứ tự đóng tháng điển hình (doanh nghiệp sản xuất)</figcaption></figure>
+
+<h2 id="checklist-dong-thang"><a href="#checklist-dong-thang" class="anchor" aria-hidden="true">#</a>Checklist đóng tháng</h2>
+<table>
+<tr><th>#</th><th>Việc</th><th>T-code / app</th><th>Phụ trách</th></tr>
+<tr><td>1</td><td>Mở kỳ FI tháng mới, giữ tháng cũ mở có kiểm soát</td><td><code>OB52</code></td><td>Kế toán tổng hợp</td></tr>
+<tr><td>2</td><td>Chuyển kỳ MM (thường job tự động ngày 1)</td><td><code>MMPV</code></td><td>Basis / MM</td></tr>
+<tr><td>3</td><td>Hoàn tất nhập kho, xuất kho, chuyển kho tháng cũ. Xử lý hàng đi đường</td><td>MIGO, <code>MB5T</code></td><td>Kho</td></tr>
+<tr><td>4</td><td>Billing toàn bộ hàng đã giao, chuyển billing lỗi sang kế toán</td><td><code>VF04</code>, <code>VFX3</code></td><td>Bán hàng</td></tr>
+<tr><td>5</td><td>Hoàn tất MIRO hoá đơn đã nhận, xử lý hoá đơn bị khoá</td><td>MIRO, <code>MRBR</code></td><td>Kế toán phải trả</td></tr>
+<tr><td>6</td><td>Hạch toán chi phí, hoá đơn không PO, bút toán định kỳ</td><td>FB60, <code>F.14</code></td><td>Kế toán</td></tr>
+<tr><td>7</td><td>Trích trước chi phí (điện nước chưa có hoá đơn, lương tháng 13...) với tự đảo đầu kỳ sau</td><td>FB50 + reversal date / Accrual Management</td><td>Kế toán tổng hợp</td></tr>
+<tr><td>8</td><td>Xử lý sao kê, đối chiếu ngân hàng, tiền mặt</td><td><code>FF_5</code>, <code>FEBAN</code>, <code>FBCJ</code></td><td>Kế toán ngân hàng</td></tr>
+<tr><td>9</td><td>Khấu hao tài sản, settle AuC nếu có</td><td><code>AFAB</code>, <code>AIBU</code></td><td>Kế toán tài sản</td></tr>
+<tr><td>10</td><td>Đánh giá lại ngoại tệ (theo chính sách: tháng / năm)</td><td><code>FAGL_FCV</code></td><td>Kế toán tổng hợp</td></tr>
+<tr><td>11</td><td>Dọn GR/IR (MR11), phân loại lại GR/IR cho báo cáo</td><td><code>MR11</code>, F.19 hoặc tương đương</td><td>Kế toán phải trả</td></tr>
+<tr><td>12</td><td>CO: phân bổ chi phí chung (distribution / assessment), activity allocation</td><td><code>KSV5</code>, <code>KSU5</code>, <code>KSII</code></td><td>Kế toán quản trị</td></tr>
+<tr><td>13</td><td>CO sản xuất: overhead, WIP, variance, settlement lệnh sản xuất</td><td><code>CO43</code>, <code>KKAX</code>, <code>KKS1</code>, <code>CO88</code></td><td>Kế toán giá thành</td></tr>
+<tr><td>14</td><td>Settle internal order</td><td><code>KO8G</code></td><td>Kế toán quản trị</td></tr>
+<tr><td>15</td><td>Material Ledger actual costing (nếu dùng)</td><td><code>CKMLCP</code></td><td>Kế toán giá thành</td></tr>
+<tr><td>16</td><td>Đối chiếu: tồn kho với GL (MB5L), tài sản với GL, công nợ, GR/IR, tài khoản trung gian</td><td><code>MB5L</code>, <code>ABST2</code>, <code>FBL3N</code></td><td>Kế toán tổng hợp</td></tr>
+<tr><td>17</td><td>Báo cáo: trial balance, BCTC, báo cáo quản trị</td><td>Trial Balance, <code>F.01</code>, báo cáo tuỳ chỉnh</td><td>Kế toán trưởng</td></tr>
+<tr><td>18</td><td>Khoá kỳ: FI (OB52), MM (MMRV), CO (OKP1)</td><td><code>OB52</code>, <code>MMRV</code>, <code>OKP1</code></td><td>Kế toán tổng hợp</td></tr>
+</table>
+<aside class="tip"><p>S/4HANA có công cụ điều phối đóng sổ: <b>Financial Closing cockpit</b> (<code>CLOCOC</code>) / <b>SAP S/4HANA Cloud for advanced financial closing</b> (Fiori): khai báo danh sách việc, phụ thuộc, người phụ trách, lịch chạy job, theo dõi trạng thái. Nếu dự án chưa dùng, một bảng Excel checklist như trên cũng là sản phẩm có giá trị của BA.</p></aside>
+
+<h2 id="trich-truoc-va-dao-tu-dong"><a href="#trich-truoc-va-dao-tu-dong" class="anchor" aria-hidden="true">#</a>Trích trước và đảo tự động</h2>
+<p>Chi phí điện tháng 3 chưa có hoá đơn (ước 20 triệu): hạch toán ngày 31/3, đặt <b>reversal date</b> 1/4 và reversal reason. Chạy <code>F.81</code> (reverse accrual / deferral documents) đầu tháng 4 để đảo. Khi hoá đơn thật về, hạch toán bình thường.</p>
+<div class="je"><div class="je-h">Trích trước chi phí điện tháng 3<small>FB50 ngày 31/03, đảo 01/04</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">64270000 Chi phí điện - CC sản xuất</td><td class="amt">20.000.000</td><td class="key">40</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33500000 Chi phí phải trả</td><td class="amt">20.000.000</td><td class="key">50</td></tr></table></div>
+<p>S/4HANA có thêm <b>Accrual Management for Purchase Orders</b>: tự đề xuất trích trước cho PO dịch vụ đã nhận nhưng chưa có hoá đơn, theo phân bổ thời gian. Hữu ích cho doanh nghiệp có nhiều hợp đồng dịch vụ.</p>
+
+<h2 id="dong-nam"><a href="#dong-nam" class="anchor" aria-hidden="true">#</a>Đóng năm</h2>
+<table>
+<tr><th>Việc</th><th>T-code</th><th>Ghi chú</th></tr>
+<tr><td>Tạo number range năm mới (nếu theo năm)</td><td><code>FBN1</code>, number range CO, MM nếu có</td><td>Làm trước 1/1, trực tiếp ở từng hệ thống</td></tr>
+<tr><td>Mở kỳ năm mới và kỳ đặc biệt 13-16 năm cũ</td><td><code>OB52</code></td><td>Kỳ đặc biệt cho điều chỉnh kiểm toán</td></tr>
+<tr><td>Kết chuyển số dư GL sang năm mới</td><td><code>FAGLGVTR</code></td><td>Tài khoản lãi lỗ kết chuyển vào lợi nhuận chưa phân phối (retained earnings) theo <code>OB53</code>, tài khoản cân đối mang số dư sang</td></tr>
+<tr><td>Kết chuyển công nợ khách hàng / nhà cung cấp</td><td><code>F.07</code></td><td></td></tr>
+<tr><td>Đóng năm tài sản</td><td><code>AJAB</code></td><td>Sau khi khấu hao đủ năm</td></tr>
+<tr><td>Đóng năm CO, kế hoạch năm mới</td><td>Copy kế hoạch, mở kỳ CO</td><td></td></tr>
+<tr><td>Điều chỉnh sau kiểm toán</td><td>Hạch toán kỳ 13-16</td><td>Báo cáo năm gồm cả kỳ đặc biệt</td></tr>
+<tr><td>Kiểm kê tồn kho, tài sản cuối năm</td><td>MI01..MI07, báo cáo tài sản</td><td>Bài 6</td></tr>
+</table>
+<aside class="warn"><p>Tài khoản retained earnings (<code>OB53</code>) phải được cấu hình trước khi chạy FAGLGVTR. Thiếu nó, tài khoản lãi lỗ không kết chuyển được. Có thể chạy FAGLGVTR nhiều lần: sau khi có điều chỉnh vào năm cũ, chạy lại để cập nhật số dư đầu năm mới (hệ thống tự kết chuyển lại khi hạch toán vào năm trước trong một số trường hợp, nhưng hãy chạy lại cho chắc).</p></aside>
+
+<h2 id="financial-statement-version"><a href="#financial-statement-version" class="anchor" aria-hidden="true">#</a>Financial statement version</h2>
+<p><code>OB58</code>: cây cấu trúc báo cáo tài chính (tài sản, nợ phải trả, doanh thu, chi phí...), gán tài khoản / dải tài khoản vào từng nút, cấu hình tài khoản trình bày theo số dư (Nợ bên tài sản, Có bên nguồn vốn). Dùng cho báo cáo chuẩn (<code>S_ALR_87012284</code>, Fiori Balance Sheet/Income Statement) và làm nền cho báo cáo tuỳ chỉnh. Nên có ít nhất một FSV theo mẫu VAS và một theo chuẩn tập đoàn (nếu có).</p>
+
+<h2 id="loi-thuong-gap-khi-dong-so"><a href="#loi-thuong-gap-khi-dong-so" class="anchor" aria-hidden="true">#</a>Lỗi thường gặp khi đóng sổ</h2>
+<table>
+<tr><th>Hiện tượng</th><th>Nguyên nhân / xử lý</th></tr>
+<tr><td>AFAB lỗi một số tài sản</td><td>Cost center khoá / hết hiệu lực, kỳ chưa mở cho A. Sửa master, chạy lại</td></tr>
+<tr><td>Settlement lệnh sản xuất báo thiếu settlement rule</td><td>Lệnh tạo trước khi có cấu hình / chưa release đúng. Tạo rule bằng <code>CO02</code> / <code>KO02</code></td></tr>
+<tr><td>Tồn kho MM không khớp GL 152</td><td>Có bút toán tay vào tài khoản tồn kho (nên khoá tài khoản cho hạch toán tay bằng field "Post automatically only"), hoặc lệch kỳ</td></tr>
+<tr><td>GR/IR có số dư lớn bất thường</td><td>Hoá đơn chưa nhập, PO đóng không dọn. Phân tích theo PO, MR11</td></tr>
+<tr><td>Kết chuyển năm số dư không đúng</td><td>Có hạch toán vào năm cũ sau khi chạy FAGLGVTR, chạy lại</td></tr>
+</table>
+<aside class="prod"><p>Đánh dấu tài khoản tồn kho, GR/IR, tài khoản do hệ thống tự hạch toán bằng "<b>Post automatically only</b>" trong FS00. Người dùng không hạch toán tay vào đó được, giữ cho tồn kho MM luôn khớp với sổ cái.</p></aside>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Vì sao phân bổ CO (assessment) phải chạy sau khấu hao?</p><div class="qo"><button type="button" class="opt" data-ok>Vì chi phí khấu hao là chi phí sơ cấp trên cost center, phải có trước khi phân bổ cost center chung sang các cost center nhận</button><button type="button" class="opt">Vì AFAB khoá CO</button><button type="button" class="opt">Vì assessment cần số dư tài sản</button><button type="button" class="opt">Không cần thứ tự</button></div><p class="why" hidden>Phân bổ chuyển chi phí đã tập hợp. Thiếu khấu hao thì phân bổ thiếu, phải chạy lại.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Cách ngăn người dùng hạch toán tay vào tài khoản tồn kho 152?</p><div class="qo"><button type="button" class="opt">Đóng kỳ cho tài khoản S</button><button type="button" class="opt" data-ok>Bật 'Post automatically only' trên GL account trong FS00</button><button type="button" class="opt">Xoá tài khoản khỏi field status group</button><button type="button" class="opt">Đặt open item management</button></div><p class="why" hidden>Tài khoản chỉ nhận bút toán tự động từ MM, giữ đồng bộ tồn kho với sổ cái.</p></div>
+
+<details class="ex"><summary>Lập lịch đóng sổ</summary>
+<p>Doanh nghiệp muốn báo cáo quản trị sơ bộ ngày làm việc thứ 3 và báo cáo chính thức ngày thứ 5 của tháng sau. Dựa vào checklist, phân việc vào các ngày D-1 (ngày cuối tháng), D+1 ... D+5, chỉ ra việc nào có thể chạy batch job ban đêm.</p>
+<details class="sol"><summary>Một lịch gợi ý</summary>
+<ul>
+<li>D-1: khoá nhập xuất sau 17h, billing toàn bộ giao hàng, bút toán định kỳ (job).</li>
+<li>D+1: MIRO bổ sung, trích trước, sao kê, khấu hao (job đêm D+1), ngoại tệ.</li>
+<li>D+2: phân bổ CO, giá thành, settlement (chuỗi job đêm D+2), ML nếu dùng.</li>
+<li>D+3: báo cáo quản trị sơ bộ, đối chiếu tồn kho / tài sản / công nợ.</li>
+<li>D+4: điều chỉnh, chạy lại CO nếu có điều chỉnh chi phí.</li>
+<li>D+5: báo cáo chính thức, khoá kỳ.</li>
+</ul>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="dong-so">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="thue-viet-nam.html"><small>Bài trước</small>Thuế và kế toán Việt Nam trên SAP</a><a class="next" href="cost-center.html"><small>Bài tiếp theo</small>CO: cost element, cost center, phân bổ</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#dong-so-la-chuoi-phu-thuoc-giua-cac-phan-he">Đóng sổ là chuỗi phụ thuộc giữa các phân hệ</a><a href="#checklist-dong-thang">Checklist đóng tháng</a><a href="#trich-truoc-va-dao-tu-dong">Trích trước và đảo tự động</a><a href="#dong-nam">Đóng năm</a><a href="#financial-statement-version">Financial statement version</a><a href="#loi-thuong-gap-khi-dong-so">Lỗi thường gặp khi đóng sổ</a></nav>
 </div>
 </body>
 </html>

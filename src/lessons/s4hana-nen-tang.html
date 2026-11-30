@@ -1,0 +1,145 @@
+<h2>Vì sao S/4HANA khác ECC về bản chất</h2>
+<p>ECC được thiết kế cho database lưu theo dòng, đọc chậm. Để báo cáo nhanh, ECC lưu sẵn rất nhiều bảng <b>tổng hợp</b> (totals) và <b>chỉ mục</b> (index): <code>GLT0</code>, <code>FAGLFLEXT</code>, <code>BSIS</code>, <code>BSAS</code>, <code>BSIK</code>, <code>BSAK</code>, <code>COSP</code>, <code>COSS</code>, <code>MKPF/MSEG</code> cộng các bảng tồn kho tổng hợp... Mỗi giao dịch phải ghi vào nhiều bảng, và FI với CO là hai thế giới phải đối chiếu.</p>
+<p>SAP HANA là database lưu theo cột trong bộ nhớ, tính tổng hàng triệu dòng rất nhanh. S/4HANA tận dụng điều đó: <b>bỏ các bảng tổng hợp, chỉ giữ dòng chi tiết</b>, tổng được tính khi cần.</p>
+<table>
+<tr><th>Chủ đề</th><th>ECC</th><th>S/4HANA</th></tr>
+<tr><td>Dòng bút toán FI / CO</td><td><code>BSEG</code> (FI), <code>COEP</code> (CO), <code>FAGLFLEXA</code> (New GL), <code>ANEP</code> (tài sản), <code>CKMI1</code> (ML)</td><td><b><code>ACDOCA</code></b> chung một bảng. <code>BKPF</code> / <code>BSEG</code> vẫn còn cho phần chứng từ, các bảng tổng hợp cũ thành compatibility view</td></tr>
+<tr><td>Cost element</td><td>Đối tượng riêng (KA01 / KA06), phải đồng bộ với GL</td><td>Là <b>GL account</b> có cost element category, tạo trong FS00</td></tr>
+<tr><td>Khách hàng / nhà cung cấp</td><td>XD01 / XK01, dữ liệu riêng</td><td><b>Business Partner</b> (BP) bắt buộc, đồng bộ sang KNA1 / LFA1 qua CVI</td></tr>
+<tr><td>Chứng từ vật tư</td><td><code>MKPF</code> + <code>MSEG</code> + bảng tồn tổng hợp</td><td><b><code>MATDOC</code></b>, tồn kho tính từ MATDOC. MKPF / MSEG thành view</td></tr>
+<tr><td>Material Ledger</td><td>Tuỳ chọn</td><td><b>Bắt buộc</b> cho định giá vật tư (actual costing vẫn tuỳ chọn)</td></tr>
+<tr><td>Asset Accounting</td><td>Classic AA</td><td>New Asset Accounting bắt buộc, tích hợp với ledger</td></tr>
+<tr><td>Quản lý tín dụng</td><td>FD32 (SD credit)</td><td>SAP Credit Management (FIN-FSCM-CR)</td></tr>
+<tr><td>CO-PA</td><td>Costing-based là phổ biến</td><td>Account-based gọi là <b>Margin Analysis</b> là hướng chính</td></tr>
+<tr><td>MRP</td><td>MD01 / MD02</td><td><b>MRP Live</b> MD01N chạy trên HANA</td></tr>
+<tr><td>Giao diện</td><td>SAP GUI</td><td>Fiori launchpad (vẫn dùng được SAP GUI cho nhiều T-code)</td></tr>
+</table>
+<aside class="real"><p>Danh sách chính thức các thay đổi nằm trong tài liệu <b>Simplification List for SAP S/4HANA</b> (mỗi bản phát hành một tài liệu, trên SAP Help Portal). Trong dự án chuyển đổi từ ECC (brownfield), mỗi "simplification item" liên quan tới FICO-MM là một việc cần phân tích: ví dụ chuyển KD01 / XK01 sang BP, bật Material Ledger.</p></aside>
+
+<h2>Universal Journal (ACDOCA)</h2>
+<p>Một dòng trong ACDOCA mang cùng lúc thông tin của tài chính và quản trị:</p>
+<sap title="Một dòng ACDOCA (rút gọn)" tcode="SE16N">
+| Trường | Ý nghĩa | Ví dụ |
+| RLDNR | Ledger | 0L |
+| RBUKRS | Company code | 1000 |
+| GJAHR / BELNR / DOCLN | Năm / số chứng từ / dòng | 2025 / 5000000123 / 000002 |
+| RACCT | GL account | 64210000 |
+| HSL / KSL / TSL | Số tiền theo tiền công ty / tập đoàn / giao dịch | 5.000.000 VND |
+| RCNTR | Cost center | VN10_ADM01 |
+| PRCTR / SEGMENT | Profit center / Segment | PC_HCM / SEG01 |
+| AUFNR | Internal order / production order | 400000123 |
+| MATNR / WERKS | Vật tư / plant (dòng từ MM) | RM-0001 / 1100 |
+| KUNNR / LIFNR | Khách hàng / nhà cung cấp | |
+| PAOBJNR và các trường CO-PA | Đặc tính Margin Analysis | |
+</sap>
+<p>Hệ quả thực tế cho consultant:</p>
+<ul>
+<li><b>FI = CO</b> theo định nghĩa: không còn chênh lệch đối chiếu FI-CO, không còn chạy reconciliation ledger (KALC).</li>
+<li>Báo cáo lãi lỗ theo profit center, segment, cost center... đều đọc cùng một nguồn.</li>
+<li>Thêm trường tuỳ chỉnh (coding block, ví dụ "Dự án nội bộ") một lần là có ở mọi nơi.</li>
+<li>Chi phí sơ cấp (primary cost) được hạch toán vào CO <b>bằng chính dòng FI</b>. Chi phí thứ cấp (phân bổ CO) cũng là dòng trong ACDOCA với tài khoản cost element thứ cấp.</li>
+</ul>
+
+<h2>Ledger trong S/4HANA</h2>
+<ul>
+<li><b>Leading ledger 0L</b>: theo chuẩn mực của tập đoàn (thường IFRS). Mọi company code đều có.</li>
+<li><b>Non-leading ledger</b> (ví dụ <code>2L</code>): theo chuẩn mực địa phương (VAS). Dùng khi khác biệt lớn: khấu hao khác, trích lập khác.</li>
+<li><b>Extension ledger</b>: chỉ chứa bút toán điều chỉnh, kế thừa dữ liệu từ ledger gốc. Dùng cho mô phỏng, điều chỉnh quản trị.</li>
+</ul>
+<p>Doanh nghiệp Việt Nam không thuộc tập đoàn nước ngoài thường chỉ cần leading ledger theo VAS. Doanh nghiệp FDI hay có 0L theo chuẩn của công ty mẹ và một ledger / chart of accounts cho VAS. Bài {{n:thue-viet-nam}} nói kỹ.</p>
+
+<h2>Business Partner</h2>
+<p>Một <b>Business Partner</b> là một thực thể (công ty, cá nhân) có thể đóng nhiều <b>vai trò</b> (BP role): khách hàng, nhà cung cấp, người liên hệ... Một công ty vừa mua vừa bán với bạn chỉ có một BP, hai role.</p>
+<fig type="flow" caption="BP và đồng bộ CVI sang bảng khách hàng / nhà cung cấp cũ">
+[go] BP 1000123 / Công ty ABC
+-> role FLCU00 / FLCU01
+[db] Customer / KNA1, KNB1, KNVV
+</fig>
+<fig type="flow">
+[go] BP 1000123 / Công ty ABC
+-> role FLVN00 / FLVN01
+[db] Supplier / LFA1, LFB1, LFM1
+</fig>
+<p>CVI (Customer Vendor Integration) tự tạo / cập nhật bản ghi khách hàng, nhà cung cấp tương ứng. Các bảng <code>KNA1</code>, <code>LFA1</code> vẫn tồn tại và được mọi chương trình cũ dùng tiếp. Cấu hình chính: BP grouping và number range, mapping grouping sang account group của khách hàng / nhà cung cấp (bài {{n:du-lieu-goc-fi}}).</p>
+
+<h2>Fiori, SAP GUI và UI5</h2>
+<p>Bạn đã làm UI5, nên phần này là thế mạnh để tận dụng:</p>
+<ul>
+<li><b>Fiori launchpad</b>: cửa vào duy nhất, mỗi người thấy các tile theo <b>business role</b> được gán.</li>
+<li>Ba loại app: <b>transactional</b> (thao tác, ví dụ Manage Purchase Orders), <b>analytical</b> (báo cáo trên CDS view, ví dụ Trial Balance), <b>fact sheet</b> (xem chi tiết đối tượng). Nhiều tile thực chất mở T-code SAP GUI trong trình duyệt (SAP GUI for HTML).</li>
+<li><b>Fiori Apps Reference Library</b> cho biết mỗi app tương ứng T-code nào, business role nào, cần kích hoạt gì.</li>
+<li>Khi phát triển thêm: Fiori elements (sinh giao diện từ CDS + annotation) hoặc freestyle UI5. Consultant viết spec cần chỉ rõ dữ liệu lấy từ đâu, chạy theo quyền nào.</li>
+</ul>
+
+<h2>Cấu hình được tổ chức thế nào</h2>
+<h3>IMG (SPRO)</h3>
+<p>Toàn bộ cấu hình nằm trong cây <b>Implementation Guide</b>, mở bằng T-code <code>SPRO</code>, chọn <b>SAP Reference IMG</b>. Các nhánh chính bạn dùng:</p>
+<table>
+<tr><th>Nhánh IMG</th><th>Chứa</th></tr>
+<tr><td>Enterprise Structure</td><td>Định nghĩa và gán company code, plant, purchasing org...</td></tr>
+<tr><td>Financial Accounting</td><td>GL, AP, AR, ngân hàng, thuế, Asset Accounting, đóng sổ</td></tr>
+<tr><td>Controlling</td><td>Cost center, internal order, product costing, Margin Analysis</td></tr>
+<tr><td>Materials Management</td><td>Mua hàng, inventory, valuation and account assignment, LIV</td></tr>
+<tr><td>Logistics - General</td><td>Material master (material type, field selection)</td></tr>
+<tr><td>Cross-Application Components</td><td>Business Partner, document management, classification</td></tr>
+</table>
+<aside class="tip"><p>Mỗi điểm IMG thực chất là một bảng hoặc view. Nhấn F1 trên một trường rồi chọn "Technical Information" để biết bảng. Nhiều điểm có T-code tắt nhớ rất nhanh: <code>OB52</code> (posting periods), <code>OBYC</code> (MM account determination), <code>OMR6</code> (tolerance LIV), <code>OX02</code> (company code), <code>FS00</code> (GL master). Xem trang <a href="tcode.html">Bảng T-code</a>.</p></aside>
+<h3>Client, transport và môi trường</h3>
+<table>
+<tr><th>Hệ thống</th><th>Client thường có</th><th>Dùng để</th></tr>
+<tr><td>DEV</td><td>100 (cấu hình, "golden client"), 110 (unit test), 120 (sandbox)</td><td>Cấu hình và phát triển</td></tr>
+<tr><td>QAS</td><td>200</td><td>Test tích hợp, UAT</td></tr>
+<tr><td>PRD</td><td>300</td><td>Chạy thật, cấm sửa cấu hình</td></tr>
+</table>
+<ul>
+<li><b>Customizing request</b> (workbench request cho đối tượng phát triển): mỗi thay đổi IMG ở client cấu hình được ghi vào một request, xem ở <code>SE09</code> / <code>SE10</code>. Release request rồi Basis import sang QAS, PRD.</li>
+<li><b>Client-specific</b> (đa số cấu hình FICO-MM) vs <b>cross-client</b> (ví dụ một số bảng chung): thay đổi cross-client ảnh hưởng mọi client trên cùng hệ thống.</li>
+<li>Một số dữ liệu là <b>master data</b> chứ không phải cấu hình (GL account, cost center, BP, vật tư): không đi theo transport (trừ khi có cách riêng), phải tạo ở từng hệ thống hoặc chuyển đổi bằng Migration Cockpit / công cụ khác.</li>
+<li>Một số điểm cấu hình có thể đổi trực tiếp ở PRD nếu được mở (ví dụ mở / đóng kỳ OB52, tỷ giá OB08): gọi là "current settings".</li>
+</ul>
+<aside class="warn"><p>Lỗi kinh điển: cấu hình xong ở DEV nhưng quên gắn vào request, hoặc gắn vào request của người khác. Đến QAS không có, mất cả ngày tìm. Luôn ghi số request vào tài liệu cấu hình và ticket.</p></aside>
+
+<h2>Đổi tên sản phẩm: đừng để bị rối</h2>
+<ul>
+<li><b>SAP S/4HANA (on-premise)</b>, <b>S/4HANA Cloud Private Edition</b> (nay SAP gọi là <b>SAP Cloud ERP Private</b>): cùng một mã nguồn, có SPRO đầy đủ. Phiên bản phát hành theo năm (2022, 2023, 2025...).</li>
+<li><b>S/4HANA Cloud Public Edition</b> (SAP Cloud ERP): SaaS, cấu hình bằng Fiori "Manage Your Solution" / SSCUI, không có SPRO tự do. Cách triển khai khác.</li>
+<li>Kiến thức trong lộ trình này áp dụng trực tiếp cho on-premise / Private Edition, và đa phần cho ECC 6.0 EhP7/8 với ghi chú khác biệt.</li>
+</ul>
+
+<quiz q="Vì sao trong S/4HANA không cần chạy đối chiếu FI-CO (reconciliation ledger) nữa?">
+- Vì CO bị bỏ
++ Vì FI và CO cùng ghi vào ACDOCA, một dòng chứa cả GL account và đối tượng CO
+- Vì đối chiếu chạy tự động mỗi đêm
+- Vì Material Ledger thay thế CO
+? Universal Journal làm FI và CO trùng khớp theo cấu trúc dữ liệu, không còn hai sổ để đối chiếu.
+</quiz>
+<quiz q="Trong S/4HANA, tạo nhà cung cấp mới bằng T-code nào?">
+- XK01
+- FK01
++ BP với role nhà cung cấp (FLVN00, FLVN01)
+- MK01
+? XK01 / FK01 / MK01 chuyển hướng sang BP. CVI đồng bộ sang LFA1 / LFB1 / LFM1.
+</quiz>
+<quiz q="Cost element sơ cấp được tạo ở đâu trong S/4HANA?">
+- KA01
++ FS00, khi tạo GL account loại Primary Costs or Revenue, chọn cost element category
+- KA06
+- OKB9
+? Cost element không còn là đối tượng riêng, nó là thuộc tính của GL account.
+</quiz>
+
+<details class="ex"><summary>Đi một vòng hệ thống</summary>
+<ol>
+<li>Mở <code>SPRO</code>, tìm điểm cấu hình "Define Company Code" và "Define Plant". Nhấn F1 xem tên bảng.</li>
+<li>Hạch toán một chứng từ chi phí (FB50 hoặc app Post General Journal Entries) có cost center. Xem chứng từ trong <code>FB03</code>, rồi tìm cùng dòng đó trong <code>SE16N</code> bảng <code>ACDOCA</code> theo <code>BELNR</code>.</li>
+<li>Thử mở <code>XK01</code> trên S/4HANA và quan sát điều gì xảy ra.</li>
+<li>Vào <code>SE10</code> xem các customizing request của bạn (nếu có quyền).</li>
+</ol>
+<details class="sol"><summary>Điều nên thấy</summary>
+<ul>
+<li>Company code: bảng <code>T001</code>, plant: <code>T001W</code>.</li>
+<li>Trong ACDOCA, dòng chi phí có cả <code>RACCT</code> và <code>RCNTR</code>, kèm <code>PRCTR</code> được suy ra từ cost center. Dòng đối ứng (ví dụ tiền) không có cost center.</li>
+<li>XK01 chuyển sang màn hình BP (hoặc báo dùng BP), tuỳ phiên bản.</li>
+</ul>
+</details>
+</details>

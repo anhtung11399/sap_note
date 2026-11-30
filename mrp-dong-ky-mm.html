@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 09: MRP, đóng kỳ MM và báo cáo MM · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="MRP Live, MRP type, lot size, kết quả MRP, mở kỳ vật tư MMPV, báo cáo tồn kho và mua hàng hay dùng, Fiori app tương ứng.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm" aria-current="page"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="mrp-dong-ky-mm">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#d97706">Chặng 2 · MM chuyên sâu</span><span>Bài 09</span><span>45 phút đọc + làm bài</span></div>
+    <h1>MRP, đóng kỳ MM và báo cáo MM</h1>
+    <p class="lead">MRP Live, MRP type, lot size, kết quả MRP, mở kỳ vật tư MMPV, báo cáo tồn kho và mua hàng hay dùng, Fiori app tương ứng.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Đọc được kết quả MRP</li><li>Đóng kỳ MM đúng thứ tự</li><li>Biết báo cáo nào trả lời câu hỏi nào</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="mrp-trong-10-phut-cho-nguoi-lam-fico-mm"><a href="#mrp-trong-10-phut-cho-nguoi-lam-fico-mm" class="anchor" aria-hidden="true">#</a>MRP trong 10 phút cho người làm FICO-MM</h2>
+<p>MRP (Material Requirements Planning) tính: <b>cần bao nhiêu, khi nào, mua hay sản xuất</b>, dựa trên nhu cầu (đơn bán, dự báo, reservation), tồn kho, hàng đang về (PO, lệnh sản xuất), và các tham số trên view MRP của vật tư. Kết quả là <b>planned order</b> (sản xuất) hoặc <b>purchase requisition</b> (mua).</p>
+<figure class="dg"><svg viewBox="0 0 819.2 86" style="min-width:600px;max-width:819.2px" role="img" aria-label="Đầu vào và đầu ra của MRP"><g class="nd fe"><rect x="10" y="10" width="214.16000000000003" height="66" rx="10"/><text x="117.08000000000001" y="40" class="tt" text-anchor="middle">Nhu cầu</text><text x="117.08000000000001" y="58" class="ts" text-anchor="middle">đơn bán, dự báo, reservation</text></g><line x1="226.16000000000003" y1="43" x2="290.16" y2="43" class="ln" marker-end="url(#ar)"/><text x="259.16" y="34" class="tl" text-anchor="middle">+</text><g class="nd db"><rect x="294.16" y="10" width="160.4" height="66" rx="10"/><text x="374.36" y="40" class="tt" text-anchor="middle">Cung</text><text x="374.36" y="58" class="ts" text-anchor="middle">tồn kho, PO, lệnh SX</text></g><line x1="456.56000000000006" y1="43" x2="591.0400000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="524.8000000000001" y="34" class="tl" text-anchor="middle">MRP Live (MD01N)</text><g class="nd go"><rect x="595.0400000000001" y="10" width="214.16000000000003" height="66" rx="10"/><text x="702.1200000000001" y="40" class="tt" text-anchor="middle">Đề xuất</text><text x="702.1200000000001" y="58" class="ts" text-anchor="middle">PR, planned order, lịch giao</text></g></svg><figcaption>Đầu vào và đầu ra của MRP</figcaption></figure>
+<table>
+<tr><th>Tham số (view MRP)</th><th>Ý nghĩa</th></tr>
+<tr><td><b>MRP type</b></td><td><code>PD</code> MRP theo nhu cầu, <code>VB</code> theo điểm đặt hàng lại (reorder point), <code>ND</code> không lập kế hoạch</td></tr>
+<tr><td>Reorder point, safety stock</td><td>Mức tồn kích hoạt đặt hàng, tồn an toàn</td></tr>
+<tr><td><b>Lot size</b></td><td><code>EX</code> đúng nhu cầu, <code>FX</code> số lượng cố định, <code>HB</code> bổ sung tới tồn tối đa, <code>WB</code> gộp theo tuần</td></tr>
+<tr><td>Procurement type</td><td><code>F</code> mua ngoài, <code>E</code> tự sản xuất, <code>X</code> cả hai</td></tr>
+<tr><td>Special procurement</td><td>Gia công, chuyển từ plant khác, ký gửi...</td></tr>
+<tr><td>Planned delivery time, GR processing time</td><td>Thời gian mua, thời gian xử lý sau nhập</td></tr>
+<tr><td>MRP controller</td><td>Người phụ trách, dùng để lọc kết quả</td></tr>
+</table>
+
+<h3>MRP Live và kết quả</h3>
+<ul>
+<li><code>MD01N</code> (MRP Live): chạy MRP trên HANA cho plant / nhóm vật tư. Thay cho <code>MD01</code> / <code>MD02</code> cổ điển.</li>
+<li><code>MD04</code> (Stock/Requirements List): xem từng dòng cung / cầu theo thời gian của một vật tư. Đây là màn hình MM bạn nên đọc thành thạo.</li>
+<li>Fiori: Monitor Material Coverage, Manage Material Coverage, Manage Purchase Requisitions để chuyển PR thành PO (<code>ME59N</code> tạo PO tự động từ PR có nguồn cung cố định).</li>
+<li>Exception message trong MD04 (ví dụ "Reschedule in", "Excess stock") giúp người lập kế hoạch xử lý.</li>
+</ul>
+<div class="sapw" role="img" aria-label="Stock/Requirements List - RM-0001, plant 1100"><div class="sapw-h"><b>MD04</b><span>Stock/Requirements List - RM-0001, plant 1100</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><table><tr><th>Ngày</th><th>MRP element</th><th>Dữ liệu</th><th>Nhận / Cầu</th><th>Tồn khả dụng</th></tr><tr><td>01.03.2025</td><td>Stock</td><td></td><td></td><td>500</td></tr><tr><td>03.03.2025</td><td>OrdRes</td><td>1000045 / lệnh SX</td><td>-300</td><td>200</td></tr><tr><td>05.03.2025</td><td>POitem</td><td>4500012345/00010</td><td>+400</td><td>600</td></tr><tr><td>08.03.2025</td><td>PurRqs</td><td>0010023456 (MRP)</td><td>+100</td><td>700</td></tr><tr><td>10.03.2025</td><td>DepReq</td><td>lệnh SX dự kiến</td><td>-700</td><td>0</td></tr></table><div class="sapw-msg warn">PR 0010023456 được MRP tạo để đáp ứng thiếu hụt ngày 10.03</div></div></div>
+<aside class="fe"><p>Góc nhìn FICO: PR do MRP sinh ra sẽ thành PO, PO thành commitment và GR / IR. Nếu dự án dùng ngân sách theo cost center / order (availability control), PR / PO có account assignment sẽ kiểm tra ngân sách ngay từ đây.</p></aside>
+
+<h2 id="dong-ky-mm-mmpv"><a href="#dong-ky-mm-mmpv" class="anchor" aria-hidden="true">#</a>Đóng kỳ MM: MMPV</h2>
+<p>MM có <b>kỳ vật tư</b> riêng (theo company code), khác với kỳ kế toán FI (OB52). Tại một thời điểm, MM cho phép hạch toán vào <b>kỳ hiện tại và kỳ trước</b>.</p>
+<ul>
+<li><code>OMSY</code>: khởi tạo kỳ lần đầu (chỉ dùng khi thiết lập).</li>
+<li><code>MMPV</code>: chuyển kỳ, chạy vào đầu mỗi tháng (thường batch job lúc 00:01 ngày 1). Sau khi chuyển, kỳ mới là kỳ hiện tại, kỳ vừa qua vẫn hạch toán được (nếu được phép).</li>
+<li><code>MMRV</code>: xem / cho phép hoặc cấm hạch toán vào kỳ trước ("Disallow backposting").</li>
+</ul>
+<div class="sapw" role="img" aria-label="Allow Posting to Previous Period"><div class="sapw-h"><b>MMRV</b><span>Allow Posting to Previous Period</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-f"><span>Company Code</span><span>1000</span></div><div class="sapw-sec">Current period</div><div class="sapw-f"><span>Fiscal year of curr. period</span><span>2025</span><span>Current period</span><span>03</span></div><div class="sapw-sec">Previous period</div><div class="sapw-f"><span>Fiscal year of prev. period</span><span>2025</span><span>Previous period</span><span>02</span><span>Allow posting to previous period</span><span>X</span><span>Disallow backposting</span><span>&nbsp;</span></div></div></div>
+<aside class="warn"><p>Đừng nhầm hai lớp kỳ: hạch toán MIGO vào tháng trước cần <b>cả</b> kỳ MM (MMRV) <b>và</b> kỳ FI (OB52) mở cho tài khoản liên quan. Lỗi "Posting only possible in periods 2025/03 and 2025/02 in company code 1000" là kỳ MM. Lỗi "Posting period 002 2025 is not open" là kỳ FI.</p></aside>
+<p>Thứ tự đóng tháng điển hình liên quan MM (xem đầy đủ ở bài 16):</p>
+<ol class="steps">
+<li>Hoàn tất nhập / xuất / chuyển kho tháng cũ, xử lý hàng đi đường.</li>
+<li>Hoàn tất MIRO các hoá đơn đã về, xử lý hoá đơn bị khoá.</li>
+<li>Chạy <code>MMPV</code> mở kỳ mới (thường đã chạy ngày 1).</li>
+<li>Đóng cho phép hạch toán kỳ trước (<code>MMRV</code>) khi kế toán chốt.</li>
+<li>Nếu dùng actual costing: chạy Material Ledger (<code>CKMLCP</code>) sau khi CO đóng order.</li>
+<li>Kiểm tra tồn kho với sổ cái (<code>MB5L</code>), phân tích GR/IR.</li>
+</ol>
+
+<h2 id="bao-cao-mm-cau-hoi-nao-bao-cao-nao"><a href="#bao-cao-mm-cau-hoi-nao-bao-cao-nao" class="anchor" aria-hidden="true">#</a>Báo cáo MM: câu hỏi nào, báo cáo nào</h2>
+<table>
+<tr><th>Câu hỏi</th><th>T-code</th><th>Fiori app gợi ý</th></tr>
+<tr><td>Tồn kho hiện tại của vật tư ở mọi nơi?</td><td><code>MMBE</code></td><td>Stock - Single Material</td></tr>
+<tr><td>Tồn và giá trị theo kho?</td><td><code>MB52</code></td><td>Stock - Multiple Materials</td></tr>
+<tr><td>Tồn tại một ngày trong quá khứ, nhập xuất tồn?</td><td><code>MB5B</code></td><td>Material Inventory Values - Balance Summary</td></tr>
+<tr><td>Ai đã nhập / xuất gì?</td><td><code>MB51</code></td><td>Material Documents Overview</td></tr>
+<tr><td>Giá trị tồn so với sổ cái?</td><td><code>MB5L</code></td><td></td></tr>
+<tr><td>PO nào chưa giao / chưa có hoá đơn?</td><td><code>ME2M</code>, <code>ME2N</code> (selection parameter WE101, RE101)</td><td>Monitor Purchase Order Items</td></tr>
+<tr><td>Giá vật tư biến động thế nào?</td><td><code>CKM3</code></td><td>Material Price Analysis / Display Material Value Chain</td></tr>
+<tr><td>Hàng chậm luân chuyển?</td><td><code>MC46</code>, <code>MC50</code> (LIS)</td><td>Slow or Non-Moving Materials</td></tr>
+<tr><td>Hoá đơn bị khoá?</td><td><code>MRBR</code></td><td>Manage Supplier Invoices</td></tr>
+</table>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Người dùng MIGO ngày 2/4 vào ngày hạch toán 31/3 bị báo 'Posting only possible in periods 2025/04 and 2025/03'. Đúng hay lỗi?</p><div class="qo"><button type="button" class="opt" data-ok>Bình thường: kỳ MM cho phép hiện tại (04) và trước (03), ngày 31/3 thuộc 03 nên hạch toán được nếu FI mở kỳ 03; thông báo xuất hiện khi chọn ngày ngoài hai kỳ này</button><button type="button" class="opt">Phải chạy OMSY lại</button><button type="button" class="opt">Phải mở OB52 cho kỳ 04</button><button type="button" class="opt">Lỗi phân quyền</button></div><p class="why" hidden>Thông báo này chỉ ra hai kỳ MM đang cho phép. Nếu người dùng chọn ngày tháng 02, cần xem xét có thật sự cần hạch toán ngược kỳ không.</p></div>
+
+<details class="ex"><summary>Đọc MD04</summary>
+<p>Trên sandbox, chọn một vật tư mua ngoài, đặt MRP type PD, lot size EX, tạo một reservation lớn hơn tồn kho. Chạy MRP cho vật tư (<code>MD03</code> hoặc MD01N giới hạn vật tư). Đọc MD04, giải thích từng dòng. Đổi lot size sang FX 500 và chạy lại, so sánh.</p>
+<details class="sol"><summary>Điều nên thấy</summary>
+<p>Với EX, PR đúng bằng phần thiếu. Với FX 500, PR là 500 (hoặc bội số đủ để bù thiếu), tồn khả dụng sau đó dương. Ngày của PR = ngày cần trừ đi GR processing time và planned delivery time.</p>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="mrp-dong-ky-mm">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="hoa-don-ncc.html"><small>Bài trước</small>Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</a><a class="next" href="so-cai.html"><small>Bài tiếp theo</small>Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#mrp-trong-10-phut-cho-nguoi-lam-fico-mm">MRP trong 10 phút cho người làm FICO-MM</a><a href="#dong-ky-mm-mmpv">Đóng kỳ MM: MMPV</a><a href="#bao-cao-mm-cau-hoi-nao-bao-cao-nao">Báo cáo MM: câu hỏi nào, báo cáo nào</a></nav>
+</div>
+</body>
+</html>

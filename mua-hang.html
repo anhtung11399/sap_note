@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 05: Mua hàng: PR, PO, release strategy, pricing · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Quy trình Procure-to-Pay, document type, number range, release strategy bằng classification và flexible workflow, calculation schema, contract, scheduling agreement, output.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang" aria-current="page"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="mua-hang">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#d97706">Chặng 2 · MM chuyên sâu</span><span>Bài 05</span><span>60 phút đọc + làm bài</span></div>
+    <h1>Mua hàng: PR, PO, release strategy, pricing</h1>
+    <p class="lead">Quy trình Procure-to-Pay, document type, number range, release strategy bằng classification và flexible workflow, calculation schema, contract, scheduling agreement, output.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Cấu hình release strategy theo giá trị và loại PO</li><li>Đọc được calculation schema</li><li>Thiết kế quy trình mua hàng cho doanh nghiệp</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="procure-to-pay-nhin-tu-goc-consultant"><a href="#procure-to-pay-nhin-tu-goc-consultant" class="anchor" aria-hidden="true">#</a>Procure-to-Pay nhìn từ góc consultant</h2>
+<figure class="dg"><svg viewBox="0 0 952.96 86" style="min-width:600px;max-width:952.96px" role="img" aria-label="Procure-to-Pay: những bước nào sinh bút toán kế toán"><g class="nd go"><rect x="10" y="10" width="116" height="66" rx="10"/><text x="68" y="40" class="tt" text-anchor="middle">PR</text><text x="68" y="58" class="ts" text-anchor="middle">ME51N</text></g><line x1="128" y1="43" x2="192" y2="43" class="ln" marker-end="url(#ar)"/><text x="161" y="34" class="tl" text-anchor="middle">duyệt</text><g class="nd go"><rect x="196" y="10" width="116" height="66" rx="10"/><text x="254" y="40" class="tt" text-anchor="middle">PO</text><text x="254" y="58" class="ts" text-anchor="middle">ME21N</text></g><line x1="314" y1="43" x2="397.52" y2="43" class="ln" marker-end="url(#ar)"/><text x="356.76" y="34" class="tl" text-anchor="middle">giao hàng</text><g class="nd warn"><rect x="401.52" y="10" width="153.68" height="66" rx="10"/><text x="478.36" y="40" class="tt" text-anchor="middle">GR</text><text x="478.36" y="58" class="ts" text-anchor="middle">MIGO 101 / bút toán</text></g><line x1="557.2" y1="43" x2="626.1600000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="592.6800000000001" y="34" class="tl" text-anchor="middle">hoá đơn</text><g class="nd warn"><rect x="630.1600000000001" y="10" width="126.80000000000001" height="66" rx="10"/><text x="693.5600000000001" y="40" class="tt" text-anchor="middle">IR</text><text x="693.5600000000001" y="58" class="ts" text-anchor="middle">MIRO / bút toán</text></g><line x1="758.96" y1="43" x2="822.96" y2="43" class="ln" marker-end="url(#ar)"/><text x="791.96" y="34" class="tl" text-anchor="middle">F110</text><g class="nd ok"><rect x="826.96" y="10" width="116" height="66" rx="10"/><text x="884.96" y="40" class="tt" text-anchor="middle">Thanh toán</text><text x="884.96" y="58" class="ts" text-anchor="middle">bút toán</text></g></svg><figcaption>Procure-to-Pay: những bước nào sinh bút toán kế toán</figcaption></figure>
+<p>PR và PO <b>không</b> sinh bút toán trên sổ cái (PO chỉ sinh <b>commitment</b> trong CO / ngân sách nếu bật). Ba bước cuối sinh bút toán, bạn sẽ thấy chi tiết ở bài 7, 8, 11.</p>
+
+<h2 id="item-category-va-account-assignment-category"><a href="#item-category-va-account-assignment-category" class="anchor" aria-hidden="true">#</a>Item category và account assignment category</h2>
+<p>Hai trường trên dòng PO quyết định "mua cái gì, mua về đâu":</p>
+<table>
+<tr><th>Item category</th><th>Ý nghĩa</th></tr>
+<tr><td>(trống) Standard</td><td>Mua thông thường</td></tr>
+<tr><td><code>K</code> Consignment</td><td>Hàng ký gửi: nhập kho nhưng chưa thuộc sở hữu, trả tiền khi rút dùng</td></tr>
+<tr><td><code>L</code> Subcontracting</td><td>Gia công: mình giao NVL, nhà cung cấp trả thành phẩm</td></tr>
+<tr><td><code>D</code> Service</td><td>Dịch vụ có entry sheet</td></tr>
+<tr><td><code>U</code> Stock transfer</td><td>Chuyển kho giữa plant (STO)</td></tr>
+<tr><td><code>S</code> Third-party</td><td>Nhà cung cấp giao thẳng cho khách hàng</td></tr>
+</table>
+<table>
+<tr><th>Account assignment</th><th>Mua về</th><th>Nhập kho hạch toán vào</th></tr>
+<tr><td>(trống)</td><td>Kho (vật tư có định giá)</td><td>Tài khoản tồn kho (BSX)</td></tr>
+<tr><td><code>K</code> Cost center</td><td>Tiêu dùng trực tiếp cho phòng ban</td><td>Chi phí + cost center. GL được đề xuất từ OBYC key <code>GBB</code> modifier <code>VBR</code> theo valuation class của vật tư, hoặc của material group (gán ở <code>OMQW</code>), người dùng sửa được</td></tr>
+<tr><td><code>F</code> Order</td><td>Cho internal order / production order</td><td>Chi phí trên order</td></tr>
+<tr><td><code>A</code> Asset</td><td>Mua tài sản cố định</td><td>Tài sản (qua asset class)</td></tr>
+<tr><td><code>P</code> Project</td><td>Cho WBS element</td><td>Chi phí dự án</td></tr>
+</table>
+<p>Cấu hình account assignment category (<code>OME9</code>) quyết định: trường nào bắt buộc (cost center, GL...), có tạo GR không, GR có định giá không, có cho nhiều đối tượng không.</p>
+
+<h2 id="document-type-va-number-range"><a href="#document-type-va-number-range" class="anchor" aria-hidden="true">#</a>Document type và number range</h2>
+<table>
+<tr><th>Đối tượng</th><th>Loại chứng từ chuẩn</th><th>Cấu hình</th></tr>
+<tr><td>Purchase requisition</td><td><code>NB</code></td><td>IMG: Purchasing → Purchase Requisition → Define Document Types. Number range <code>OMH7</code></td></tr>
+<tr><td>Purchase order</td><td><code>NB</code> standard, <code>UB</code> STO, <code>FO</code> framework</td><td>IMG: Purchasing → Purchase Order → Define Document Types. Number range <code>OMH6</code></td></tr>
+<tr><td>Contract</td><td><code>MK</code> quantity, <code>WK</code> value</td><td>Outline agreement</td></tr>
+<tr><td>Scheduling agreement</td><td><code>LP</code></td><td>Giao nhiều đợt theo lịch</td></tr>
+</table>
+<p>Trong document type bạn quy định: number range nội bộ / ngoài, các item category được phép, link với PR document type, field selection key (trường nào hiển thị / bắt buộc). Dự án thường tạo <code>ZNB1</code> mua trong nước, <code>ZIMP</code> nhập khẩu, <code>ZSVC</code> dịch vụ để có number range, quy trình duyệt, mẫu in riêng.</p>
+
+<h2 id="release-strategy-duyet-pr-po"><a href="#release-strategy-duyet-pr-po" class="anchor" aria-hidden="true">#</a>Release strategy: duyệt PR / PO</h2>
+<h3>Cách cổ điển (classification) - dùng được ở ECC và S/4</h3>
+<ol class="steps">
+<li><b>Characteristic</b> (<code>CT04</code>): trường dùng làm điều kiện, gắn với bảng giao tiếp <code>CEKKO</code> (PO header): <code>CEKKO-GNETW</code> tổng giá trị, <code>CEKKO-BSART</code> document type, <code>CEKKO-EKORG</code> purchasing org, <code>CEKKO-BUKRS</code> company code. Với PR dùng <code>CEBAN</code>.</li>
+<li><b>Class</b> (<code>CL02</code>) loại <code>032</code> chứa các characteristic.</li>
+<li>IMG: Purchasing → Purchase Order → Release Procedure → Define Release Procedure: <b>release group</b> (gắn class), <b>release code</b> (người / cấp duyệt), <b>release indicator</b> (trạng thái: bị khoá / được phép in, gửi), <b>release strategy</b> (thứ tự các code, điều kiện giá trị trong "Classification").</li>
+<li>Gán người dùng vào release code qua phân quyền (<code>M_EINK_FRG</code>) hoặc workflow.</li>
+<li>Duyệt bằng <code>ME29N</code> (từng PO), <code>ME28</code> (hàng loạt), Fiori My Inbox nếu có workflow.</li>
+</ol>
+<div class="sapw" role="img" aria-label="Release strategy S1 - classification"><div class="sapw-h"><b>SPRO</b><span>Release strategy S1 - classification</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><table><tr><th>Characteristic</th><th>Giá trị</th></tr><tr><td>CEKKO-BSART (Order type)</td><td>ZNB1, ZIMP</td></tr><tr><td>CEKKO-EKORG (Purch. org)</td><td>1000</td></tr><tr><td>CEKKO-GNETW (Total value)</td><td>&gt; 100.000.000 VND</td></tr></table><div class="sapw-sec">Release codes</div><table><tr><th>Code</th><th>Người duyệt</th><th>Điều kiện trước</th></tr><tr><td>10</td><td>Trưởng phòng mua hàng</td><td></td></tr><tr><td>20</td><td>Giám đốc tài chính</td><td>10</td></tr></table></div></div>
+<aside class="warn"><p>Lỗi kinh điển: PO không vào strategy nào (không bị khoá) vì giá trị characteristic không khớp: ví dụ đơn vị tiền tệ của <code>GNETW</code> là VND nhưng PO bằng USD, hoặc khoảng giá trị bị hở (100.000.000 nằm giữa hai khoảng). Dùng nút "Simulate release" và kiểm tra kỹ khoảng giá trị liên tục.</p></aside>
+<h3>Flexible workflow (S/4HANA)</h3>
+<p>S/4HANA có <b>flexible workflow</b> cho PR, PO, contract...: cấu hình điều kiện và người duyệt bằng Fiori app <b>Manage Workflows for Purchase Orders</b>, không cần class / characteristic, người duyệt xác định theo role, theo cấp quản lý. Hai cách không chạy đồng thời cho cùng loại chứng từ: phải kích hoạt flexible workflow cho document type và tắt release strategy cũ. Dự án S/4 mới thường chọn flexible workflow.</p>
+
+<h2 id="gia-tren-po-calculation-schema"><a href="#gia-tren-po-calculation-schema" class="anchor" aria-hidden="true">#</a>Giá trên PO: calculation schema</h2>
+<p>MM dùng cơ chế <b>condition technique</b> giống SD: <b>calculation schema</b> (pricing procedure của MM) gồm các <b>condition type</b>, giá trị lấy từ <b>condition record</b> (info record, contract, điều kiện chung), tìm theo <b>access sequence</b>.</p>
+<table>
+<tr><th>Condition type</th><th>Ý nghĩa</th></tr>
+<tr><td><code>PB00</code> / <code>PBXX</code></td><td>Giá gốc (tự động / nhập tay)</td></tr>
+<tr><td><code>RA01</code>, <code>RB00</code></td><td>Chiết khấu % / chiết khấu tuyệt đối</td></tr>
+<tr><td><code>FRA1</code>, <code>FRB1</code>, <code>FRC1</code></td><td>Cước vận chuyển (% / tuyệt đối / theo số lượng), có thể tính cho nhà cung cấp khác</td></tr>
+<tr><td><code>ZOA1</code>, <code>ZOB1</code>... (tuỳ chỉnh)</td><td>Thuế nhập khẩu, phí hải quan, bảo hiểm: chi phí giao hàng được cộng vào giá vật tư</td></tr>
+<tr><td><code>NAVS</code></td><td>Thuế đầu vào không được khấu trừ, tính vào giá</td></tr>
+</table>
+<p>Chi phí giao hàng (delivery cost) trên PO được hạch toán vào tài khoản trung gian khi nhập kho (transaction key <code>FR1</code>, <code>FR3</code>... trong OBYC) và được phân bổ vào giá trị tồn kho. Khi hoá đơn cước tới (MIRO chọn "planned delivery costs"), trung gian được đối trừ. Đây là cách xử lý <b>hàng nhập khẩu</b>: thuế nhập khẩu, phí vận chuyển vào giá vốn.</p>
+<p>Xác định schema: theo <b>schema group</b> của purchasing org và của nhà cung cấp (IMG: Purchasing → Conditions → Define Price Determination Process → Determine Calculation Schema). Xem schema chuẩn <code>RM0000</code> để học cấu trúc.</p>
+
+<h2 id="contract-va-scheduling-agreement"><a href="#contract-va-scheduling-agreement" class="anchor" aria-hidden="true">#</a>Contract và scheduling agreement</h2>
+<ul>
+<li><b>Contract</b> (<code>ME31K</code>): thoả thuận khung về giá / số lượng / giá trị trong thời hạn. PO "release order" tham chiếu contract, hệ thống theo dõi đã dùng bao nhiêu.</li>
+<li><b>Scheduling agreement</b> (<code>ME31L</code>): giao hàng định kỳ, lịch giao (<code>ME38</code>) thường do MRP sinh. Phù hợp nguyên liệu mua đều đặn.</li>
+</ul>
+
+<h2 id="chuyen-kho-giua-plant-sto"><a href="#chuyen-kho-giua-plant-sto" class="anchor" aria-hidden="true">#</a>Chuyển kho giữa plant (STO)</h2>
+<table>
+<tr><th>Tình huống</th><th>Cách làm</th><th>Kế toán</th></tr>
+<tr><td>Hai plant cùng company code, đơn giản</td><td>MIGO <code>301</code> (một bước) hoặc <code>303</code> / <code>305</code> (hai bước)</td><td>Chỉ chuyển giữa tài khoản tồn kho nếu khác valuation class / giá</td></tr>
+<tr><td>Cùng company code, cần theo dõi giao hàng</td><td>PO <code>UB</code> + delivery (<code>VL10B</code>) + <code>641</code> / <code>101</code></td><td>Hàng đi đường (stock in transit) không phải bút toán riêng nếu cùng định giá</td></tr>
+<tr><td>Khác company code (intercompany)</td><td>PO <code>NB</code> với nhà cung cấp là công ty kia + delivery + billing nội bộ</td><td>Bán và mua giữa hai pháp nhân, có hoá đơn, công nợ nội bộ</td></tr>
+</table>
+
+<h2 id="output-in-va-gui-po"><a href="#output-in-va-gui-po" class="anchor" aria-hidden="true">#</a>Output: in và gửi PO</h2>
+<ul>
+<li>ECC: <b>NAST</b> output (condition technique, <code>NACE</code> / <code>MN04</code>), form SAPscript / Smart Forms / Adobe.</li>
+<li>S/4HANA: có thể dùng <b>S/4 Output Management</b> dựa trên BRF+ (Fiori app Output Parameter Determination), form Adobe. Nhiều dự án chuyển đổi vẫn giữ NAST, kiểm tra cấu hình "Manage Application Object Type Activation".</li>
+<li>Viết spec mẫu in PO tiếng Việt: logo, thông tin pháp nhân, bảng hàng, tổng tiền bằng chữ, điều khoản. Đây là một "F" (form) trong RICEFW (bài 22).</li>
+</ul>
+
+<h2 id="bao-cao-va-fiori-app-mua-hang-hay-dung"><a href="#bao-cao-va-fiori-app-mua-hang-hay-dung" class="anchor" aria-hidden="true">#</a>Báo cáo và Fiori app mua hàng hay dùng</h2>
+<table>
+<tr><th>T-code</th><th>Fiori app</th><th>Dùng để</th></tr>
+<tr><td><code>ME2N</code>, <code>ME2L</code>, <code>ME2M</code></td><td>Manage Purchase Orders, Monitor Purchase Order Items</td><td>Danh sách PO theo số / nhà cung cấp / vật tư</td></tr>
+<tr><td><code>ME5A</code></td><td>Manage Purchase Requisitions</td><td>Danh sách PR</td></tr>
+<tr><td><code>ME80FN</code></td><td></td><td>Phân tích mua hàng linh hoạt</td></tr>
+<tr><td><code>ME23N</code> → PO history</td><td>PO fact sheet</td><td>Xem GR, IR đã có trên PO</td></tr>
+<tr><td></td><td>Purchase Order Average Delivery Time, Off-Contract Spend...</td><td>Phân tích mua hàng (analytical apps)</td></tr>
+</table>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> PO giá trị 150 triệu VND không bị khoá để duyệt dù đã cấu hình strategy cho giá trị trên 100 triệu. Kiểm tra gì trước?</p><div class="qo"><button type="button" class="opt" data-ok>Giá trị characteristic: đơn vị tiền tệ, khoảng giá trị, document type, purchasing org có khớp PO không</button><button type="button" class="opt">Payment terms của nhà cung cấp</button><button type="button" class="opt">Valuation class của vật tư</button><button type="button" class="opt">Kỳ MM</button></div><p class="why" hidden>Release strategy chỉ áp dụng khi mọi characteristic khớp. Dùng chức năng mô phỏng để kiểm tra.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Thuế nhập khẩu muốn được cộng vào giá trị tồn kho của nguyên liệu. Cách làm chuẩn?</p><div class="qo"><button type="button" class="opt">Hạch toán FB50 vào chi phí</button><button type="button" class="opt" data-ok>Thêm condition type delivery cost (planned) trên PO, nhập kho sẽ ghi vào trung gian và phân bổ vào tồn kho, hoá đơn thuế đối trừ trung gian</button><button type="button" class="opt">Tăng giá PB00 bằng tay</button><button type="button" class="opt">Dùng MR21 đổi giá sau</button></div><p class="why" hidden>Planned delivery cost là cơ chế chuẩn đưa chi phí mua hàng vào giá vốn.</p></div>
+
+<details class="ex"><summary>Thiết kế quy trình mua hàng</summary>
+<p>Doanh nghiệp yêu cầu: PO nguyên liệu trong nước dưới 50 triệu trưởng phòng mua duyệt, 50-500 triệu thêm kế toán trưởng, trên 500 triệu thêm tổng giám đốc. PO nhập khẩu mọi giá trị đều cần kế toán trưởng. PO dịch vụ theo cost center cần trưởng bộ phận sử dụng duyệt. Đề xuất document type, release strategy (hoặc flexible workflow), và chỉ ra chỗ nào classification khó làm.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Document type: ZNB1 (trong nước), ZIMP (nhập khẩu), ZSVC (dịch vụ).</li>
+<li>Classification: characteristic BSART, GNETW (VND, cần quy đổi nếu PO ngoại tệ: GNETW được tính theo tiền tệ của characteristic), EKORG. Strategy: ZNB1 ba khoảng giá trị ba strategy; ZIMP một strategy có code kế toán trưởng.</li>
+<li>"Trưởng bộ phận sử dụng duyệt" phụ thuộc cost center trên dòng PO: classification ở cấp header khó làm (cần characteristic tuỳ chỉnh qua user exit). Flexible workflow xác định người duyệt theo cost center / người quản lý dễ hơn nhiều: đây là lý do nên đề xuất flexible workflow trên S/4.</li>
+</ul>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="mua-hang">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="du-lieu-goc-mm.html"><small>Bài trước</small>Dữ liệu gốc MM: material master, info record, source list</a><a class="next" href="kho-movement.html"><small>Bài tiếp theo</small>Quản lý kho: movement type, loại tồn kho, kiểm kê</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#procure-to-pay-nhin-tu-goc-consultant">Procure-to-Pay nhìn từ góc consultant</a><a href="#item-category-va-account-assignment-category">Item category và account assignment category</a><a href="#document-type-va-number-range">Document type và number range</a><a href="#release-strategy-duyet-pr-po">Release strategy: duyệt PR / PO</a><a href="#gia-tren-po-calculation-schema">Giá trên PO: calculation schema</a><a href="#contract-va-scheduling-agreement">Contract và scheduling agreement</a><a href="#chuyen-kho-giua-plant-sto">Chuyển kho giữa plant (STO)</a><a href="#output-in-va-gui-po">Output: in và gửi PO</a><a href="#bao-cao-va-fiori-app-mua-hang-hay-dung">Báo cáo và Fiori app mua hàng hay dùng</a></nav>
+</div>
+</body>
+</html>

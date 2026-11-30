@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 04: Dữ liệu gốc MM: material master, info record, source list · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Material type, các view của material master, valuation class, price control, purchasing info record, source list, BP nhà cung cấp phần mua hàng.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm" aria-current="page"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="du-lieu-goc-mm">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#0a6ed1">Chặng 1 · Cấu trúc tổ chức và dữ liệu gốc</span><span>Bài 04</span><span>50 phút đọc + làm bài</span></div>
+    <h1>Dữ liệu gốc MM: material master, info record, source list</h1>
+    <p class="lead">Material type, các view của material master, valuation class, price control, purchasing info record, source list, BP nhà cung cấp phần mua hàng.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Hiểu vì sao material type điều khiển nhiều thứ</li><li>Biết view nào ảnh hưởng tới kế toán</li><li>Cấu hình material type và valuation class</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="material-type-dieu-khien-gan-nhu-moi-thu"><a href="#material-type-dieu-khien-gan-nhu-moi-thu" class="anchor" aria-hidden="true">#</a>Material type điều khiển gần như mọi thứ</h2>
+<p>Bạn đã tạo vật tư nhiều lần ở vai trò end user. Ở vai trò consultant, câu hỏi là: vì sao loại vật tư này có view Accounting còn loại kia thì không, vì sao nhập kho có / không sinh bút toán. Câu trả lời nằm ở <b>material type</b> (cấu hình <code>OMS2</code>).</p>
+<table>
+<tr><th>Material type</th><th>Ý nghĩa</th><th>Quản lý số lượng</th><th>Quản lý giá trị</th><th>Price control mặc định</th></tr>
+<tr><td><code>ROH</code></td><td>Nguyên vật liệu</td><td>Có</td><td>Có</td><td>V (bình quân di động)</td></tr>
+<tr><td><code>HALB</code></td><td>Bán thành phẩm</td><td>Có</td><td>Có</td><td>S (giá chuẩn)</td></tr>
+<tr><td><code>FERT</code></td><td>Thành phẩm</td><td>Có</td><td>Có</td><td>S</td></tr>
+<tr><td><code>HAWA</code></td><td>Hàng hoá mua bán</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>VERP</code></td><td>Bao bì</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>ERSA</code></td><td>Phụ tùng</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>NLAG</code></td><td>Vật tư không lưu kho</td><td>Không</td><td>Không</td><td></td></tr>
+<tr><td><code>UNBW</code></td><td>Vật tư không định giá (ví dụ tài liệu, mẫu)</td><td>Có</td><td>Không</td><td></td></tr>
+<tr><td><code>DIEN</code></td><td>Dịch vụ</td><td>Không</td><td>Không</td><td></td></tr>
+</table>
+<p>Trong <code>OMS2</code> bạn cấu hình cho mỗi material type:</p>
+<ul>
+<li><b>User departments / views</b> được phép: Basic, Purchasing, MRP, Accounting, Costing...</li>
+<li><b>Quantity / value updating</b> theo từng valuation area (bảng con "Quantity/value updating"): đây là lý do nhập kho vật tư <code>UNBW</code> không ra bút toán.</li>
+<li><b>Account category reference</b>: nhóm các <b>valuation class</b> được phép cho loại vật tư (<code>OMSK</code>).</li>
+<li>Price control mặc định, có cho đổi không, external / internal procurement, number range (<code>MMNR</code>).</li>
+</ul>
+<aside class="tip"><p>Dự án thường copy material type chuẩn sang mã Z (<code>ZROH</code>, <code>ZFER</code>...) để đổi số, đổi view mà không đụng chuẩn. Kiểm tra bảng <code>T134</code> để biết hệ thống đang có những material type nào.</p></aside>
+
+<h2 id="cac-view-va-truong-quan-trong-voi-consultant"><a href="#cac-view-va-truong-quan-trong-voi-consultant" class="anchor" aria-hidden="true">#</a>Các view và trường quan trọng với consultant</h2>
+<table>
+<tr><th>View</th><th>Cấp</th><th>Trường đáng chú ý</th><th>Ảnh hưởng tới</th></tr>
+<tr><td>Basic data 1</td><td>Client</td><td>Base unit of measure, material group, đơn vị quy đổi</td><td>Mọi thứ. Material group dùng trong báo cáo mua hàng, có thể dùng để tìm tài khoản chi phí mua dịch vụ</td></tr>
+<tr><td>Purchasing</td><td>Plant</td><td>Purchasing group, order unit, GR processing time, source list required, tolerance giao hàng</td><td>PO, MIGO</td></tr>
+<tr><td>MRP 1-4</td><td>Plant</td><td>MRP type, MRP controller, lot size, procurement type, special procurement, safety stock, planned delivery time</td><td>Lập kế hoạch (bài 9)</td></tr>
+<tr><td>Plant data / storage</td><td>Plant / SLoc</td><td>Batch management, shelf life, storage bin</td><td>Kho</td></tr>
+<tr><td><b>Accounting 1</b></td><td>Valuation area</td><td><b>Valuation class</b>, <b>price control</b> (S / V), moving price, standard price, price unit, valuation category (split valuation)</td><td><b>Tài khoản tồn kho và giá vốn</b> (bài 7)</td></tr>
+<tr><td>Accounting 2</td><td>Valuation area</td><td>Giá thuế, giá thương mại</td><td>Ít dùng ở VN</td></tr>
+<tr><td>Costing 1-2</td><td>Plant</td><td>With quantity structure, origin group, overhead group, costing lot size, profit center</td><td>Giá thành (bài 19)</td></tr>
+<tr><td>Sales</td><td>Sales org / plant</td><td>Account assignment group (tìm tài khoản doanh thu), item category group, tax classification</td><td>Billing, VKOA</td></tr>
+</table>
+<aside class="warn"><p>Đổi <b>valuation class</b> khi vật tư đã có tồn kho hoặc có PO mở bị SAP chặn (message "Valuation class cannot be changed: stock exists"). Phải xuất hết tồn, hoặc dùng chương trình / thủ tục chuyển đổi được kiểm soát. Thiết kế valuation class đúng ngay từ đầu.</p></aside>
+
+<h3>Trường bắt buộc / ẩn trên material master</h3>
+<p>Điều khiển bởi <b>field selection group</b> (<code>OMS9</code>) kết hợp material type, industry sector, plant, transaction. Người dùng hỏi "vì sao trường X bắt buộc" → tra field selection của trường đó.</p>
+
+<h2 id="split-valuation-dinh-gia-tach"><a href="#split-valuation-dinh-gia-tach" class="anchor" aria-hidden="true">#</a>Split valuation (định giá tách)</h2>
+<p>Cùng một mã vật tư nhưng định giá riêng theo <b>lô / nguồn gốc / chất lượng</b>: ví dụ hạt nhựa nhập khẩu và mua trong nước có giá rất khác. Vật tư có <b>valuation category</b> (ví dụ <code>H</code> = nguồn gốc), mỗi <b>valuation type</b> (<code>IMPORT</code>, <code>DOMESTIC</code>) có view Accounting riêng, có thể có valuation class riêng. Cấu hình ở <code>OMWC</code>. Dùng khi thật sự cần, vì mọi giao dịch kho phải chỉ rõ valuation type.</p>
+
+<h2 id="purchasing-info-record"><a href="#purchasing-info-record" class="anchor" aria-hidden="true">#</a>Purchasing info record</h2>
+<p>Info record (<code>ME11</code>, bảng <code>EINA</code> / <code>EINE</code>) là "hồ sơ mua một vật tư từ một nhà cung cấp": giá, điều kiện, thời gian giao hàng, dung sai, mã vật tư của nhà cung cấp.</p>
+<table>
+<tr><th>Info category</th><th>Dùng cho</th></tr>
+<tr><td>Standard</td><td>Mua bình thường</td></tr>
+<tr><td>Subcontracting</td><td>Gia công: giá là phí gia công</td></tr>
+<tr><td>Consignment</td><td>Hàng ký gửi của nhà cung cấp: giá khi rút dùng</td></tr>
+<tr><td>Pipeline</td><td>Vật tư qua đường ống (điện, nước, khí)</td></tr>
+</table>
+<p>Khi tạo PO, giá được đề xuất từ info record (nếu có, theo purchasing org / plant), hoặc từ PO gần nhất nếu bật "InfoUpdate". Cấu hình trong calculation schema (bài 5).</p>
+
+<h2 id="source-list-va-quota-arrangement"><a href="#source-list-va-quota-arrangement" class="anchor" aria-hidden="true">#</a>Source list và quota arrangement</h2>
+<ul>
+<li><b>Source list</b> (<code>ME01</code>, bảng <code>EORD</code>): danh sách nhà cung cấp được phép cho vật tư ở plant, có thể đánh dấu "fixed" (ưu tiên) hoặc "blocked". Nếu material master hoặc plant bật "source list requirement", không có source list hợp lệ thì không tạo được PO.</li>
+<li><b>Quota arrangement</b> (<code>MEQ1</code>): chia tỷ lệ mua giữa nhiều nhà cung cấp (60% A, 40% B), MRP tự gán nguồn theo quota.</li>
+</ul>
+
+<h2 id="bp-nha-cung-cap-phan-mua-hang-role-flvn01"><a href="#bp-nha-cung-cap-phan-mua-hang-role-flvn01" class="anchor" aria-hidden="true">#</a>BP nhà cung cấp: phần mua hàng (role FLVN01)</h2>
+<div class="sapw" role="img" aria-label="BP 2000123 - Supplier (purchasing), purchasing org 1000"><div class="sapw-h"><b>BP</b><span>BP 2000123 - Supplier (purchasing), purchasing org 1000</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-sec">Conditions</div><div class="sapw-f"><span>Order currency</span><span>VND</span><span>Payment terms</span><span>Z030</span><span>Incoterms</span><span>DAP  Kho Bình Dương</span><span>Minimum order value</span><span>&nbsp;</span></div><div class="sapw-sec">Control data</div><div class="sapw-f"><span>GR-Based Inv. Verif.</span><span>X</span><span>Auto. eval. GR settlement (ERS)</span><span>&nbsp;</span><span>Acknowledgment reqd</span><span>&nbsp;</span></div><div class="sapw-sec">Default data material</div><div class="sapw-f"><span>Purchasing group</span><span>P01</span><span>Planned deliv. time</span><span>7 ngày</span></div></div></div>
+<ul>
+<li><b>GR-based invoice verification</b>: hoá đơn phải khớp với từng lần nhập kho, rất phổ biến (bài 8).</li>
+<li><b>ERS</b>: tự tạo hoá đơn từ nhập kho, không chờ hoá đơn giấy. Ở Việt Nam ít dùng vì cần hoá đơn GTGT hợp lệ của nhà cung cấp.</li>
+<li>Payment terms ở đây được đề xuất vào PO, có thể khác payment terms ở phần FI.</li>
+</ul>
+
+<h2 id="du-lieu-goc-dich-vu"><a href="#du-lieu-goc-dich-vu" class="anchor" aria-hidden="true">#</a>Dữ liệu gốc dịch vụ</h2>
+<p>Mua dịch vụ có ba cách: PO dòng text với account assignment (K cost center, F order...) và material group; service master (<code>AC03</code>) với dòng dịch vụ (item category D, entry sheet <code>ML81N</code>); hoặc trong S/4 mới là "lean services". Hầu hết doanh nghiệp Việt Nam dùng cách thứ nhất cho đơn giản.</p>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Nhập kho vật tư loại UNBW không sinh bút toán FI. Vì sao?</p><div class="qo"><button type="button" class="opt">Thiếu valuation class</button><button type="button" class="opt" data-ok>Material type UNBW được cấu hình chỉ cập nhật số lượng, không cập nhật giá trị</button><button type="button" class="opt">Kỳ MM chưa mở</button><button type="button" class="opt">Movement type sai</button></div><p class="why" hidden>OMS2 cho UNBW: quantity update có, value update không. Vì vậy không có view Accounting và không có bút toán.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Vì sao valuation class được coi là trường 'nhạy cảm' nhất của material master với kế toán?</p><div class="qo"><button type="button" class="opt">Vì nó quyết định đơn vị tính</button><button type="button" class="opt" data-ok>Vì nó quyết định tài khoản tồn kho, giá vốn, chênh lệch giá qua OBYC</button><button type="button" class="opt">Vì nó quyết định nhà cung cấp</button><button type="button" class="opt">Vì nó quyết định MRP</button></div><p class="why" hidden>Valuation class là chìa khoá chính trong account determination của MM.</p></div>
+
+<details class="ex"><summary>Ma trận material type - valuation class</summary>
+<p>Doanh nghiệp nhựa có: hạt nhựa nguyên sinh (TK 1521), hạt nhựa tái chế (1521, cần báo cáo riêng), phụ gia màu (1522), bao bì (1531?), phụ tùng máy (1534 / 153), bán thành phẩm (154), thành phẩm (155), hàng hoá mua về bán lại (156). Đề xuất material type, valuation class, account category reference, price control. Lưu ý: VAS mới có thể đổi tài khoản, đối chiếu danh mục tài khoản hiện hành.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>Nhóm</th><th>Material type</th><th>Valuation class</th><th>Price control</th></tr>
+<tr><td>Hạt nhựa nguyên sinh</td><td>ZROH</td><td>3000</td><td>V</td></tr>
+<tr><td>Hạt nhựa tái chế</td><td>ZROH</td><td>3001</td><td>V</td></tr>
+<tr><td>Phụ gia</td><td>ZROH</td><td>3010</td><td>V</td></tr>
+<tr><td>Bao bì</td><td>ZVER</td><td>3050</td><td>V</td></tr>
+<tr><td>Phụ tùng</td><td>ZERS</td><td>3040</td><td>V</td></tr>
+<tr><td>Bán thành phẩm</td><td>ZHAL</td><td>7900</td><td>S</td></tr>
+<tr><td>Thành phẩm</td><td>ZFER</td><td>7920</td><td>S</td></tr>
+<tr><td>Hàng hoá</td><td>ZHAW</td><td>3100</td><td>V</td></tr>
+</table>
+<p>Tách valuation class 3001 cho hạt tái chế vì kế toán cần tài khoản / báo cáo riêng. Nếu chỉ cần báo cáo số lượng thì dùng material group, không cần valuation class riêng.</p>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="du-lieu-goc-mm">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="du-lieu-goc-fi.html"><small>Bài trước</small>Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</a><a class="next" href="mua-hang.html"><small>Bài tiếp theo</small>Mua hàng: PR, PO, release strategy, pricing</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#material-type-dieu-khien-gan-nhu-moi-thu">Material type điều khiển gần như mọi thứ</a><a href="#cac-view-va-truong-quan-trong-voi-consultant">Các view và trường quan trọng với consultant</a><a href="#split-valuation-dinh-gia-tach">Split valuation (định giá tách)</a><a href="#purchasing-info-record">Purchasing info record</a><a href="#source-list-va-quota-arrangement">Source list và quota arrangement</a><a href="#bp-nha-cung-cap-phan-mua-hang-role-flvn01">BP nhà cung cấp: phần mua hàng (role FLVN01)</a><a href="#du-lieu-goc-dich-vu">Dữ liệu gốc dịch vụ</a></nav>
+</div>
+</body>
+</html>

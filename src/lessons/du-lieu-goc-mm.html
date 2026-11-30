@@ -1,0 +1,116 @@
+<h2>Material type điều khiển gần như mọi thứ</h2>
+<p>Bạn đã tạo vật tư nhiều lần ở vai trò end user. Ở vai trò consultant, câu hỏi là: vì sao loại vật tư này có view Accounting còn loại kia thì không, vì sao nhập kho có / không sinh bút toán. Câu trả lời nằm ở <b>material type</b> (cấu hình <code>OMS2</code>).</p>
+<table>
+<tr><th>Material type</th><th>Ý nghĩa</th><th>Quản lý số lượng</th><th>Quản lý giá trị</th><th>Price control mặc định</th></tr>
+<tr><td><code>ROH</code></td><td>Nguyên vật liệu</td><td>Có</td><td>Có</td><td>V (bình quân di động)</td></tr>
+<tr><td><code>HALB</code></td><td>Bán thành phẩm</td><td>Có</td><td>Có</td><td>S (giá chuẩn)</td></tr>
+<tr><td><code>FERT</code></td><td>Thành phẩm</td><td>Có</td><td>Có</td><td>S</td></tr>
+<tr><td><code>HAWA</code></td><td>Hàng hoá mua bán</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>VERP</code></td><td>Bao bì</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>ERSA</code></td><td>Phụ tùng</td><td>Có</td><td>Có</td><td>V</td></tr>
+<tr><td><code>NLAG</code></td><td>Vật tư không lưu kho</td><td>Không</td><td>Không</td><td></td></tr>
+<tr><td><code>UNBW</code></td><td>Vật tư không định giá (ví dụ tài liệu, mẫu)</td><td>Có</td><td>Không</td><td></td></tr>
+<tr><td><code>DIEN</code></td><td>Dịch vụ</td><td>Không</td><td>Không</td><td></td></tr>
+</table>
+<p>Trong <code>OMS2</code> bạn cấu hình cho mỗi material type:</p>
+<ul>
+<li><b>User departments / views</b> được phép: Basic, Purchasing, MRP, Accounting, Costing...</li>
+<li><b>Quantity / value updating</b> theo từng valuation area (bảng con "Quantity/value updating"): đây là lý do nhập kho vật tư <code>UNBW</code> không ra bút toán.</li>
+<li><b>Account category reference</b>: nhóm các <b>valuation class</b> được phép cho loại vật tư (<code>OMSK</code>).</li>
+<li>Price control mặc định, có cho đổi không, external / internal procurement, number range (<code>MMNR</code>).</li>
+</ul>
+<aside class="tip"><p>Dự án thường copy material type chuẩn sang mã Z (<code>ZROH</code>, <code>ZFER</code>...) để đổi số, đổi view mà không đụng chuẩn. Kiểm tra bảng <code>T134</code> để biết hệ thống đang có những material type nào.</p></aside>
+
+<h2>Các view và trường quan trọng với consultant</h2>
+<table>
+<tr><th>View</th><th>Cấp</th><th>Trường đáng chú ý</th><th>Ảnh hưởng tới</th></tr>
+<tr><td>Basic data 1</td><td>Client</td><td>Base unit of measure, material group, đơn vị quy đổi</td><td>Mọi thứ. Material group dùng trong báo cáo mua hàng, có thể dùng để tìm tài khoản chi phí mua dịch vụ</td></tr>
+<tr><td>Purchasing</td><td>Plant</td><td>Purchasing group, order unit, GR processing time, source list required, tolerance giao hàng</td><td>PO, MIGO</td></tr>
+<tr><td>MRP 1-4</td><td>Plant</td><td>MRP type, MRP controller, lot size, procurement type, special procurement, safety stock, planned delivery time</td><td>Lập kế hoạch (bài {{n:mrp-dong-ky-mm}})</td></tr>
+<tr><td>Plant data / storage</td><td>Plant / SLoc</td><td>Batch management, shelf life, storage bin</td><td>Kho</td></tr>
+<tr><td><b>Accounting 1</b></td><td>Valuation area</td><td><b>Valuation class</b>, <b>price control</b> (S / V), moving price, standard price, price unit, valuation category (split valuation)</td><td><b>Tài khoản tồn kho và giá vốn</b> (bài {{n:dinh-gia}})</td></tr>
+<tr><td>Accounting 2</td><td>Valuation area</td><td>Giá thuế, giá thương mại</td><td>Ít dùng ở VN</td></tr>
+<tr><td>Costing 1-2</td><td>Plant</td><td>With quantity structure, origin group, overhead group, costing lot size, profit center</td><td>Giá thành (bài {{n:gia-thanh}})</td></tr>
+<tr><td>Sales</td><td>Sales org / plant</td><td>Account assignment group (tìm tài khoản doanh thu), item category group, tax classification</td><td>Billing, VKOA</td></tr>
+</table>
+<aside class="warn"><p>Đổi <b>valuation class</b> khi vật tư đã có tồn kho hoặc có PO mở bị SAP chặn (message "Valuation class cannot be changed: stock exists"). Phải xuất hết tồn, hoặc dùng chương trình / thủ tục chuyển đổi được kiểm soát. Thiết kế valuation class đúng ngay từ đầu.</p></aside>
+
+<h3>Trường bắt buộc / ẩn trên material master</h3>
+<p>Điều khiển bởi <b>field selection group</b> (<code>OMS9</code>) kết hợp material type, industry sector, plant, transaction. Người dùng hỏi "vì sao trường X bắt buộc" → tra field selection của trường đó.</p>
+
+<h2>Split valuation (định giá tách)</h2>
+<p>Cùng một mã vật tư nhưng định giá riêng theo <b>lô / nguồn gốc / chất lượng</b>: ví dụ hạt nhựa nhập khẩu và mua trong nước có giá rất khác. Vật tư có <b>valuation category</b> (ví dụ <code>H</code> = nguồn gốc), mỗi <b>valuation type</b> (<code>IMPORT</code>, <code>DOMESTIC</code>) có view Accounting riêng, có thể có valuation class riêng. Cấu hình ở <code>OMWC</code>. Dùng khi thật sự cần, vì mọi giao dịch kho phải chỉ rõ valuation type.</p>
+
+<h2>Purchasing info record</h2>
+<p>Info record (<code>ME11</code>, bảng <code>EINA</code> / <code>EINE</code>) là "hồ sơ mua một vật tư từ một nhà cung cấp": giá, điều kiện, thời gian giao hàng, dung sai, mã vật tư của nhà cung cấp.</p>
+<table>
+<tr><th>Info category</th><th>Dùng cho</th></tr>
+<tr><td>Standard</td><td>Mua bình thường</td></tr>
+<tr><td>Subcontracting</td><td>Gia công: giá là phí gia công</td></tr>
+<tr><td>Consignment</td><td>Hàng ký gửi của nhà cung cấp: giá khi rút dùng</td></tr>
+<tr><td>Pipeline</td><td>Vật tư qua đường ống (điện, nước, khí)</td></tr>
+</table>
+<p>Khi tạo PO, giá được đề xuất từ info record (nếu có, theo purchasing org / plant), hoặc từ PO gần nhất nếu bật "InfoUpdate". Cấu hình trong calculation schema (bài {{n:mua-hang}}).</p>
+
+<h2>Source list và quota arrangement</h2>
+<ul>
+<li><b>Source list</b> (<code>ME01</code>, bảng <code>EORD</code>): danh sách nhà cung cấp được phép cho vật tư ở plant, có thể đánh dấu "fixed" (ưu tiên) hoặc "blocked". Nếu material master hoặc plant bật "source list requirement", không có source list hợp lệ thì không tạo được PO.</li>
+<li><b>Quota arrangement</b> (<code>MEQ1</code>): chia tỷ lệ mua giữa nhiều nhà cung cấp (60% A, 40% B), MRP tự gán nguồn theo quota.</li>
+</ul>
+
+<h2>BP nhà cung cấp: phần mua hàng (role FLVN01)</h2>
+<sap title="BP 2000123 - Supplier (purchasing), purchasing org 1000" tcode="BP">
+# Conditions
+Order currency: VND
+Payment terms: Z030
+Incoterms: DAP  Kho Bình Dương
+Minimum order value:
+# Control data
+GR-Based Inv. Verif.: X
+Auto. eval. GR settlement (ERS):
+Acknowledgment reqd:
+# Default data material
+Purchasing group: P01
+Planned deliv. time: 7 ngày
+</sap>
+<ul>
+<li><b>GR-based invoice verification</b>: hoá đơn phải khớp với từng lần nhập kho, rất phổ biến (bài {{n:hoa-don-ncc}}).</li>
+<li><b>ERS</b>: tự tạo hoá đơn từ nhập kho, không chờ hoá đơn giấy. Ở Việt Nam ít dùng vì cần hoá đơn GTGT hợp lệ của nhà cung cấp.</li>
+<li>Payment terms ở đây được đề xuất vào PO, có thể khác payment terms ở phần FI.</li>
+</ul>
+
+<h2>Dữ liệu gốc dịch vụ</h2>
+<p>Mua dịch vụ có ba cách: PO dòng text với account assignment (K cost center, F order...) và material group; service master (<code>AC03</code>) với dòng dịch vụ (item category D, entry sheet <code>ML81N</code>); hoặc trong S/4 mới là "lean services". Hầu hết doanh nghiệp Việt Nam dùng cách thứ nhất cho đơn giản.</p>
+
+<quiz q="Nhập kho vật tư loại UNBW không sinh bút toán FI. Vì sao?">
+- Thiếu valuation class
++ Material type UNBW được cấu hình chỉ cập nhật số lượng, không cập nhật giá trị
+- Kỳ MM chưa mở
+- Movement type sai
+? OMS2 cho UNBW: quantity update có, value update không. Vì vậy không có view Accounting và không có bút toán.
+</quiz>
+<quiz q="Vì sao valuation class được coi là trường 'nhạy cảm' nhất của material master với kế toán?">
+- Vì nó quyết định đơn vị tính
++ Vì nó quyết định tài khoản tồn kho, giá vốn, chênh lệch giá qua OBYC
+- Vì nó quyết định nhà cung cấp
+- Vì nó quyết định MRP
+? Valuation class là chìa khoá chính trong account determination của MM.
+</quiz>
+
+<details class="ex"><summary>Ma trận material type - valuation class</summary>
+<p>Doanh nghiệp nhựa có: hạt nhựa nguyên sinh (TK 1521), hạt nhựa tái chế (1521, cần báo cáo riêng), phụ gia màu (1522), bao bì (1531?), phụ tùng máy (1534 / 153), bán thành phẩm (154), thành phẩm (155), hàng hoá mua về bán lại (156). Đề xuất material type, valuation class, account category reference, price control. Lưu ý: VAS mới có thể đổi tài khoản, đối chiếu danh mục tài khoản hiện hành.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>Nhóm</th><th>Material type</th><th>Valuation class</th><th>Price control</th></tr>
+<tr><td>Hạt nhựa nguyên sinh</td><td>ZROH</td><td>3000</td><td>V</td></tr>
+<tr><td>Hạt nhựa tái chế</td><td>ZROH</td><td>3001</td><td>V</td></tr>
+<tr><td>Phụ gia</td><td>ZROH</td><td>3010</td><td>V</td></tr>
+<tr><td>Bao bì</td><td>ZVER</td><td>3050</td><td>V</td></tr>
+<tr><td>Phụ tùng</td><td>ZERS</td><td>3040</td><td>V</td></tr>
+<tr><td>Bán thành phẩm</td><td>ZHAL</td><td>7900</td><td>S</td></tr>
+<tr><td>Thành phẩm</td><td>ZFER</td><td>7920</td><td>S</td></tr>
+<tr><td>Hàng hoá</td><td>ZHAW</td><td>3100</td><td>V</td></tr>
+</table>
+<p>Tách valuation class 3001 cho hạt tái chế vì kế toán cần tài khoản / báo cáo riêng. Nếu chỉ cần báo cáo số lượng thì dùng material group, không cần valuation class riêng.</p>
+</details>
+</details>

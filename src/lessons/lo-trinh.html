@@ -1,0 +1,109 @@
+<h2>Ba vai trò, ba cách nhìn cùng một hệ thống</h2>
+<table>
+<tr><th></th><th>End user</th><th>Support / key user</th><th>BA / functional consultant</th></tr>
+<tr><td>Câu hỏi thường trực</td><td>Bấm gì để ra kết quả?</td><td>Vì sao giao dịch này lỗi?</td><td>Doanh nghiệp cần gì, chuẩn SAP đáp ứng thế nào, cấu hình ra sao, rủi ro gì?</td></tr>
+<tr><td>Làm việc với</td><td>T-code, Fiori app</td><td>Message lỗi, dữ liệu gốc, phân quyền</td><td>SPRO / IMG, quy trình nghiệp vụ, tài liệu thiết kế, developer, kế toán trưởng</td></tr>
+<tr><td>Sản phẩm</td><td>Chứng từ</td><td>Ticket được đóng</td><td>Thiết kế giải pháp (BPD), cấu hình, functional spec, kịch bản test, kế hoạch chuyển đổi</td></tr>
+<tr><td>Phải hiểu</td><td>Màn hình</td><td>Màn hình + một phần cấu hình</td><td>Cấu hình + nghiệp vụ kế toán / mua hàng + tích hợp giữa các phân hệ</td></tr>
+</table>
+<p>Bạn đã có hai cột đầu. Khoảng trống lớn nhất thường là: <b>kế toán</b> (đặc biệt với người đi lên từ MM), <b>cấu hình</b> (biết nút nằm ở đâu trong IMG và hệ quả của nó), và <b>tích hợp</b> (một giao dịch kho sinh ra bút toán gì).</p>
+
+<h2>Bản đồ FICO-MM trong một doanh nghiệp</h2>
+<arch w="900" h="320" caption="MM, SD, PP là nơi phát sinh nghiệp vụ. FI ghi nhận theo chuẩn mực kế toán. CO phân tích chi phí và lợi nhuận. Universal Journal (ACDOCA) là nơi tất cả gặp nhau">
+group 10 10 880 300 plain "SAP S/4HANA"
+node mm 110 80 mm "MM" "mua hàng, kho"
+node sd 110 170 sd "SD" "bán hàng"
+node pp 110 260 pp "PP" "sản xuất"
+node uj 450 170 acdoca "ACDOCA" "Universal Journal"
+node fi 780 90 fi "FI" "sổ cái, AP, AR, AA"
+node co 780 250 co "CO" "chi phí, giá thành, lãi lỗ"
+edge mm uj "nhập kho, hoá đơn"
+edge sd uj "xuất bán, billing"
+edge pp uj "xuất NVL, nhập TP"
+edge uj fi ""
+edge uj co ""
+</arch>
+<p>Trong S/4HANA, FI và CO không còn là hai "sổ" phải đối chiếu: mọi dòng bút toán tài chính và quản trị nằm chung một bảng <code>ACDOCA</code>. Vì vậy ngày nay người ta gần như luôn tuyển <b>FICO</b> chung, và consultant MM giỏi là người hiểu MM sinh ra gì trong ACDOCA.</p>
+
+<h2>Bạn đang ở đâu: tự đánh giá</h2>
+<p>Đánh dấu những điều bạn tự tin giải thích cho người khác (không chỉ làm được):</p>
+<table>
+<tr><th>Mảng</th><th>Câu hỏi kiểm tra</th><th>Bài</th></tr>
+<tr><td>Nền tảng</td><td>ACDOCA thay thế những bảng nào? Vì sao cost element trở thành GL account?</td><td>{{n:s4hana-nen-tang}}</td></tr>
+<tr><td>Tổ chức</td><td>Một plant có thuộc nhiều company code được không? Vì sao?</td><td>{{n:cau-truc-to-chuc}}</td></tr>
+<tr><td>MM - kế toán</td><td>Nhập kho 101 cho PO vật tư có price control V và giá PO khác giá kho: bút toán ra sao?</td><td>{{n:dinh-gia}}</td></tr>
+<tr><td>MM - hoá đơn</td><td>Vì sao hoá đơn bị khoá với block reason "P"? Gỡ bằng gì?</td><td>{{n:hoa-don-ncc}}</td></tr>
+<tr><td>FI</td><td>Reconciliation account là gì? Vì sao không hạch toán trực tiếp được?</td><td>{{n:du-lieu-goc-fi}}</td></tr>
+<tr><td>FI - đóng sổ</td><td>Thứ tự đóng sổ tháng giữa MM, FI, CO?</td><td>{{n:dong-so}}</td></tr>
+<tr><td>CO</td><td>Assessment khác distribution ở điểm nào?</td><td>{{n:cost-center}}</td></tr>
+<tr><td>Tích hợp</td><td>Giao hàng bán (601) và billing sinh bút toán gì, cấu hình ở đâu?</td><td>{{n:tich-hop}}</td></tr>
+<tr><td>Dự án</td><td>RICEFW là gì? Functional spec cho một báo cáo cần những mục nào?</td><td>{{n:ba-du-an}}</td></tr>
+</table>
+
+<h2>Cách học cấu hình hiệu quả</h2>
+<h3>1. Đi từ hiện tượng ngược về cấu hình</h3>
+<p>Mỗi điều bạn thấy trên màn hình đều có nguồn gốc trong cấu hình hoặc dữ liệu gốc:</p>
+<table>
+<tr><th>Hiện tượng end user thấy</th><th>Do đâu</th></tr>
+<tr><td>Trường "Text" bắt buộc khi hạch toán vào tài khoản chi phí</td><td>Field status group của GL account + field status của posting key</td></tr>
+<tr><td>Nhập kho xong tự nhảy tài khoản 152</td><td>Valuation class của vật tư + OBYC transaction key BSX</td></tr>
+<tr><td>PO trên 100 triệu phải chờ duyệt</td><td>Release strategy (classification) hoặc flexible workflow</td></tr>
+<tr><td>Không hạch toán được vào tháng trước</td><td>Posting period variant (OB52) đã đóng kỳ</td></tr>
+<tr><td>Hoá đơn tự bị khoá thanh toán</td><td>Tolerance key (OMR6) + chênh lệch giá / số lượng</td></tr>
+</table>
+<h3>2. Đọc bút toán trước khi đọc màn hình</h3>
+<p>Mỗi bài trong lộ trình đều có các khối bút toán như sau. Tập viết bút toán trước, rồi kiểm tra trên hệ thống:</p>
+<je title="Ví dụ: nhập kho theo PO" ref="MIGO, movement type 101">
+N 152100 Nguyên liệu, vật liệu | 10.000.000 | BSX
+C 331900 GR/IR (hàng về chưa có hoá đơn) | 10.000.000 | WRX
+</je>
+<h3>3. Thực hành trên hệ thống</h3>
+<ul>
+<li>Hệ thống sandbox / training của dự án (hỏi team Basis). Đây là lựa chọn tốt nhất vì có sẵn cấu hình thật để đối chiếu.</li>
+<li>SAP cung cấp hệ thống trial / Fully-Activated Appliance (cần tài khoản cloud, có phí hạ tầng) và hệ thống thực hành trong một số khoá trả phí của SAP Learning.</li>
+<li>Nhà cung cấp thuê server IDES theo tháng: tiện nhưng kiểm tra bản quyền và độ tin cậy trước khi dùng.</li>
+</ul>
+<aside class="warn"><p>Không thử cấu hình trên client đang dùng của dự án (DEV dùng chung, QAS, PRD). Một thay đổi IMG ở DEV có thể đi vào transport của người khác. Bài {{n:s4hana-nen-tang}} giải thích client và transport.</p></aside>
+
+<h2>Lộ trình trong trang này</h2>
+<table>
+<tr><th>Chặng</th><th>Nội dung</th><th>Xong chặng bạn làm được</th></tr>
+<tr><td>0. Định hướng</td><td>S/4HANA và cách cấu hình được tổ chức</td><td>Đi lại trong SPRO, hiểu transport</td></tr>
+<tr><td>1. Tổ chức, dữ liệu gốc</td><td>Org structure, CoA, GL, BP, material master</td><td>Thiết kế cấu trúc cho một doanh nghiệp</td></tr>
+<tr><td>2. MM chuyên sâu</td><td>Cấu hình mua hàng, kho, định giá, LIV, MRP</td><td>Giải thích mọi bút toán MM</td></tr>
+<tr><td>3. FI</td><td>GL, AP, AR, AA, ngân hàng, thuế VN, đóng sổ</td><td>Thiết kế và hỗ trợ kế toán tài chính</td></tr>
+<tr><td>4. CO</td><td>Cost center, order, giá thành, ML, CO-PA</td><td>Thiết kế kế toán quản trị</td></tr>
+<tr><td>5. Tích hợp, dự án</td><td>End-to-end, Activate, tài liệu, test, báo cáo, support</td><td>Làm BA trong dự án triển khai</td></tr>
+<tr><td>6. Dự án mô phỏng</td><td>Một công ty sản xuất từ đầu tới cuối, chứng chỉ</td><td>Có hồ sơ năng lực để ứng tuyển</td></tr>
+</table>
+
+<h2>Chứng chỉ nên nhắm tới</h2>
+<table>
+<tr><th>Chứng chỉ</th><th>Mã (xem phiên bản mới nhất)</th><th>Lộ trình học chính thức</th></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Financial Accounting</td><td><code>C_TS4FI_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-financial-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Financial Accounting in SAP S/4HANA</a></td></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Management Accounting</td><td><code>C_TS4CO_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-management-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Management Accounting in SAP S/4HANA</a></td></tr>
+<tr><td>SAP Certified Associate - S/4HANA Cloud Private Edition, Sourcing and Procurement</td><td><code>C_TS452_...</code></td><td>Learning journey Sourcing and Procurement trên SAP Learning</td></tr>
+</table>
+<p>Với hồ sơ của bạn (đã có MM), thứ tự hợp lý: <b>FI trước</b> (lấp khoảng trống lớn nhất, nhu cầu tuyển dụng cao nhất), rồi <b>CO</b> hoặc <b>MM</b>. Bài {{n:chung-chi-phong-van}} nói kỹ cách ôn. SAP đổi tên sản phẩm và phiên bản đề thi thường xuyên (S/4HANA Cloud Private Edition nay được SAP gọi là SAP Cloud ERP Private), luôn kiểm tra trang chứng chỉ trước khi đăng ký.</p>
+
+<quiz q="Người dùng hỏi: 'Vì sao nhập kho vật tư này lại vào tài khoản 152200 chứ không phải 152100?'. Consultant nên kiểm tra gì đầu tiên?">
+- Quyền của người dùng
++ Valuation class trong view Accounting 1 của vật tư và cấu hình OBYC (BSX) cho valuation class đó
+- Document type của chứng từ
+- Payment terms của nhà cung cấp
+? Tài khoản tồn kho được xác định bởi valuation class của vật tư (và valuation modifier của plant), tra trong OBYC theo transaction key BSX.
+</quiz>
+<quiz q="Trong S/4HANA, dòng bút toán FI và CO được lưu ở đâu?">
+- FI ở BSEG, CO ở COEP, đối chiếu cuối tháng
++ Cùng trong bảng ACDOCA (Universal Journal)
+- FI ở GLT0, CO ở COSP
+- Trong Material Ledger
+? ACDOCA là bảng chung cho các dòng bút toán của FI, CO, AA, ML. Bảng cũ vẫn có thể đọc được qua compatibility view.
+</quiz>
+
+<details class="ex"><summary>Bản đồ năng lực cá nhân</summary>
+<p>Lập bảng ba cột: <b>việc tôi đã làm</b> (trong dự án / support), <b>tôi hiểu tới mức cấu hình chưa</b> (có / một phần / chưa), <b>bài cần học</b>. Liệt kê ít nhất 15 việc, ví dụ "tạo PO", "xử lý hoá đơn bị khoá", "hỗ trợ kiểm kê cuối năm", "viết spec báo cáo UI5".</p>
+<details class="sol"><summary>Gợi ý cách dùng</summary>
+<p>Những việc "đã làm nhưng chưa hiểu cấu hình" là điểm học nhanh nhất: bạn đã có ngữ cảnh, chỉ cần nối với IMG. Giữ bảng này và cập nhật sau mỗi chặng. Đến lúc phỏng vấn, mỗi dòng "có" là một câu chuyện có thật để kể.</p>
+</details>
+</details>

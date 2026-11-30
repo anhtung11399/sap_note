@@ -1,0 +1,95 @@
+<h2>MRP trong 10 phút cho người làm FICO-MM</h2>
+<p>MRP (Material Requirements Planning) tính: <b>cần bao nhiêu, khi nào, mua hay sản xuất</b>, dựa trên nhu cầu (đơn bán, dự báo, reservation), tồn kho, hàng đang về (PO, lệnh sản xuất), và các tham số trên view MRP của vật tư. Kết quả là <b>planned order</b> (sản xuất) hoặc <b>purchase requisition</b> (mua).</p>
+<fig type="flow" caption="Đầu vào và đầu ra của MRP">
+[fe] Nhu cầu / đơn bán, dự báo, reservation
+-> +
+[db] Cung / tồn kho, PO, lệnh SX
+-> MRP Live (MD01N)
+[go] Đề xuất / PR, planned order, lịch giao
+</fig>
+<table>
+<tr><th>Tham số (view MRP)</th><th>Ý nghĩa</th></tr>
+<tr><td><b>MRP type</b></td><td><code>PD</code> MRP theo nhu cầu, <code>VB</code> theo điểm đặt hàng lại (reorder point), <code>ND</code> không lập kế hoạch</td></tr>
+<tr><td>Reorder point, safety stock</td><td>Mức tồn kích hoạt đặt hàng, tồn an toàn</td></tr>
+<tr><td><b>Lot size</b></td><td><code>EX</code> đúng nhu cầu, <code>FX</code> số lượng cố định, <code>HB</code> bổ sung tới tồn tối đa, <code>WB</code> gộp theo tuần</td></tr>
+<tr><td>Procurement type</td><td><code>F</code> mua ngoài, <code>E</code> tự sản xuất, <code>X</code> cả hai</td></tr>
+<tr><td>Special procurement</td><td>Gia công, chuyển từ plant khác, ký gửi...</td></tr>
+<tr><td>Planned delivery time, GR processing time</td><td>Thời gian mua, thời gian xử lý sau nhập</td></tr>
+<tr><td>MRP controller</td><td>Người phụ trách, dùng để lọc kết quả</td></tr>
+</table>
+
+<h3>MRP Live và kết quả</h3>
+<ul>
+<li><code>MD01N</code> (MRP Live): chạy MRP trên HANA cho plant / nhóm vật tư. Thay cho <code>MD01</code> / <code>MD02</code> cổ điển.</li>
+<li><code>MD04</code> (Stock/Requirements List): xem từng dòng cung / cầu theo thời gian của một vật tư. Đây là màn hình MM bạn nên đọc thành thạo.</li>
+<li>Fiori: Monitor Material Coverage, Manage Material Coverage, Manage Purchase Requisitions để chuyển PR thành PO (<code>ME59N</code> tạo PO tự động từ PR có nguồn cung cố định).</li>
+<li>Exception message trong MD04 (ví dụ "Reschedule in", "Excess stock") giúp người lập kế hoạch xử lý.</li>
+</ul>
+<sap title="Stock/Requirements List - RM-0001, plant 1100" tcode="MD04">
+| Ngày | MRP element | Dữ liệu | Nhận / Cầu | Tồn khả dụng |
+| 01.03.2025 | Stock | | | 500 |
+| 03.03.2025 | OrdRes | 1000045 / lệnh SX | -300 | 200 |
+| 05.03.2025 | POitem | 4500012345/00010 | +400 | 600 |
+| 08.03.2025 | PurRqs | 0010023456 (MRP) | +100 | 700 |
+| 10.03.2025 | DepReq | lệnh SX dự kiến | -700 | 0 |
+! warn: PR 0010023456 được MRP tạo để đáp ứng thiếu hụt ngày 10.03
+</sap>
+<aside class="fe"><p>Góc nhìn FICO: PR do MRP sinh ra sẽ thành PO, PO thành commitment và GR / IR. Nếu dự án dùng ngân sách theo cost center / order (availability control), PR / PO có account assignment sẽ kiểm tra ngân sách ngay từ đây.</p></aside>
+
+<h2>Đóng kỳ MM: MMPV</h2>
+<p>MM có <b>kỳ vật tư</b> riêng (theo company code), khác với kỳ kế toán FI (OB52). Tại một thời điểm, MM cho phép hạch toán vào <b>kỳ hiện tại và kỳ trước</b>.</p>
+<ul>
+<li><code>OMSY</code>: khởi tạo kỳ lần đầu (chỉ dùng khi thiết lập).</li>
+<li><code>MMPV</code>: chuyển kỳ, chạy vào đầu mỗi tháng (thường batch job lúc 00:01 ngày 1). Sau khi chuyển, kỳ mới là kỳ hiện tại, kỳ vừa qua vẫn hạch toán được (nếu được phép).</li>
+<li><code>MMRV</code>: xem / cho phép hoặc cấm hạch toán vào kỳ trước ("Disallow backposting").</li>
+</ul>
+<sap title="Allow Posting to Previous Period" tcode="MMRV">
+Company Code: 1000
+# Current period
+Fiscal year of curr. period: 2025
+Current period: 03
+# Previous period
+Fiscal year of prev. period: 2025
+Previous period: 02
+Allow posting to previous period: X
+Disallow backposting:
+</sap>
+<aside class="warn"><p>Đừng nhầm hai lớp kỳ: hạch toán MIGO vào tháng trước cần <b>cả</b> kỳ MM (MMRV) <b>và</b> kỳ FI (OB52) mở cho tài khoản liên quan. Lỗi "Posting only possible in periods 2025/03 and 2025/02 in company code 1000" là kỳ MM. Lỗi "Posting period 002 2025 is not open" là kỳ FI.</p></aside>
+<p>Thứ tự đóng tháng điển hình liên quan MM (xem đầy đủ ở bài {{n:dong-so}}):</p>
+<ol class="steps">
+<li>Hoàn tất nhập / xuất / chuyển kho tháng cũ, xử lý hàng đi đường.</li>
+<li>Hoàn tất MIRO các hoá đơn đã về, xử lý hoá đơn bị khoá.</li>
+<li>Chạy <code>MMPV</code> mở kỳ mới (thường đã chạy ngày 1).</li>
+<li>Đóng cho phép hạch toán kỳ trước (<code>MMRV</code>) khi kế toán chốt.</li>
+<li>Nếu dùng actual costing: chạy Material Ledger (<code>CKMLCP</code>) sau khi CO đóng order.</li>
+<li>Kiểm tra tồn kho với sổ cái (<code>MB5L</code>), phân tích GR/IR.</li>
+</ol>
+
+<h2>Báo cáo MM: câu hỏi nào, báo cáo nào</h2>
+<table>
+<tr><th>Câu hỏi</th><th>T-code</th><th>Fiori app gợi ý</th></tr>
+<tr><td>Tồn kho hiện tại của vật tư ở mọi nơi?</td><td><code>MMBE</code></td><td>Stock - Single Material</td></tr>
+<tr><td>Tồn và giá trị theo kho?</td><td><code>MB52</code></td><td>Stock - Multiple Materials</td></tr>
+<tr><td>Tồn tại một ngày trong quá khứ, nhập xuất tồn?</td><td><code>MB5B</code></td><td>Material Inventory Values - Balance Summary</td></tr>
+<tr><td>Ai đã nhập / xuất gì?</td><td><code>MB51</code></td><td>Material Documents Overview</td></tr>
+<tr><td>Giá trị tồn so với sổ cái?</td><td><code>MB5L</code></td><td></td></tr>
+<tr><td>PO nào chưa giao / chưa có hoá đơn?</td><td><code>ME2M</code>, <code>ME2N</code> (selection parameter WE101, RE101)</td><td>Monitor Purchase Order Items</td></tr>
+<tr><td>Giá vật tư biến động thế nào?</td><td><code>CKM3</code></td><td>Material Price Analysis / Display Material Value Chain</td></tr>
+<tr><td>Hàng chậm luân chuyển?</td><td><code>MC46</code>, <code>MC50</code> (LIS)</td><td>Slow or Non-Moving Materials</td></tr>
+<tr><td>Hoá đơn bị khoá?</td><td><code>MRBR</code></td><td>Manage Supplier Invoices</td></tr>
+</table>
+
+<quiz q="Người dùng MIGO ngày 2/4 vào ngày hạch toán 31/3 bị báo 'Posting only possible in periods 2025/04 and 2025/03'. Đúng hay lỗi?">
++ Bình thường: kỳ MM cho phép hiện tại (04) và trước (03), ngày 31/3 thuộc 03 nên hạch toán được nếu FI mở kỳ 03; thông báo xuất hiện khi chọn ngày ngoài hai kỳ này
+- Phải chạy OMSY lại
+- Phải mở OB52 cho kỳ 04
+- Lỗi phân quyền
+? Thông báo này chỉ ra hai kỳ MM đang cho phép. Nếu người dùng chọn ngày tháng 02, cần xem xét có thật sự cần hạch toán ngược kỳ không.
+</quiz>
+
+<details class="ex"><summary>Đọc MD04</summary>
+<p>Trên sandbox, chọn một vật tư mua ngoài, đặt MRP type PD, lot size EX, tạo một reservation lớn hơn tồn kho. Chạy MRP cho vật tư (<code>MD03</code> hoặc MD01N giới hạn vật tư). Đọc MD04, giải thích từng dòng. Đổi lot size sang FX 500 và chạy lại, so sánh.</p>
+<details class="sol"><summary>Điều nên thấy</summary>
+<p>Với EX, PR đúng bằng phần thiếu. Với FX 500, PR là 500 (hoặc bội số đủ để bù thiếu), tồn khả dụng sau đó dương. Ngày của PR = ngày cần trừ đi GR processing time và planned delivery time.</p>
+</details>
+</details>

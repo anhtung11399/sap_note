@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 03: Dữ liệu gốc FI: chart of accounts, GL account, Business Partner · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Operating / group / country chart of accounts, GL account type, account group, field status, reconciliation account, Business Partner cho khách hàng và nhà cung cấp, house bank.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi" aria-current="page"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="du-lieu-goc-fi">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#0a6ed1">Chặng 1 · Cấu trúc tổ chức và dữ liệu gốc</span><span>Bài 03</span><span>55 phút đọc + làm bài</span></div>
+    <h1>Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</h1>
+    <p class="lead">Operating / group / country chart of accounts, GL account type, account group, field status, reconciliation account, Business Partner cho khách hàng và nhà cung cấp, house bank.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Thiết kế hệ thống tài khoản cho công ty Việt Nam</li><li>Cấu hình GL account đúng loại</li><li>Hiểu BP role, grouping và CVI</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="ba-loai-chart-of-accounts"><a href="#ba-loai-chart-of-accounts" class="anchor" aria-hidden="true">#</a>Ba loại chart of accounts</h2>
+<table>
+<tr><th>Loại</th><th>Dùng cho</th><th>Ví dụ</th></tr>
+<tr><td><b>Operating CoA</b></td><td>Hạch toán hằng ngày, CO dùng nó. Bắt buộc. Mọi company code trong cùng controlling area dùng chung</td><td>YGR1 (tài khoản tập đoàn, 8 số)</td></tr>
+<tr><td><b>Group CoA</b></td><td>Hợp nhất tập đoàn: mỗi tài khoản operating trỏ tới một tài khoản tập đoàn</td><td>Ít dùng nếu operating đã là chuẩn tập đoàn</td></tr>
+<tr><td><b>Country CoA</b> (alternative CoA)</td><td>Báo cáo theo luật địa phương: mỗi tài khoản operating có "alternative account number" theo hệ thống tài khoản quốc gia</td><td>YVN0 theo Thông tư kế toán Việt Nam (111, 112, 131, 152, 331...)</td></tr>
+</table>
+<p>Hai mô hình hay gặp ở Việt Nam:</p>
+<ul>
+<li><b>Doanh nghiệp Việt Nam độc lập</b>: operating CoA chính là hệ thống tài khoản VAS, mở rộng thành mã 8 số để thêm chi tiết (ví dụ <code>11211001</code> = 1121 Tiền gửi VND, ngân hàng A). Kế toán quen ngay.</li>
+<li><b>Doanh nghiệp FDI</b>: operating CoA theo tập đoàn mẹ, country CoA theo VAS (alternative account number trên từng GL, field <code>ALTKT</code>) hoặc ledger riêng. Báo cáo VAS đọc theo tài khoản alternative.</li>
+</ul>
+<aside class="real"><p>Từ năm tài chính bắt đầu 01/01/2026, chế độ kế toán doanh nghiệp theo <b>Thông tư 99/2025/TT-BTC</b> thay cho Thông tư 200/2014 (có thay đổi trong danh mục tài khoản). Dự án mới và dự án đang chạy đều phải rà lại mapping tài khoản. Bài 15 nói kỹ.</p></aside>
+
+<h2 id="gl-account-hai-phan-du-lieu"><a href="#gl-account-hai-phan-du-lieu" class="anchor" aria-hidden="true">#</a>GL account: hai phần dữ liệu</h2>
+<p>Tạo và sửa trong <code>FS00</code> (hoặc app Manage G/L Account Master Data).</p>
+<table>
+<tr><th>Phần</th><th>Cấp</th><th>Trường quan trọng</th></tr>
+<tr><td><b>Chart of accounts</b> (bảng <code>SKA1</code>, <code>SKAT</code>)</td><td>Chung cho mọi company code dùng CoA</td><td>Tên ngắn / dài, <b>GL account type</b>, account group, functional area, group account</td></tr>
+<tr><td><b>Company code</b> (bảng <code>SKB1</code>)</td><td>Riêng mỗi company code</td><td>Account currency, only balances in local currency, open item management, line item display, sort key, <b>field status group</b>, <b>reconciliation account for account type</b>, tax category, posting without tax allowed, alternative account number, house bank / account ID (với tài khoản ngân hàng)</td></tr>
+</table>
+<h3>GL account type (S/4HANA)</h3>
+<table>
+<tr><th>Loại</th><th>Dùng cho</th><th>Ghi chú</th></tr>
+<tr><td><b>Balance Sheet Account</b></td><td>Tài sản, nợ phải trả, vốn</td><td>Số dư chuyển sang năm sau</td></tr>
+<tr><td><b>Primary Costs or Revenue</b></td><td>Chi phí, doanh thu cần theo dõi ở CO</td><td>Phải chọn <b>cost element category</b> (1 chi phí sơ cấp, 11 doanh thu, 12 giảm trừ doanh thu, 22 settlement ngoài...). Hạch toán bắt buộc có đối tượng CO</td></tr>
+<tr><td><b>Secondary Costs</b></td><td>Phân bổ nội bộ trong CO</td><td>Category 42 assessment, 43 activity allocation, 21 settlement nội bộ... Không hạch toán được bằng FI</td></tr>
+<tr><td><b>Nonoperating Expense or Income</b></td><td>Chi phí / thu nhập không cần CO</td><td>Ví dụ một số khoản tài chính, thuế TNDN</td></tr>
+<tr><td><b>Cash Account</b></td><td>Tiền mặt, tiền gửi</td><td>Kèm cấu hình house bank, dùng cho báo cáo dòng tiền</td></tr>
+</table>
+<h3>Account group</h3>
+<p>Account group (<code>OBD4</code>) quyết định <b>dải số</b> tài khoản và trạng thái trường (bắt buộc / ẩn / tuỳ chọn) trên màn hình tạo GL. Ví dụ: <code>CASH</code> 11000000-11299999, <code>RECV</code> 13000000-13999999, <code>EXP</code> 60000000-64999999.</p>
+<h3>Reconciliation account</h3>
+<p>Tài khoản tổng hợp của công nợ: 131 (phải thu), 331 (phải trả), 211 (tài sản). Trường "Recon. account for acct type" = D (khách hàng), K (nhà cung cấp), A (tài sản).</p>
+<ul>
+<li><b>Không hạch toán trực tiếp</b> vào tài khoản này: mọi bút toán phải đi qua khách hàng / nhà cung cấp / tài sản, SAP tự ghi vào reconciliation account được gán trong master của đối tượng đó.</li>
+<li>Nhờ vậy, tổng chi tiết công nợ luôn khớp với số dư tài khoản tổng hợp, không cần đối chiếu.</li>
+<li>Tách tài khoản theo loại công nợ: 331 trong nước, 331 nước ngoài, 331 bên liên quan → nhiều reconciliation account, gán qua BP. Tạm ứng (down payment) đi tài khoản khác qua special GL indicator (bài 11).</li>
+</ul>
+<h3>Open item management</h3>
+<p>Bật cho tài khoản cần đối trừ từng khoản: GR/IR, tiền đang chuyển, tạm ứng nhân viên, tài khoản trung gian ngân hàng. Khoản "mở" phải được "clear" (đối trừ) bằng khoản ngược lại. <b>Không bật</b> cho tài khoản chi phí, doanh thu, reconciliation account (công nợ đã có open item ở cấp khách hàng / nhà cung cấp).</p>
+<aside class="warn"><p>Bật / tắt open item management trên tài khoản đã có số dư phải dùng chương trình chuyển đổi riêng (<code>FAGL_ACTIVATE_OP</code>, <code>FAGL_SWITCH_TO_OPEN_ITEM</code> tuỳ phiên bản), không sửa thẳng FS00 được. Thiết kế đúng ngay từ đầu.</p></aside>
+
+<h2 id="field-status-vi-sao-truong-nay-bat-buoc"><a href="#field-status-vi-sao-truong-nay-bat-buoc" class="anchor" aria-hidden="true">#</a>Field status: vì sao trường này bắt buộc</h2>
+<p>Trạng thái một trường khi nhập chứng từ (ẩn / bắt buộc / tuỳ chọn) được tổng hợp từ:</p>
+<figure class="dg"><svg viewBox="0 0 981.0400000000001 86" style="min-width:600px;max-width:981.0400000000001px" role="img" aria-label="Trạng thái trường khi hạch toán = kết hợp nhiều nguồn, 'chặt' nhất thắng"><g class="nd go"><rect x="10" y="10" width="181.20000000000002" height="66" rx="10"/><text x="100.60000000000001" y="40" class="tt" text-anchor="middle">Field status group</text><text x="100.60000000000001" y="58" class="ts" text-anchor="middle">của GL account (OBC4)</text></g><line x1="193.20000000000002" y1="43" x2="257.20000000000005" y2="43" class="ln" marker-end="url(#ar)"/><text x="226.20000000000002" y="34" class="tl" text-anchor="middle">+</text><g class="nd go"><rect x="261.20000000000005" y="10" width="173.84" height="66" rx="10"/><text x="348.12000000000006" y="40" class="tt" text-anchor="middle">Field status</text><text x="348.12000000000006" y="58" class="ts" text-anchor="middle">của posting key (OB41)</text></g><line x1="437.0400000000001" y1="43" x2="501.0400000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="470.0400000000001" y="34" class="tl" text-anchor="middle">+</text><g class="nd ext"><rect x="505.0400000000001" y="10" width="198.00000000000003" height="66" rx="10"/><text x="604.0400000000001" y="40" class="tt" text-anchor="middle">Một số kiểm tra khác</text><text x="604.0400000000001" y="58" class="ts" text-anchor="middle">(CO, thuế...)</text></g><line x1="705.0400000000001" y1="43" x2="769.0400000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="738.0400000000001" y="34" class="tl" text-anchor="middle">=</text><g class="nd ok"><rect x="773.0400000000001" y="10" width="198.00000000000003" height="66" rx="10"/><text x="872.0400000000001" y="48" class="tt" text-anchor="middle">Trạng thái cuối cùng</text></g></svg><figcaption>Trạng thái trường khi hạch toán = kết hợp nhiều nguồn, 'chặt' nhất thắng</figcaption></figure>
+<p>Quy tắc khi kết hợp: một bên "ẩn" và một bên "bắt buộc" sẽ gây lỗi cấu hình. Còn lại thì "bắt buộc" thắng "tuỳ chọn". Ví dụ field status group <code>G004</code> (cost accounts) làm trường cost center hiện ra, nhóm cho tài khoản ngân hàng thì bắt buộc value date.</p>
+<aside class="tip"><p>Người dùng báo "không nhập được Assignment" hay "bắt buộc nhập Text" → mở FS00 xem field status group của tài khoản → <code>OBC4</code> xem nhóm đó. Gần như luôn là chỗ này.</p></aside>
+
+<h2 id="business-partner-cho-fi"><a href="#business-partner-cho-fi" class="anchor" aria-hidden="true">#</a>Business Partner cho FI</h2>
+<h3>Cấu hình chính</h3>
+<table>
+<tr><th>Bước</th><th>Ý nghĩa</th></tr>
+<tr><td>Number range BP và <b>BP grouping</b></td><td>Nhóm BP (ví dụ Z001 KH trong nước, Z002 NCC trong nước, Z003 NCC nước ngoài, Z004 nhân viên) và dải số</td></tr>
+<tr><td><b>Account group</b> của khách hàng / nhà cung cấp và number range</td><td>Điều khiển trường trên dữ liệu khách hàng / nhà cung cấp</td></tr>
+<tr><td><b>CVI mapping</b>: BP grouping → account group</td><td>Tạo BP grouping Z002 thì tự tạo vendor với account group tương ứng, thường dùng <b>cùng số</b> (BP 2000123 = vendor 2000123)</td></tr>
+<tr><td>BP role</td><td><code>FLCU00</code> khách hàng phần FI (company code), <code>FLCU01</code> khách hàng phần bán hàng, <code>FLVN00</code> nhà cung cấp phần FI, <code>FLVN01</code> nhà cung cấp phần mua hàng</td></tr>
+<tr><td>Tax number category</td><td>Loại mã số thuế (MST Việt Nam), dùng cho hoá đơn điện tử và báo cáo thuế</td></tr>
+</table>
+<h3>Dữ liệu company code của nhà cung cấp (role FLVN00)</h3>
+<div class="sapw" role="img" aria-label="BP 2000123 - Supplier (Fin. Accounting), company code 1000"><div class="sapw-h"><b>BP</b><span>BP 2000123 - Supplier (Fin. Accounting), company code 1000</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-sec">Account Management</div><div class="sapw-f"><span>Reconciliation acct</span><span>33110000  Phải trả người bán trong nước</span><span>Sort key</span><span>009  Số chứng từ ngoài</span><span>Head office</span><span>&nbsp;</span></div><div class="sapw-sec">Payment Transactions</div><div class="sapw-f"><span>Payment terms</span><span>Z030  Thanh toán trong 30 ngày</span><span>Payment methods</span><span>T  Chuyển khoản</span><span>House bank</span><span>VCB01</span><span>Check double inv.</span><span>X</span></div><div class="sapw-sec">Withholding tax</div><div class="sapw-f"><span>WHT type / code</span><span>&nbsp;</span></div></div></div>
+<p>Trường quan trọng nhất: <b>reconciliation account</b> (quyết định công nợ ghi vào 331 nào), <b>payment terms</b> (hạn thanh toán), <b>payment methods</b> (F110 trả bằng gì), <b>check double invoice</b> (chặn nhập trùng hoá đơn).</p>
+<aside class="warn"><p>Lỗi hay gặp khi go-live: BP có role mua hàng (FLVN01) nhưng thiếu role FI (FLVN00) cho company code → MIRO báo nhà cung cấp chưa được tạo ở company code. Mỗi company code cần dữ liệu FLVN00 riêng.</p></aside>
+
+<h2 id="cac-du-lieu-goc-fi-khac"><a href="#cac-du-lieu-goc-fi-khac" class="anchor" aria-hidden="true">#</a>Các dữ liệu gốc FI khác</h2>
+<table>
+<tr><th>Dữ liệu</th><th>T-code / app</th><th>Bài</th></tr>
+<tr><td>House bank, bank account</td><td><code>FI12_HBANK</code>, app Manage Bank Accounts</td><td>14</td></tr>
+<tr><td>Payment terms</td><td><code>OBB8</code></td><td>11</td></tr>
+<tr><td>Asset master</td><td><code>AS01</code></td><td>13</td></tr>
+<tr><td>Cost center, profit center</td><td><code>KS01</code>, <code>KE51</code></td><td>17</td></tr>
+<tr><td>Tax code</td><td><code>FTXP</code></td><td>15</td></tr>
+</table>
+
+<h2 id="thiet-ke-gl-cac-nguyen-tac"><a href="#thiet-ke-gl-cac-nguyen-tac" class="anchor" aria-hidden="true">#</a>Thiết kế GL: các nguyên tắc</h2>
+<ul>
+<li><b>Ít tài khoản, nhiều chiều</b>: không tạo tài khoản 642 cho từng phòng ban. Một tài khoản "Chi phí văn phòng phẩm" + cost center phòng ban. Universal Journal cho phép báo cáo mọi chiều.</li>
+<li>Tách tài khoản khi <b>luật / báo cáo bắt buộc</b>, khi cần <b>xác định tự động</b> khác nhau (OBYC, VKOA), hoặc khi cần <b>quản lý open item</b> riêng.</li>
+<li>Dành dải số cho mở rộng, đặt tên có quy ước.</li>
+<li>Thống nhất với kế toán trưởng bảng mapping tài khoản cũ → mới ngay giai đoạn thiết kế: nó là đầu vào cho chuyển đổi số dư.</li>
+</ul>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Kế toán muốn hạch toán trực tiếp FB50 vào tài khoản 33110000 và bị báo lỗi. Vì sao?</p><div class="qo"><button type="button" class="opt">Kỳ kế toán đã đóng</button><button type="button" class="opt" data-ok>33110000 là reconciliation account cho nhà cung cấp, chỉ được ghi qua nhà cung cấp</button><button type="button" class="opt">Thiếu cost center</button><button type="button" class="opt">Tài khoản chưa bật line item display</button></div><p class="why" hidden>Reconciliation account chỉ nhận bút toán gián tiếp qua sổ chi tiết. Hạch toán bằng FB60 / F-43 với mã nhà cung cấp.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Tài khoản nào nên bật open item management?</p><div class="qo"><button type="button" class="opt">Chi phí bán hàng</button><button type="button" class="opt">Phải trả người bán (reconciliation)</button><button type="button" class="opt" data-ok>GR/IR (hàng về chưa có hoá đơn)</button><button type="button" class="opt">Doanh thu bán hàng</button></div><p class="why" hidden>GR/IR cần đối trừ từng cặp nhập kho - hoá đơn. Reconciliation account không bật vì open item quản lý ở cấp nhà cung cấp.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Muốn có báo cáo chi phí văn phòng phẩm theo từng phòng ban. Cách thiết kế tốt nhất?</p><div class="qo"><button type="button" class="opt">Một tài khoản 642 riêng cho mỗi phòng ban</button><button type="button" class="opt" data-ok>Một GL account chi phí, phân biệt phòng ban bằng cost center</button><button type="button" class="opt">Dùng trường Assignment ghi tên phòng ban</button><button type="button" class="opt">Dùng business area</button></div><p class="why" hidden>Universal Journal ghi GL và cost center trên cùng dòng. Tài khoản phình to chỉ làm khó bảo trì.</p></div>
+
+<details class="ex"><summary>Thiết kế danh mục tài khoản tiền và công nợ</summary>
+<p>Doanh nghiệp có: tiền mặt VND; tiền gửi VND tại 2 ngân hàng (mỗi ngân hàng 1 tài khoản thanh toán, 1 tài khoản thu); tiền gửi USD tại 1 ngân hàng; phải trả người bán trong nước, nước ngoài, bên liên quan; tạm ứng cho nhà cung cấp. Đề xuất danh sách GL account (mã 8 số, mapping TK VAS), loại tài khoản, open item management, tài khoản nào là reconciliation.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>GL</th><th>Tên</th><th>VAS</th><th>Ghi chú</th></tr>
+<tr><td>11110000</td><td>Tiền mặt VND</td><td>1111</td><td>Cash account</td></tr>
+<tr><td>11210100 / 11210109</td><td>TGNH VCB VND / tiền đang chuyển VCB</td><td>1121 / 113</td><td>Tài khoản chính không open item. Tài khoản trung gian (clearing, đang chuyển) bật open item để đối chiếu sao kê</td></tr>
+<tr><td>11210200 / ...209</td><td>Tương tự cho BIDV</td><td>1121 / 113</td><td></td></tr>
+<tr><td>11220100</td><td>TGNH VCB USD</td><td>1122</td><td>Account currency USD, có đánh giá lại ngoại tệ</td></tr>
+<tr><td>33110000</td><td>Phải trả người bán trong nước</td><td>331</td><td>Recon K</td></tr>
+<tr><td>33120000</td><td>Phải trả người bán nước ngoài</td><td>331</td><td>Recon K, đánh giá lại ngoại tệ</td></tr>
+<tr><td>33130000</td><td>Phải trả bên liên quan</td><td>331</td><td>Recon K, phục vụ hợp nhất</td></tr>
+<tr><td>33180000</td><td>Trả trước cho người bán</td><td>331 (dư Nợ)</td><td>Recon K, dùng làm alternative recon cho special GL indicator A</td></tr>
+</table>
+<p>Tài khoản trung gian ngân hàng tách theo nghiệp vụ (chi ra, thu vào) giúp đối chiếu sao kê tự động (bài 14).</p>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="du-lieu-goc-fi">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="cau-truc-to-chuc.html"><small>Bài trước</small>Cấu trúc tổ chức: company code, controlling area, plant</a><a class="next" href="du-lieu-goc-mm.html"><small>Bài tiếp theo</small>Dữ liệu gốc MM: material master, info record, source list</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#ba-loai-chart-of-accounts">Ba loại chart of accounts</a><a href="#gl-account-hai-phan-du-lieu">GL account: hai phần dữ liệu</a><a href="#field-status-vi-sao-truong-nay-bat-buoc">Field status: vì sao trường này bắt buộc</a><a href="#business-partner-cho-fi">Business Partner cho FI</a><a href="#cac-du-lieu-goc-fi-khac">Các dữ liệu gốc FI khác</a><a href="#thiet-ke-gl-cac-nguyen-tac">Thiết kế GL: các nguyên tắc</a></nav>
+</div>
+</body>
+</html>

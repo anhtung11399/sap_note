@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 11: Công nợ phải trả và chạy thanh toán (F110) · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Hoá đơn FI và MM, tạm ứng nhà cung cấp, payment terms, payment program F110, house bank, payment method, thuế nhà thầu, đối chiếu công nợ.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra" aria-current="page"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="phai-tra">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#059669">Chặng 3 · FI: kế toán tài chính</span><span>Bài 11</span><span>55 phút đọc + làm bài</span></div>
+    <h1>Công nợ phải trả và chạy thanh toán (F110)</h1>
+    <p class="lead">Hoá đơn FI và MM, tạm ứng nhà cung cấp, payment terms, payment program F110, house bank, payment method, thuế nhà thầu, đối chiếu công nợ.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Cấu hình và chạy F110</li><li>Xử lý tạm ứng và cấn trừ</li><li>Hướng dẫn đối chiếu công nợ nhà cung cấp</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="hai-nguon-hoa-don-nha-cung-cap"><a href="#hai-nguon-hoa-don-nha-cung-cap" class="anchor" aria-hidden="true">#</a>Hai nguồn hoá đơn nhà cung cấp</h2>
+<table>
+<tr><th></th><th>Hoá đơn MM (có PO)</th><th>Hoá đơn FI (không PO)</th></tr>
+<tr><td>Nhập bằng</td><td><code>MIRO</code> (bài 8)</td><td><code>FB60</code>, Fiori Create Incoming Invoices / Manage Supplier Line Items</td></tr>
+<tr><td>Dùng cho</td><td>Hàng hoá, dịch vụ có đặt hàng</td><td>Điện, nước, phí ngân hàng, thuê văn phòng, dịch vụ nhỏ không qua mua hàng</td></tr>
+<tr><td>Đối ứng</td><td>GR/IR hoặc tài khoản trên PO</td><td>Tài khoản chi phí nhập tay + cost center</td></tr>
+<tr><td>Kiểm soát</td><td>So khớp ba chiều, tolerance</td><td>Quy trình duyệt (park → post), phân quyền</td></tr>
+</table>
+<div class="je"><div class="je-h">Hoá đơn tiền điện không PO<small>FB60</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">64270000 Chi phí điện - CC VN10_ADM</td><td class="amt">20.000.000</td><td class="key">40</td></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">13310000 Thuế GTGT được khấu trừ</td><td class="amt">2.000.000</td><td class="key">40 / V1</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33110000 Phải trả - EVN (qua NCC 2000456)</td><td class="amt">22.000.000</td><td class="key">31</td></tr></table></div>
+
+<h2 id="payment-terms"><a href="#payment-terms" class="anchor" aria-hidden="true">#</a>Payment terms</h2>
+<p>Payment terms (<code>OBB8</code>) tính <b>ngày đến hạn</b> và <b>chiết khấu thanh toán sớm</b> từ ngày gốc (baseline date). Ví dụ:</p>
+<table>
+<tr><th>Mã</th><th>Ý nghĩa</th></tr>
+<tr><td><code>0001</code></td><td>Thanh toán ngay</td></tr>
+<tr><td><code>Z030</code></td><td>30 ngày kể từ ngày chứng từ</td></tr>
+<tr><td><code>Z2N1</code></td><td>Trả trong 10 ngày giảm 2%, trong 30 ngày trả đủ</td></tr>
+<tr><td><code>ZEOM</code></td><td>Thanh toán cuối tháng sau</td></tr>
+</table>
+<p>Payment terms trên dữ liệu FI (FLVN00) dùng cho FB60. Trên dữ liệu mua hàng (FLVN01) được đề xuất vào PO và từ PO sang MIRO. Lệch nhau là nguồn khiếu nại phổ biến.</p>
+
+<h2 id="tam-ung-cho-nha-cung-cap-down-payment"><a href="#tam-ung-cho-nha-cung-cap-down-payment" class="anchor" aria-hidden="true">#</a>Tạm ứng cho nhà cung cấp (down payment)</h2>
+<p>Công nợ tạm ứng phải tách khỏi công nợ thường (trình bày bên Tài sản: trả trước cho người bán). SAP dùng <b>special GL indicator</b>: cùng nhà cung cấp nhưng ghi vào <b>reconciliation account thay thế</b>.</p>
+<table>
+<tr><th>Special GL</th><th>Ý nghĩa</th><th>Bước</th></tr>
+<tr><td><code>F</code></td><td>Yêu cầu tạm ứng (down payment request, bút toán ghi nhớ, không vào sổ)</td><td><code>F-47</code>, F110 có thể trả theo request</td></tr>
+<tr><td><code>A</code></td><td>Tạm ứng đã trả</td><td><code>F-48</code> (thủ công) hoặc F110</td></tr>
+<tr><td></td><td>Đối trừ tạm ứng khi có hoá đơn</td><td><code>F-54</code>, hoặc trong MIRO cho PO có down payment</td></tr>
+</table>
+<div class="je"><div class="je-h">Trả tạm ứng 30% hợp đồng<small>F-48, special GL A</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">33180000 Trả trước cho người bán (NCC 2000123, sp.GL A)</td><td class="amt">300.000.000</td><td class="key">29</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">11210100 Tiền gửi VCB</td><td class="amt">300.000.000</td><td class="key">50</td></tr></table></div>
+<div class="je"><div class="je-h">Hoá đơn về, đối trừ tạm ứng<small>MIRO rồi F-54</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">33110000 Phải trả người bán</td><td class="amt">300.000.000</td><td class="key">21</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">33180000 Trả trước cho người bán (sp.GL A)</td><td class="amt">300.000.000</td><td class="key">39</td></tr></table></div>
+<p>Cấu hình: <code>OBYR</code> (FBKP → special GL) gán reconciliation account thay thế cho từng reconciliation account thường. Trong S/4 có thêm down payment theo PO (Fiori Manage Down Payment Requests) liên kết chặt với dòng PO.</p>
+
+<h2 id="chay-thanh-toan-tu-dong-f110"><a href="#chay-thanh-toan-tu-dong-f110" class="anchor" aria-hidden="true">#</a>Chạy thanh toán tự động F110</h2>
+<h3>Cấu hình (FBZP)</h3>
+<ol class="steps">
+<li><b>All company codes</b>: company code nào thanh toán cho ai (paying company code), có dùng special GL nào không.</li>
+<li><b>Paying company codes</b>: số tiền tối thiểu, mẫu in, sender details.</li>
+<li><b>Payment methods in country</b> (VN): ví dụ <code>T</code> chuyển khoản, <code>C</code> tiền mặt / séc; loại (outgoing), yêu cầu trường gì trên master nhà cung cấp (số tài khoản ngân hàng), định dạng file (DMEE).</li>
+<li><b>Payment methods in company code</b>: số tiền tối thiểu / tối đa, có cho ngoại tệ, cho nước ngoài không, form.</li>
+<li><b>Bank determination</b>: ranking order (ưu tiên trả bằng ngân hàng nào cho phương thức nào, tiền tệ nào), bank accounts (house bank / account ID → tài khoản trung gian chi ra), available amounts (số tiền còn được chi theo ngân hàng), value date.</li>
+</ol>
+<h3>Chạy F110 (Fiori: Manage Automatic Payments)</h3>
+<figure class="dg"><svg viewBox="0 0 1248.3200000000002 86" style="min-width:600px;max-width:1248.3200000000002px" role="img" aria-label="Các bước của một lần chạy thanh toán"><g class="nd go"><rect x="10" y="10" width="267.92" height="66" rx="10"/><text x="143.96" y="40" class="tt" text-anchor="middle">Parameters</text><text x="143.96" y="58" class="ts" text-anchor="middle">ngày, company code, phương thức, NCC</text></g><line x1="279.92" y1="43" x2="356.16" y2="43" class="ln" marker-end="url(#ar)"/><text x="319.04" y="34" class="tl" text-anchor="middle">Proposal</text><g class="nd warn"><rect x="360.16" y="10" width="247.76000000000002" height="66" rx="10"/><text x="484.04" y="40" class="tt" text-anchor="middle">Proposal</text><text x="484.04" y="58" class="ts" text-anchor="middle">danh sách đề xuất, exception list</text></g><line x1="609.9200000000001" y1="43" x2="729.8400000000001" y2="43" class="ln" marker-end="url(#ar)"/><text x="670.8800000000001" y="34" class="tl" text-anchor="middle">sửa / khoá bớt</text><g class="nd go"><rect x="733.8400000000001" y="10" width="274.64" height="66" rx="10"/><text x="871.1600000000001" y="40" class="tt" text-anchor="middle">Payment run</text><text x="871.1600000000001" y="58" class="ts" text-anchor="middle">hạch toán thanh toán và clear công nợ</text></g><line x1="1010.4800000000001" y1="43" x2="1086.7200000000003" y2="43" class="ln" marker-end="url(#ar)"/><text x="1049.6000000000001" y="34" class="tl" text-anchor="middle">Printout</text><g class="nd ok"><rect x="1090.7200000000003" y="10" width="147.60000000000002" height="66" rx="10"/><text x="1164.5200000000002" y="40" class="tt" text-anchor="middle">File ngân hàng</text><text x="1164.5200000000002" y="58" class="ts" text-anchor="middle">UNC, DME</text></g></svg><figcaption>Các bước của một lần chạy thanh toán</figcaption></figure>
+<div class="sapw" role="img" aria-label="Automatic Payment Transactions: Status"><div class="sapw-h"><b>F110</b><span>Automatic Payment Transactions: Status</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-f"><span>Run date</span><span>31.03.2025</span><span>Identification</span><span>TT01</span></div><div class="sapw-sec">Parameter</div><div class="sapw-f"><span>Company codes</span><span>1000</span><span>Pmt meths</span><span>T</span><span>Next p/date</span><span>07.04.2025</span><span>Vendor</span><span>2000000 đến 2999999</span></div><div class="sapw-sec">Status</div><div class="sapw-f"><span></span><span>Parameters have been entered</span><span></span><span>Payment proposal has been created</span><span></span><span>Payment run has been carried out</span><span>Posting orders</span><span>42 generated, 42 completed</span></div></div></div>
+<div class="je"><div class="je-h">Bút toán F110 (theo từng nhà cung cấp)<small>F110, document type ZP</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">33110000 Phải trả NCC 2000123 (clear các hoá đơn)</td><td class="amt">660.000.000</td><td class="key">25</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">11210109 Tiền gửi VCB - trung gian chi ra</td><td class="amt">660.000.000</td><td class="key">50</td></tr></table></div>
+<p>Tiền chưa trừ thẳng vào tài khoản ngân hàng chính mà vào <b>tài khoản trung gian</b> (outgoing clearing). Khi sao kê ngân hàng về xác nhận đã chi, bút toán Nợ trung gian / Có tiền gửi được ghi (bài 14).</p>
+<aside class="tip"><p>Hoá đơn không lên proposal? Kiểm tra theo thứ tự: chưa đến hạn (theo "Next p/date"), có payment block (R từ MIRO, hoặc block trên master), master NCC thiếu payment method hoặc thiếu ngân hàng, phương thức không nằm trong khoảng tiền tối thiểu / tối đa, house bank không còn available amount. Xem <b>exception list</b> trong log proposal.</p></aside>
+
+<h2 id="thanh-toan-thu-cong-va-clearing"><a href="#thanh-toan-thu-cong-va-clearing" class="anchor" aria-hidden="true">#</a>Thanh toán thủ công và clearing</h2>
+<ul>
+<li><code>F-53</code> (post outgoing payment): thanh toán thủ công một hoặc nhiều hoá đơn, chọn khoản mở để clear.</li>
+<li><code>F-44</code> (clear vendor): đối trừ các khoản mở đã cân (ví dụ hoá đơn và credit memo).</li>
+<li>Thanh toán một phần (<b>partial payment</b>): hoá đơn vẫn mở, khoản trả là khoản mở riêng có tham chiếu. <b>Residual payment</b>: hoá đơn bị clear, phần còn lại tạo khoản mở mới. Kế toán Việt Nam thường thích partial (giữ hoá đơn gốc mở).</li>
+<li>Tự động clear (<code>F.13</code> / <code>F13E</code>): đối trừ theo quy tắc (assignment, reference...) cấu hình ở <code>OB74</code>. Rất hữu ích cho GR/IR và tài khoản trung gian.</li>
+</ul>
+
+<h2 id="thue-nha-thau-nuoc-ngoai-fct"><a href="#thue-nha-thau-nuoc-ngoai-fct" class="anchor" aria-hidden="true">#</a>Thuế nhà thầu nước ngoài (FCT)</h2>
+<p>Thanh toán cho nhà thầu nước ngoài (phí bản quyền, dịch vụ từ nước ngoài) phải khấu trừ thuế nhà thầu (VAT và TNDN theo tỷ lệ) và nộp thay. Trên SAP dùng <b>extended withholding tax</b>: WHT type (thời điểm khấu trừ: lúc ghi nhận hoá đơn hay lúc thanh toán), WHT code (tỷ lệ), gán cho nhà cung cấp. Thiết kế cụ thể (gross-up khi hợp đồng ghi giá đã gồm thuế hay chưa gồm) cần thống nhất với bộ phận thuế, và thường có mẫu tờ khai riêng.</p>
+
+<h2 id="bao-cao-va-doi-chieu-cong-no-phai-tra"><a href="#bao-cao-va-doi-chieu-cong-no-phai-tra" class="anchor" aria-hidden="true">#</a>Báo cáo và đối chiếu công nợ phải trả</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Dùng để</th></tr>
+<tr><td><code>FBL1N</code> / <code>FBL1H</code></td><td>Manage Supplier Line Items</td><td>Chi tiết khoản mở / đã clear theo NCC</td></tr>
+<tr><td><code>FK10N</code></td><td>Display Supplier Balances</td><td>Số dư theo kỳ</td></tr>
+<tr><td><code>S_ALR_87012078</code></td><td>Supplier aging</td><td>Tuổi nợ phải trả</td></tr>
+<tr><td><code>F.18</code></td><td></td><td>Thư xác nhận công nợ (balance confirmation)</td></tr>
+<tr><td><code>S_ALR_87012082</code></td><td></td><td>Số dư theo kỳ cho nhiều NCC</td></tr>
+</table>
+<aside class="real"><p>Kế toán Việt Nam cần <b>sổ chi tiết công nợ</b> và <b>biên bản đối chiếu công nợ</b> theo mẫu, có số dư đầu kỳ, phát sinh Nợ / Có, số dư cuối kỳ theo từng nhà cung cấp, cả phần tạm ứng (special GL). Báo cáo chuẩn không ra đúng mẫu, nên đây gần như luôn là một báo cáo phát triển trong dự án Việt Nam. Viết spec cẩn thận phần special GL và tiền tệ.</p></aside>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Hoá đơn đến hạn nhưng không xuất hiện trong proposal F110. Nguyên nhân KHÔNG phải?</p><div class="qo"><button type="button" class="opt">Hoá đơn có payment block R</button><button type="button" class="opt">Nhà cung cấp thiếu thông tin ngân hàng cho phương thức T</button><button type="button" class="opt">Số tiền vượt mức tối đa của payment method trong company code</button><button type="button" class="opt" data-ok>Nhà cung cấp có số dư Có lớn</button></div><p class="why" hidden>Số dư lớn không ngăn thanh toán. Khoá thanh toán, thiếu ngân hàng, vượt giới hạn số tiền của phương thức đều làm hoá đơn rơi vào exception list.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Vì sao F110 ghi Có tài khoản trung gian thay vì tài khoản tiền gửi chính?</p><div class="qo"><button type="button" class="opt" data-ok>Vì tiền thực sự rời ngân hàng khi ngân hàng xử lý; tài khoản trung gian được đối trừ khi sao kê xác nhận, giúp đối chiếu ngân hàng</button><button type="button" class="opt">Vì tài khoản chính không có open item</button><button type="button" class="opt">Vì luật Việt Nam bắt buộc</button><button type="button" class="opt">Vì F110 không ghi được vào tài khoản cash</button></div><p class="why" hidden>Mô hình trung gian (tiền đang chuyển) phản ánh đúng thời điểm và cho phép đối chiếu tự động với sao kê.</p></div>
+
+<details class="ex"><summary>Cấu hình F110 cho hai ngân hàng</summary>
+<p>Công ty trả lương / NCC bằng VCB cho NCC có tài khoản VCB (cùng hệ thống, phí thấp), các NCC khác trả bằng BIDV. Ngoại tệ USD chỉ trả qua VCB. Mô tả cấu hình ranking order và bank accounts.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Phương thức: <code>T</code> chuyển khoản VND, <code>U</code> chuyển khoản USD.</li>
+<li>Ranking order: T / VND: rank 1 VCB01, rank 2 BIDV01. U / USD: rank 1 VCB01.</li>
+<li>Chọn ngân hàng theo ngân hàng của NCC: chuẩn ranking không theo ngân hàng người nhận. Có thể dùng "house bank" trên master NCC (FLVN00) để chỉ định VCB cho NCC có tài khoản VCB, các NCC còn lại để trống để đi theo ranking (BIDV đứng đầu nếu muốn). Hoặc BAdI / exit để chọn ngân hàng theo ngân hàng người nhận (phát triển).</li>
+<li>Available amounts: nhập hạn mức mỗi ngân hàng để F110 không chi quá số dư dự kiến.</li>
+</ul>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="phai-tra">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="so-cai.html"><small>Bài trước</small>Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</a><a class="next" href="phai-thu.html"><small>Bài tiếp theo</small>Công nợ phải thu, tích hợp SD và quản lý tín dụng</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#hai-nguon-hoa-don-nha-cung-cap">Hai nguồn hoá đơn nhà cung cấp</a><a href="#payment-terms">Payment terms</a><a href="#tam-ung-cho-nha-cung-cap-down-payment">Tạm ứng cho nhà cung cấp (down payment)</a><a href="#chay-thanh-toan-tu-dong-f110">Chạy thanh toán tự động F110</a><a href="#thanh-toan-thu-cong-va-clearing">Thanh toán thủ công và clearing</a><a href="#thue-nha-thau-nuoc-ngoai-fct">Thuế nhà thầu nước ngoài (FCT)</a><a href="#bao-cao-va-doi-chieu-cong-no-phai-tra">Báo cáo và đối chiếu công nợ phải trả</a></nav>
+</div>
+</body>
+</html>

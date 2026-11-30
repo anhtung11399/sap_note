@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 00: Từ end user lên BA / consultant FICO-MM · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Consultant FICO-MM làm gì khác end user và support, bạn đang ở đâu, cần thêm gì, lộ trình này dẫn bạn đi thế nào, chứng chỉ nào đáng thi.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh" aria-current="page"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="lo-trinh">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#64748b">Chặng 0 · Định hướng</span><span>Bài 00</span><span>30 phút đọc + làm bài</span></div>
+    <h1>Từ end user lên BA / consultant FICO-MM</h1>
+    <p class="lead">Consultant FICO-MM làm gì khác end user và support, bạn đang ở đâu, cần thêm gì, lộ trình này dẫn bạn đi thế nào, chứng chỉ nào đáng thi.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Biết khoảng cách giữa kỹ năng hiện tại và yêu cầu của consultant</li><li>Hiểu cách học cấu hình SAP hiệu quả</li><li>Chọn được chứng chỉ và lịch học phù hợp</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="ba-vai-tro-ba-cach-nhin-cung-mot-he-thong"><a href="#ba-vai-tro-ba-cach-nhin-cung-mot-he-thong" class="anchor" aria-hidden="true">#</a>Ba vai trò, ba cách nhìn cùng một hệ thống</h2>
+<table>
+<tr><th></th><th>End user</th><th>Support / key user</th><th>BA / functional consultant</th></tr>
+<tr><td>Câu hỏi thường trực</td><td>Bấm gì để ra kết quả?</td><td>Vì sao giao dịch này lỗi?</td><td>Doanh nghiệp cần gì, chuẩn SAP đáp ứng thế nào, cấu hình ra sao, rủi ro gì?</td></tr>
+<tr><td>Làm việc với</td><td>T-code, Fiori app</td><td>Message lỗi, dữ liệu gốc, phân quyền</td><td>SPRO / IMG, quy trình nghiệp vụ, tài liệu thiết kế, developer, kế toán trưởng</td></tr>
+<tr><td>Sản phẩm</td><td>Chứng từ</td><td>Ticket được đóng</td><td>Thiết kế giải pháp (BPD), cấu hình, functional spec, kịch bản test, kế hoạch chuyển đổi</td></tr>
+<tr><td>Phải hiểu</td><td>Màn hình</td><td>Màn hình + một phần cấu hình</td><td>Cấu hình + nghiệp vụ kế toán / mua hàng + tích hợp giữa các phân hệ</td></tr>
+</table>
+<p>Bạn đã có hai cột đầu. Khoảng trống lớn nhất thường là: <b>kế toán</b> (đặc biệt với người đi lên từ MM), <b>cấu hình</b> (biết nút nằm ở đâu trong IMG và hệ quả của nó), và <b>tích hợp</b> (một giao dịch kho sinh ra bút toán gì).</p>
+
+<h2 id="ban-do-fico-mm-trong-mot-doanh-nghiep"><a href="#ban-do-fico-mm-trong-mot-doanh-nghiep" class="anchor" aria-hidden="true">#</a>Bản đồ FICO-MM trong một doanh nghiệp</h2>
+<figure class="dg arch"><svg viewBox="0 0 900 320" style="min-width:640px;max-width:900px" role="img" aria-label="MM, SD, PP là nơi phát sinh nghiệp vụ. FI ghi nhận theo chuẩn mực kế toán. CO phân tích chi phí và lợi nhuận. Universal Journal (ACDOCA) là nơi tất cả gặp nhau"><g class="ag ag-plain"><rect x="10" y="10" width="880" height="300" rx="8"/><text x="20" y="28" class="ag-t">SAP S/4HANA</text></g><path d="M136.0 80.0 L280.0 80.0 L280.0 170.0 L424.0 170.0" class="ae" marker-end="url(#ar)"/><path d="M136.0 170.0 L424.0 170.0" class="ae" marker-end="url(#ar)"/><path d="M136.0 260.0 L280.0 260.0 L280.0 170.0 L424.0 170.0" class="ae" marker-end="url(#ar)"/><path d="M476.0 170.0 L615.0 170.0 L615.0 90.0 L754.0 90.0" class="ae" marker-end="url(#ar)"/><path d="M476.0 170.0 L615.0 170.0 L615.0 250.0 L754.0 250.0" class="ae" marker-end="url(#ar)"/><g class="an an-cp"><rect x="88" y="58" width="44" height="44" rx="9"/><text x="110" y="84.5" text-anchor="middle" class="an-i" style="font-size:13px">MM</text><text x="110" y="118" text-anchor="middle" class="an-l">MM</text><text x="110" y="132" text-anchor="middle" class="an-s">mua hàng, kho</text></g><g class="an an-st"><rect x="88" y="148" width="44" height="44" rx="9"/><text x="110" y="174.5" text-anchor="middle" class="an-i" style="font-size:13px">SD</text><text x="110" y="208" text-anchor="middle" class="an-l">SD</text><text x="110" y="222" text-anchor="middle" class="an-s">bán hàng</text></g><g class="an an-mg"><rect x="88" y="238" width="44" height="44" rx="9"/><text x="110" y="264.5" text-anchor="middle" class="an-i" style="font-size:13px">PP</text><text x="110" y="298" text-anchor="middle" class="an-l">PP</text><text x="110" y="312" text-anchor="middle" class="an-s">sản xuất</text></g><g class="an an-db"><rect x="428" y="148" width="44" height="44" rx="9"/><text x="450" y="174.5" text-anchor="middle" class="an-i" style="font-size:11px">ACDOCA</text><text x="450" y="208" text-anchor="middle" class="an-l">ACDOCA</text><text x="450" y="222" text-anchor="middle" class="an-s">Universal Journal</text></g><g class="an an-dv"><rect x="758" y="68" width="44" height="44" rx="9"/><text x="780" y="94.5" text-anchor="middle" class="an-i" style="font-size:13px">FI</text><text x="780" y="128" text-anchor="middle" class="an-l">FI</text><text x="780" y="142" text-anchor="middle" class="an-s">sổ cái, AP, AR, AA</text></g><g class="an an-nw"><rect x="758" y="228" width="44" height="44" rx="9"/><text x="780" y="254.5" text-anchor="middle" class="an-i" style="font-size:13px">CO</text><text x="780" y="288" text-anchor="middle" class="an-l">CO</text><text x="780" y="302" text-anchor="middle" class="an-s">chi phí, giá thành, lãi lỗ</text></g><g class="ae-lb"><rect x="148.6" y="71.0" width="118.8" height="17" rx="4"/><text x="208.0" y="83.5" text-anchor="middle">nhập kho, hoá đơn</text></g><g class="ae-lb"><rect x="220.6" y="161.0" width="118.8" height="17" rx="4"/><text x="280.0" y="173.5" text-anchor="middle">xuất bán, billing</text></g><g class="ae-lb"><rect x="148.6" y="251.0" width="118.8" height="17" rx="4"/><text x="208.0" y="263.5" text-anchor="middle">xuất NVL, nhập TP</text></g></svg><figcaption>MM, SD, PP là nơi phát sinh nghiệp vụ. FI ghi nhận theo chuẩn mực kế toán. CO phân tích chi phí và lợi nhuận. Universal Journal (ACDOCA) là nơi tất cả gặp nhau</figcaption></figure>
+<p>Trong S/4HANA, FI và CO không còn là hai "sổ" phải đối chiếu: mọi dòng bút toán tài chính và quản trị nằm chung một bảng <code>ACDOCA</code>. Vì vậy ngày nay người ta gần như luôn tuyển <b>FICO</b> chung, và consultant MM giỏi là người hiểu MM sinh ra gì trong ACDOCA.</p>
+
+<h2 id="ban-dang-o-dau-tu-danh-gia"><a href="#ban-dang-o-dau-tu-danh-gia" class="anchor" aria-hidden="true">#</a>Bạn đang ở đâu: tự đánh giá</h2>
+<p>Đánh dấu những điều bạn tự tin giải thích cho người khác (không chỉ làm được):</p>
+<table>
+<tr><th>Mảng</th><th>Câu hỏi kiểm tra</th><th>Bài</th></tr>
+<tr><td>Nền tảng</td><td>ACDOCA thay thế những bảng nào? Vì sao cost element trở thành GL account?</td><td>1</td></tr>
+<tr><td>Tổ chức</td><td>Một plant có thuộc nhiều company code được không? Vì sao?</td><td>2</td></tr>
+<tr><td>MM - kế toán</td><td>Nhập kho 101 cho PO vật tư có price control V và giá PO khác giá kho: bút toán ra sao?</td><td>7</td></tr>
+<tr><td>MM - hoá đơn</td><td>Vì sao hoá đơn bị khoá với block reason "P"? Gỡ bằng gì?</td><td>8</td></tr>
+<tr><td>FI</td><td>Reconciliation account là gì? Vì sao không hạch toán trực tiếp được?</td><td>3</td></tr>
+<tr><td>FI - đóng sổ</td><td>Thứ tự đóng sổ tháng giữa MM, FI, CO?</td><td>16</td></tr>
+<tr><td>CO</td><td>Assessment khác distribution ở điểm nào?</td><td>17</td></tr>
+<tr><td>Tích hợp</td><td>Giao hàng bán (601) và billing sinh bút toán gì, cấu hình ở đâu?</td><td>21</td></tr>
+<tr><td>Dự án</td><td>RICEFW là gì? Functional spec cho một báo cáo cần những mục nào?</td><td>22</td></tr>
+</table>
+
+<h2 id="cach-hoc-cau-hinh-hieu-qua"><a href="#cach-hoc-cau-hinh-hieu-qua" class="anchor" aria-hidden="true">#</a>Cách học cấu hình hiệu quả</h2>
+<h3>1. Đi từ hiện tượng ngược về cấu hình</h3>
+<p>Mỗi điều bạn thấy trên màn hình đều có nguồn gốc trong cấu hình hoặc dữ liệu gốc:</p>
+<table>
+<tr><th>Hiện tượng end user thấy</th><th>Do đâu</th></tr>
+<tr><td>Trường "Text" bắt buộc khi hạch toán vào tài khoản chi phí</td><td>Field status group của GL account + field status của posting key</td></tr>
+<tr><td>Nhập kho xong tự nhảy tài khoản 152</td><td>Valuation class của vật tư + OBYC transaction key BSX</td></tr>
+<tr><td>PO trên 100 triệu phải chờ duyệt</td><td>Release strategy (classification) hoặc flexible workflow</td></tr>
+<tr><td>Không hạch toán được vào tháng trước</td><td>Posting period variant (OB52) đã đóng kỳ</td></tr>
+<tr><td>Hoá đơn tự bị khoá thanh toán</td><td>Tolerance key (OMR6) + chênh lệch giá / số lượng</td></tr>
+</table>
+<h3>2. Đọc bút toán trước khi đọc màn hình</h3>
+<p>Mỗi bài trong lộ trình đều có các khối bút toán như sau. Tập viết bút toán trước, rồi kiểm tra trên hệ thống:</p>
+<div class="je"><div class="je-h">Ví dụ: nhập kho theo PO<small>MIGO, movement type 101</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">152100 Nguyên liệu, vật liệu</td><td class="amt">10.000.000</td><td class="key">BSX</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">331900 GR/IR (hàng về chưa có hoá đơn)</td><td class="amt">10.000.000</td><td class="key">WRX</td></tr></table></div>
+<h3>3. Thực hành trên hệ thống</h3>
+<ul>
+<li>Hệ thống sandbox / training của dự án (hỏi team Basis). Đây là lựa chọn tốt nhất vì có sẵn cấu hình thật để đối chiếu.</li>
+<li>SAP cung cấp hệ thống trial / Fully-Activated Appliance (cần tài khoản cloud, có phí hạ tầng) và hệ thống thực hành trong một số khoá trả phí của SAP Learning.</li>
+<li>Nhà cung cấp thuê server IDES theo tháng: tiện nhưng kiểm tra bản quyền và độ tin cậy trước khi dùng.</li>
+</ul>
+<aside class="warn"><p>Không thử cấu hình trên client đang dùng của dự án (DEV dùng chung, QAS, PRD). Một thay đổi IMG ở DEV có thể đi vào transport của người khác. Bài 1 giải thích client và transport.</p></aside>
+
+<h2 id="lo-trinh-trong-trang-nay"><a href="#lo-trinh-trong-trang-nay" class="anchor" aria-hidden="true">#</a>Lộ trình trong trang này</h2>
+<table>
+<tr><th>Chặng</th><th>Nội dung</th><th>Xong chặng bạn làm được</th></tr>
+<tr><td>0. Định hướng</td><td>S/4HANA và cách cấu hình được tổ chức</td><td>Đi lại trong SPRO, hiểu transport</td></tr>
+<tr><td>1. Tổ chức, dữ liệu gốc</td><td>Org structure, CoA, GL, BP, material master</td><td>Thiết kế cấu trúc cho một doanh nghiệp</td></tr>
+<tr><td>2. MM chuyên sâu</td><td>Cấu hình mua hàng, kho, định giá, LIV, MRP</td><td>Giải thích mọi bút toán MM</td></tr>
+<tr><td>3. FI</td><td>GL, AP, AR, AA, ngân hàng, thuế VN, đóng sổ</td><td>Thiết kế và hỗ trợ kế toán tài chính</td></tr>
+<tr><td>4. CO</td><td>Cost center, order, giá thành, ML, CO-PA</td><td>Thiết kế kế toán quản trị</td></tr>
+<tr><td>5. Tích hợp, dự án</td><td>End-to-end, Activate, tài liệu, test, báo cáo, support</td><td>Làm BA trong dự án triển khai</td></tr>
+<tr><td>6. Dự án mô phỏng</td><td>Một công ty sản xuất từ đầu tới cuối, chứng chỉ</td><td>Có hồ sơ năng lực để ứng tuyển</td></tr>
+</table>
+
+<h2 id="chung-chi-nen-nham-toi"><a href="#chung-chi-nen-nham-toi" class="anchor" aria-hidden="true">#</a>Chứng chỉ nên nhắm tới</h2>
+<table>
+<tr><th>Chứng chỉ</th><th>Mã (xem phiên bản mới nhất)</th><th>Lộ trình học chính thức</th></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Financial Accounting</td><td><code>C_TS4FI_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-financial-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Financial Accounting in SAP S/4HANA</a></td></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Management Accounting</td><td><code>C_TS4CO_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-management-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Management Accounting in SAP S/4HANA</a></td></tr>
+<tr><td>SAP Certified Associate - S/4HANA Cloud Private Edition, Sourcing and Procurement</td><td><code>C_TS452_...</code></td><td>Learning journey Sourcing and Procurement trên SAP Learning</td></tr>
+</table>
+<p>Với hồ sơ của bạn (đã có MM), thứ tự hợp lý: <b>FI trước</b> (lấp khoảng trống lớn nhất, nhu cầu tuyển dụng cao nhất), rồi <b>CO</b> hoặc <b>MM</b>. Bài 26 nói kỹ cách ôn. SAP đổi tên sản phẩm và phiên bản đề thi thường xuyên (S/4HANA Cloud Private Edition nay được SAP gọi là SAP Cloud ERP Private), luôn kiểm tra trang chứng chỉ trước khi đăng ký.</p>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Người dùng hỏi: 'Vì sao nhập kho vật tư này lại vào tài khoản 152200 chứ không phải 152100?'. Consultant nên kiểm tra gì đầu tiên?</p><div class="qo"><button type="button" class="opt">Quyền của người dùng</button><button type="button" class="opt" data-ok>Valuation class trong view Accounting 1 của vật tư và cấu hình OBYC (BSX) cho valuation class đó</button><button type="button" class="opt">Document type của chứng từ</button><button type="button" class="opt">Payment terms của nhà cung cấp</button></div><p class="why" hidden>Tài khoản tồn kho được xác định bởi valuation class của vật tư (và valuation modifier của plant), tra trong OBYC theo transaction key BSX.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Trong S/4HANA, dòng bút toán FI và CO được lưu ở đâu?</p><div class="qo"><button type="button" class="opt">FI ở BSEG, CO ở COEP, đối chiếu cuối tháng</button><button type="button" class="opt" data-ok>Cùng trong bảng ACDOCA (Universal Journal)</button><button type="button" class="opt">FI ở GLT0, CO ở COSP</button><button type="button" class="opt">Trong Material Ledger</button></div><p class="why" hidden>ACDOCA là bảng chung cho các dòng bút toán của FI, CO, AA, ML. Bảng cũ vẫn có thể đọc được qua compatibility view.</p></div>
+
+<details class="ex"><summary>Bản đồ năng lực cá nhân</summary>
+<p>Lập bảng ba cột: <b>việc tôi đã làm</b> (trong dự án / support), <b>tôi hiểu tới mức cấu hình chưa</b> (có / một phần / chưa), <b>bài cần học</b>. Liệt kê ít nhất 15 việc, ví dụ "tạo PO", "xử lý hoá đơn bị khoá", "hỗ trợ kiểm kê cuối năm", "viết spec báo cáo UI5".</p>
+<details class="sol"><summary>Gợi ý cách dùng</summary>
+<p>Những việc "đã làm nhưng chưa hiểu cấu hình" là điểm học nhanh nhất: bạn đã có ngữ cảnh, chỉ cần nối với IMG. Giữ bảng này và cập nhật sau mỗi chặng. Đến lúc phỏng vấn, mỗi dòng "có" là một câu chuyện có thật để kể.</p>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="lo-trinh">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><span></span><a class="next" href="s4hana-nen-tang.html"><small>Bài tiếp theo</small>S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#ba-vai-tro-ba-cach-nhin-cung-mot-he-thong">Ba vai trò, ba cách nhìn cùng một hệ thống</a><a href="#ban-do-fico-mm-trong-mot-doanh-nghiep">Bản đồ FICO-MM trong một doanh nghiệp</a><a href="#ban-dang-o-dau-tu-danh-gia">Bạn đang ở đâu: tự đánh giá</a><a href="#cach-hoc-cau-hinh-hieu-qua">Cách học cấu hình hiệu quả</a><a href="#lo-trinh-trong-trang-nay">Lộ trình trong trang này</a><a href="#chung-chi-nen-nham-toi">Chứng chỉ nên nhắm tới</a></nav>
+</div>
+</body>
+</html>

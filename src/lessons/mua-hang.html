@@ -1,0 +1,137 @@
+<h2>Procure-to-Pay nhìn từ góc consultant</h2>
+<fig type="flow" caption="Procure-to-Pay: những bước nào sinh bút toán kế toán">
+[go] PR / ME51N
+-> duyệt
+[go] PO / ME21N
+-> giao hàng
+[warn] GR / MIGO 101 / bút toán
+-> hoá đơn
+[warn] IR / MIRO / bút toán
+-> F110
+[ok] Thanh toán / bút toán
+</fig>
+<p>PR và PO <b>không</b> sinh bút toán trên sổ cái (PO chỉ sinh <b>commitment</b> trong CO / ngân sách nếu bật). Ba bước cuối sinh bút toán, bạn sẽ thấy chi tiết ở bài {{n:dinh-gia}}, {{n:hoa-don-ncc}}, {{n:phai-tra}}.</p>
+
+<h2>Item category và account assignment category</h2>
+<p>Hai trường trên dòng PO quyết định "mua cái gì, mua về đâu":</p>
+<table>
+<tr><th>Item category</th><th>Ý nghĩa</th></tr>
+<tr><td>(trống) Standard</td><td>Mua thông thường</td></tr>
+<tr><td><code>K</code> Consignment</td><td>Hàng ký gửi: nhập kho nhưng chưa thuộc sở hữu, trả tiền khi rút dùng</td></tr>
+<tr><td><code>L</code> Subcontracting</td><td>Gia công: mình giao NVL, nhà cung cấp trả thành phẩm</td></tr>
+<tr><td><code>D</code> Service</td><td>Dịch vụ có entry sheet</td></tr>
+<tr><td><code>U</code> Stock transfer</td><td>Chuyển kho giữa plant (STO)</td></tr>
+<tr><td><code>S</code> Third-party</td><td>Nhà cung cấp giao thẳng cho khách hàng</td></tr>
+</table>
+<table>
+<tr><th>Account assignment</th><th>Mua về</th><th>Nhập kho hạch toán vào</th></tr>
+<tr><td>(trống)</td><td>Kho (vật tư có định giá)</td><td>Tài khoản tồn kho (BSX)</td></tr>
+<tr><td><code>K</code> Cost center</td><td>Tiêu dùng trực tiếp cho phòng ban</td><td>Chi phí + cost center. GL được đề xuất từ OBYC key <code>GBB</code> modifier <code>VBR</code> theo valuation class của vật tư, hoặc của material group (gán ở <code>OMQW</code>), người dùng sửa được</td></tr>
+<tr><td><code>F</code> Order</td><td>Cho internal order / production order</td><td>Chi phí trên order</td></tr>
+<tr><td><code>A</code> Asset</td><td>Mua tài sản cố định</td><td>Tài sản (qua asset class)</td></tr>
+<tr><td><code>P</code> Project</td><td>Cho WBS element</td><td>Chi phí dự án</td></tr>
+</table>
+<p>Cấu hình account assignment category (<code>OME9</code>) quyết định: trường nào bắt buộc (cost center, GL...), có tạo GR không, GR có định giá không, có cho nhiều đối tượng không.</p>
+
+<h2>Document type và number range</h2>
+<table>
+<tr><th>Đối tượng</th><th>Loại chứng từ chuẩn</th><th>Cấu hình</th></tr>
+<tr><td>Purchase requisition</td><td><code>NB</code></td><td>IMG: Purchasing → Purchase Requisition → Define Document Types. Number range <code>OMH7</code></td></tr>
+<tr><td>Purchase order</td><td><code>NB</code> standard, <code>UB</code> STO, <code>FO</code> framework</td><td>IMG: Purchasing → Purchase Order → Define Document Types. Number range <code>OMH6</code></td></tr>
+<tr><td>Contract</td><td><code>MK</code> quantity, <code>WK</code> value</td><td>Outline agreement</td></tr>
+<tr><td>Scheduling agreement</td><td><code>LP</code></td><td>Giao nhiều đợt theo lịch</td></tr>
+</table>
+<p>Trong document type bạn quy định: number range nội bộ / ngoài, các item category được phép, link với PR document type, field selection key (trường nào hiển thị / bắt buộc). Dự án thường tạo <code>ZNB1</code> mua trong nước, <code>ZIMP</code> nhập khẩu, <code>ZSVC</code> dịch vụ để có number range, quy trình duyệt, mẫu in riêng.</p>
+
+<h2>Release strategy: duyệt PR / PO</h2>
+<h3>Cách cổ điển (classification) - dùng được ở ECC và S/4</h3>
+<ol class="steps">
+<li><b>Characteristic</b> (<code>CT04</code>): trường dùng làm điều kiện, gắn với bảng giao tiếp <code>CEKKO</code> (PO header): <code>CEKKO-GNETW</code> tổng giá trị, <code>CEKKO-BSART</code> document type, <code>CEKKO-EKORG</code> purchasing org, <code>CEKKO-BUKRS</code> company code. Với PR dùng <code>CEBAN</code>.</li>
+<li><b>Class</b> (<code>CL02</code>) loại <code>032</code> chứa các characteristic.</li>
+<li>IMG: Purchasing → Purchase Order → Release Procedure → Define Release Procedure: <b>release group</b> (gắn class), <b>release code</b> (người / cấp duyệt), <b>release indicator</b> (trạng thái: bị khoá / được phép in, gửi), <b>release strategy</b> (thứ tự các code, điều kiện giá trị trong "Classification").</li>
+<li>Gán người dùng vào release code qua phân quyền (<code>M_EINK_FRG</code>) hoặc workflow.</li>
+<li>Duyệt bằng <code>ME29N</code> (từng PO), <code>ME28</code> (hàng loạt), Fiori My Inbox nếu có workflow.</li>
+</ol>
+<sap title="Release strategy S1 - classification" tcode="SPRO">
+| Characteristic | Giá trị |
+| CEKKO-BSART (Order type) | ZNB1, ZIMP |
+| CEKKO-EKORG (Purch. org) | 1000 |
+| CEKKO-GNETW (Total value) | > 100.000.000 VND |
+# Release codes
+| Code | Người duyệt | Điều kiện trước |
+| 10 | Trưởng phòng mua hàng | |
+| 20 | Giám đốc tài chính | 10 |
+</sap>
+<aside class="warn"><p>Lỗi kinh điển: PO không vào strategy nào (không bị khoá) vì giá trị characteristic không khớp: ví dụ đơn vị tiền tệ của <code>GNETW</code> là VND nhưng PO bằng USD, hoặc khoảng giá trị bị hở (100.000.000 nằm giữa hai khoảng). Dùng nút "Simulate release" và kiểm tra kỹ khoảng giá trị liên tục.</p></aside>
+<h3>Flexible workflow (S/4HANA)</h3>
+<p>S/4HANA có <b>flexible workflow</b> cho PR, PO, contract...: cấu hình điều kiện và người duyệt bằng Fiori app <b>Manage Workflows for Purchase Orders</b>, không cần class / characteristic, người duyệt xác định theo role, theo cấp quản lý. Hai cách không chạy đồng thời cho cùng loại chứng từ: phải kích hoạt flexible workflow cho document type và tắt release strategy cũ. Dự án S/4 mới thường chọn flexible workflow.</p>
+
+<h2>Giá trên PO: calculation schema</h2>
+<p>MM dùng cơ chế <b>condition technique</b> giống SD: <b>calculation schema</b> (pricing procedure của MM) gồm các <b>condition type</b>, giá trị lấy từ <b>condition record</b> (info record, contract, điều kiện chung), tìm theo <b>access sequence</b>.</p>
+<table>
+<tr><th>Condition type</th><th>Ý nghĩa</th></tr>
+<tr><td><code>PB00</code> / <code>PBXX</code></td><td>Giá gốc (tự động / nhập tay)</td></tr>
+<tr><td><code>RA01</code>, <code>RB00</code></td><td>Chiết khấu % / chiết khấu tuyệt đối</td></tr>
+<tr><td><code>FRA1</code>, <code>FRB1</code>, <code>FRC1</code></td><td>Cước vận chuyển (% / tuyệt đối / theo số lượng), có thể tính cho nhà cung cấp khác</td></tr>
+<tr><td><code>ZOA1</code>, <code>ZOB1</code>... (tuỳ chỉnh)</td><td>Thuế nhập khẩu, phí hải quan, bảo hiểm: chi phí giao hàng được cộng vào giá vật tư</td></tr>
+<tr><td><code>NAVS</code></td><td>Thuế đầu vào không được khấu trừ, tính vào giá</td></tr>
+</table>
+<p>Chi phí giao hàng (delivery cost) trên PO được hạch toán vào tài khoản trung gian khi nhập kho (transaction key <code>FR1</code>, <code>FR3</code>... trong OBYC) và được phân bổ vào giá trị tồn kho. Khi hoá đơn cước tới (MIRO chọn "planned delivery costs"), trung gian được đối trừ. Đây là cách xử lý <b>hàng nhập khẩu</b>: thuế nhập khẩu, phí vận chuyển vào giá vốn.</p>
+<p>Xác định schema: theo <b>schema group</b> của purchasing org và của nhà cung cấp (IMG: Purchasing → Conditions → Define Price Determination Process → Determine Calculation Schema). Xem schema chuẩn <code>RM0000</code> để học cấu trúc.</p>
+
+<h2>Contract và scheduling agreement</h2>
+<ul>
+<li><b>Contract</b> (<code>ME31K</code>): thoả thuận khung về giá / số lượng / giá trị trong thời hạn. PO "release order" tham chiếu contract, hệ thống theo dõi đã dùng bao nhiêu.</li>
+<li><b>Scheduling agreement</b> (<code>ME31L</code>): giao hàng định kỳ, lịch giao (<code>ME38</code>) thường do MRP sinh. Phù hợp nguyên liệu mua đều đặn.</li>
+</ul>
+
+<h2>Chuyển kho giữa plant (STO)</h2>
+<table>
+<tr><th>Tình huống</th><th>Cách làm</th><th>Kế toán</th></tr>
+<tr><td>Hai plant cùng company code, đơn giản</td><td>MIGO <code>301</code> (một bước) hoặc <code>303</code> / <code>305</code> (hai bước)</td><td>Chỉ chuyển giữa tài khoản tồn kho nếu khác valuation class / giá</td></tr>
+<tr><td>Cùng company code, cần theo dõi giao hàng</td><td>PO <code>UB</code> + delivery (<code>VL10B</code>) + <code>641</code> / <code>101</code></td><td>Hàng đi đường (stock in transit) không phải bút toán riêng nếu cùng định giá</td></tr>
+<tr><td>Khác company code (intercompany)</td><td>PO <code>NB</code> với nhà cung cấp là công ty kia + delivery + billing nội bộ</td><td>Bán và mua giữa hai pháp nhân, có hoá đơn, công nợ nội bộ</td></tr>
+</table>
+
+<h2>Output: in và gửi PO</h2>
+<ul>
+<li>ECC: <b>NAST</b> output (condition technique, <code>NACE</code> / <code>MN04</code>), form SAPscript / Smart Forms / Adobe.</li>
+<li>S/4HANA: có thể dùng <b>S/4 Output Management</b> dựa trên BRF+ (Fiori app Output Parameter Determination), form Adobe. Nhiều dự án chuyển đổi vẫn giữ NAST, kiểm tra cấu hình "Manage Application Object Type Activation".</li>
+<li>Viết spec mẫu in PO tiếng Việt: logo, thông tin pháp nhân, bảng hàng, tổng tiền bằng chữ, điều khoản. Đây là một "F" (form) trong RICEFW (bài {{n:ba-du-an}}).</li>
+</ul>
+
+<h2>Báo cáo và Fiori app mua hàng hay dùng</h2>
+<table>
+<tr><th>T-code</th><th>Fiori app</th><th>Dùng để</th></tr>
+<tr><td><code>ME2N</code>, <code>ME2L</code>, <code>ME2M</code></td><td>Manage Purchase Orders, Monitor Purchase Order Items</td><td>Danh sách PO theo số / nhà cung cấp / vật tư</td></tr>
+<tr><td><code>ME5A</code></td><td>Manage Purchase Requisitions</td><td>Danh sách PR</td></tr>
+<tr><td><code>ME80FN</code></td><td></td><td>Phân tích mua hàng linh hoạt</td></tr>
+<tr><td><code>ME23N</code> → PO history</td><td>PO fact sheet</td><td>Xem GR, IR đã có trên PO</td></tr>
+<tr><td></td><td>Purchase Order Average Delivery Time, Off-Contract Spend...</td><td>Phân tích mua hàng (analytical apps)</td></tr>
+</table>
+
+<quiz q="PO giá trị 150 triệu VND không bị khoá để duyệt dù đã cấu hình strategy cho giá trị trên 100 triệu. Kiểm tra gì trước?">
++ Giá trị characteristic: đơn vị tiền tệ, khoảng giá trị, document type, purchasing org có khớp PO không
+- Payment terms của nhà cung cấp
+- Valuation class của vật tư
+- Kỳ MM
+? Release strategy chỉ áp dụng khi mọi characteristic khớp. Dùng chức năng mô phỏng để kiểm tra.
+</quiz>
+<quiz q="Thuế nhập khẩu muốn được cộng vào giá trị tồn kho của nguyên liệu. Cách làm chuẩn?">
+- Hạch toán FB50 vào chi phí
++ Thêm condition type delivery cost (planned) trên PO, nhập kho sẽ ghi vào trung gian và phân bổ vào tồn kho, hoá đơn thuế đối trừ trung gian
+- Tăng giá PB00 bằng tay
+- Dùng MR21 đổi giá sau
+? Planned delivery cost là cơ chế chuẩn đưa chi phí mua hàng vào giá vốn.
+</quiz>
+
+<details class="ex"><summary>Thiết kế quy trình mua hàng</summary>
+<p>Doanh nghiệp yêu cầu: PO nguyên liệu trong nước dưới 50 triệu trưởng phòng mua duyệt, 50-500 triệu thêm kế toán trưởng, trên 500 triệu thêm tổng giám đốc. PO nhập khẩu mọi giá trị đều cần kế toán trưởng. PO dịch vụ theo cost center cần trưởng bộ phận sử dụng duyệt. Đề xuất document type, release strategy (hoặc flexible workflow), và chỉ ra chỗ nào classification khó làm.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Document type: ZNB1 (trong nước), ZIMP (nhập khẩu), ZSVC (dịch vụ).</li>
+<li>Classification: characteristic BSART, GNETW (VND, cần quy đổi nếu PO ngoại tệ: GNETW được tính theo tiền tệ của characteristic), EKORG. Strategy: ZNB1 ba khoảng giá trị ba strategy; ZIMP một strategy có code kế toán trưởng.</li>
+<li>"Trưởng bộ phận sử dụng duyệt" phụ thuộc cost center trên dòng PO: classification ở cấp header khó làm (cần characteristic tuỳ chỉnh qua user exit). Flexible workflow xác định người duyệt theo cost center / người quản lý dễ hơn nhiều: đây là lý do nên đề xuất flexible workflow trên S/4.</li>
+</ul>
+</details>
+</details>

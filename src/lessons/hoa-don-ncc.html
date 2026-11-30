@@ -1,0 +1,123 @@
+<h2>Logistics Invoice Verification (LIV)</h2>
+<p>Hoá đơn nhà cung cấp cho hàng / dịch vụ có PO được nhập bằng <b>MIRO</b> (Fiori: Create Supplier Invoice). Hệ thống so khớp <b>ba chiều</b>: PO (giá, điều kiện), nhập kho (số lượng đã nhận), hoá đơn (số lượng, số tiền). Kết quả là chứng từ hoá đơn MM (bảng <code>RBKP</code> / <code>RSEG</code>) và chứng từ FI.</p>
+<je title="Hoá đơn khớp đúng PO và nhập kho" ref="MIRO, VAT đầu vào 10%">
+N 33190000 GR/IR | 600.000 | WRX
+N 13310000 Thuế GTGT được khấu trừ | 60.000 | VST
+C 33110000 Phải trả người bán (qua nhà cung cấp) | 660.000 |
+</je>
+<p>Sau MIRO, khoản GR/IR của lần nhập kho và của hoá đơn đối trừ được với nhau, công nợ nhà cung cấp là khoản mở chờ thanh toán.</p>
+
+<h2>GR-based invoice verification</h2>
+<p>Bật cờ GR-based IV (trên PO item, đề xuất từ BP / info record) thì hoá đơn phải tham chiếu <b>từng lần nhập kho</b>: chỉ lập hoá đơn cho phần đã nhận, và đối trừ GR/IR theo từng cặp. Gần như mọi doanh nghiệp nên bật cho hàng hoá, vì:</p>
+<ul>
+<li>Không thể thanh toán hàng chưa nhận.</li>
+<li>Nhiều lần giao, nhiều hoá đơn vẫn khớp đúng từng đợt, GR/IR dễ đối chiếu.</li>
+</ul>
+
+<h2>Khi nào hoá đơn bị khoá thanh toán</h2>
+<p>Nếu chênh lệch vượt <b>tolerance</b>, MIRO vẫn cho hạch toán nhưng đặt <b>payment block</b> (trường "Pmnt block" = <code>R</code>, cờ khoá ở từng dòng). F110 sẽ bỏ qua hoá đơn đó.</p>
+<table>
+<tr><th>Lý do khoá</th><th>Khi nào</th><th>Tolerance key liên quan</th></tr>
+<tr><td>Price (P)</td><td>Giá hoá đơn khác giá PO quá giới hạn</td><td><code>PP</code> (giá), <code>PS</code> (giá ước tính)</td></tr>
+<tr><td>Quantity (Q)</td><td>Số lượng hoá đơn lớn hơn số lượng đã nhập</td><td><code>DQ</code>, <code>DW</code> (nhập kho = 0)</td></tr>
+<tr><td>Date (D)</td><td>Ngày giao thực tế lệch xa ngày giao trên PO</td><td><code>ST</code> (schedule variance)</td></tr>
+<tr><td>Quality (I)</td><td>Hàng đang kiểm tra chất lượng</td><td>QM</td></tr>
+<tr><td>Amount (A)</td><td>Giá trị dòng vượt ngưỡng khoá theo số tiền</td><td><code>AN</code>, <code>AP</code> (item amount check, bật thêm ở cấu hình Item Amount Check)</td></tr>
+<tr><td>Manual (M)</td><td>Người nhập tự khoá</td><td></td></tr>
+<tr><td>Stochastic</td><td>Khoá ngẫu nhiên để kiểm tra mẫu</td><td>Cấu hình stochastic block</td></tr>
+</table>
+<h3>Tolerance key (OMR6)</h3>
+<table>
+<tr><th>Key</th><th>Kiểm tra</th></tr>
+<tr><td><code>PP</code></td><td>Chênh lệch giá (tuyệt đối và %, cận trên / cận dưới)</td></tr>
+<tr><td><code>DQ</code></td><td>Vượt số lượng đã nhập</td></tr>
+<tr><td><code>DW</code></td><td>Lập hoá đơn khi chưa nhập kho (GR = 0)</td></tr>
+<tr><td><code>BD</code></td><td>Chênh lệch nhỏ tự xử lý (small difference): hệ thống tự ghi vào tài khoản chênh lệch nhỏ thay vì chặn</td></tr>
+<tr><td><code>AN</code>, <code>AP</code></td><td>Kiểm tra số tiền dòng (không PO / có PO)</td></tr>
+<tr><td><code>KW</code></td><td>Chênh lệch giá trị chi phí giao hàng</td></tr>
+<tr><td><code>VP</code></td><td>Chênh lệch giá bình quân (moving average) bị ảnh hưởng</td></tr>
+<tr><td><code>ST</code></td><td>Chênh lệch ngày (schedule variance)</td></tr>
+</table>
+<aside class="tip"><p>Tolerance có thể khác nhau theo <b>tolerance group</b> của nhà cung cấp (tuỳ bản phát hành / cấu hình) và theo company code. Danh sách key đầy đủ và ý nghĩa chính xác xem trực tiếp trong <code>OMR6</code> trên hệ thống của bạn (nhấn F1 trên từng key). Bảng trên là các key hay gặp.</p></aside>
+
+<h3>Gỡ khoá: MRBR</h3>
+<sap title="Release Blocked Invoices" tcode="MRBR">
+# Lựa chọn
+Company code: 1000
+Vendor: 2000123
+Release type: Release manually
+Blocking procedure: Blocked due to variances
+| Chứng từ | Năm | NCC | Số tiền | Lý do khoá | Chênh lệch |
+| 5105600123 | 2025 | 2000123 | 66.000.000 | Price | +3,2% |
+| 5105600140 | 2025 | 2000123 | 11.000.000 | Quantity | 10 cái |
+! warn: Chọn dòng và bấm Release, hoặc chọn "Release automatically" để hệ thống tự gỡ các khoá không còn lý do (ví dụ đã nhập đủ hàng)
+</sap>
+<ul>
+<li><b>Release automatically</b>: chạy định kỳ (batch job) để gỡ các hoá đơn bị khoá số lượng mà nay đã nhập đủ hàng.</li>
+<li><b>Release manually</b>: người có thẩm quyền xem xét chênh lệch giá rồi gỡ.</li>
+<li>S/4 Fiori: Manage Supplier Invoices, lọc "Blocked for payment".</li>
+</ul>
+
+<h2>Chi phí giao hàng</h2>
+<table>
+<tr><th>Loại</th><th>Khi nào</th><th>Xử lý trong MIRO</th></tr>
+<tr><td><b>Planned delivery costs</b></td><td>Đã có condition trên PO (cước, thuế nhập khẩu)</td><td>Chọn "Planned delivery costs" (hoặc "Goods/service items + planned delivery costs"), có thể là hoá đơn của nhà cung cấp khác (hãng vận tải, hải quan)</td></tr>
+<tr><td><b>Unplanned delivery costs</b></td><td>Phát sinh thêm, không có trên PO</td><td>Nhập ở tab Details. Cấu hình (IMG LIV → Incoming Invoice → Configure How Unplanned Delivery Costs Are Posted): phân bổ vào các dòng hàng (vào tồn kho / PRD) hoặc vào một GL riêng</td></tr>
+</table>
+
+<h2>Credit memo, subsequent debit / credit</h2>
+<table>
+<tr><th>Nghiệp vụ</th><th>Trong MIRO chọn</th><th>Ảnh hưởng</th></tr>
+<tr><td>Trả hàng, NCC xuất hoá đơn điều chỉnh giảm</td><td><b>Credit memo</b> (tham chiếu PO, trả hàng đã làm 122)</td><td>Giảm công nợ, đối trừ GR/IR của lần trả hàng</td></tr>
+<tr><td>Giá tăng sau khi đã nhận hoá đơn, không đổi số lượng</td><td><b>Subsequent debit</b></td><td>Chỉ điều chỉnh giá trị, phân bổ vào tồn (giá V) hoặc PRD</td></tr>
+<tr><td>Giảm giá sau (chiết khấu thương mại sau)</td><td><b>Subsequent credit</b></td><td>Ngược lại</td></tr>
+<tr><td>NCC tính sai, mình chỉ chấp nhận số đúng</td><td><b>Invoice reduction</b></td><td>Hạch toán hoá đơn theo số đúng, tự tạo credit memo phần chênh</td></tr>
+</table>
+
+<h2>Các chức năng khác</h2>
+<ul>
+<li><b>Park</b> (<code>MIR7</code>): lưu tạm hoá đơn chưa đủ thông tin, chưa hạch toán. Dùng cho quy trình duyệt hoá đơn (người nhập park, người duyệt post).</li>
+<li><b>Hoá đơn không PO</b>: nhập trong MIRO tab G/L account, hoặc dùng FB60 (bài {{n:phai-tra}}).</li>
+<li><b>Huỷ hoá đơn</b>: <code>MR8M</code> (đảo ngược toàn bộ chứng từ).</li>
+<li><b>ERS</b> (<code>MRRL</code>): tự lập hoá đơn từ nhập kho.</li>
+<li><b>Kiểm tra trùng</b>: cấu hình duplicate invoice check (IMG LIV → Set Check for Duplicate Invoices) theo company code, reference, ngày; BP bật "Check double invoice".</li>
+<li><b>Ngoại tệ</b>: PO bằng USD, nhập kho theo tỷ giá ngày nhập, hoá đơn theo tỷ giá ngày hoá đơn, chênh lệch vào <code>KDM</code>.</li>
+</ul>
+<aside class="real"><p>Đặc thù Việt Nam: trường <b>Reference</b> (<code>XBLNR</code>) thường dùng cho số hoá đơn GTGT, ký hiệu hoá đơn đưa vào trường khác (header text, hoặc trường tuỳ chỉnh). Thống nhất quy ước ngay từ thiết kế để báo cáo thuế đầu vào và kiểm tra trùng hoạt động đúng. Với hoá đơn điện tử đầu vào, nhiều dự án tích hợp công cụ đọc XML hoá đơn để tự điền MIRO.</p></aside>
+
+<h2>GR/IR: tài khoản cần chăm sóc nhất</h2>
+<p>GR/IR có số dư khi: đã nhập kho chưa có hoá đơn (dư Có), hoặc đã có hoá đơn chưa nhập kho (dư Nợ). Cuối kỳ phải:</p>
+<ol class="steps">
+<li><b>Phân tích</b>: báo cáo GR/IR theo PO (<code>MB5S</code>), Fiori Monitor GR/IR Account Balance / Clear GR/IR.</li>
+<li><b>Dọn khoản treo</b>: PO đã đóng mà số lượng nhập khác số lượng hoá đơn vĩnh viễn (ví dụ nhận thiếu, NCC không lập hoá đơn bổ sung) → <code>MR11</code> (Maintain GR/IR Clearing Account) để xoá chênh lệch vào tài khoản điều chỉnh.</li>
+<li><b>Phân loại lại</b> (regroup) cho báo cáo tài chính: phần dư Có trình bày là nợ phải trả chưa có hoá đơn (dự phòng phải trả / chi phí phải trả), phần dư Nợ là trả trước. ECC dùng <code>F.19</code>, S/4 có thể dùng F.19 hoặc chức năng tương ứng trong valuation cuối kỳ tuỳ bản phát hành. Bút toán phân loại lại tự đảo đầu kỳ sau.</li>
+</ol>
+
+<quiz q="Hoá đơn có số lượng 100 nhưng mới nhập kho 80, GR-based IV đang bật. Kết quả MIRO?">
+- Không hạch toán được
+- Hạch toán 100, không khoá
++ Chỉ đề xuất 80 theo nhập kho; nếu nhập 100 thì vượt tolerance số lượng, hoá đơn bị khoá Q
+- Tự tạo nhập kho 20
+? GR-based IV đối chiếu với số đã nhận. Phần vượt bị khoá cho tới khi nhập đủ, MRBR tự động có thể gỡ sau đó.
+</quiz>
+<quiz q="PO đã giao đủ, NCC xuất hoá đơn ít hơn 2 cái và xác nhận không lập thêm. GR/IR còn dư. Xử lý?">
+- Để nguyên số dư mãi mãi
++ Dùng MR11 để dọn số dư GR/IR của PO đó vào tài khoản điều chỉnh
+- Làm thêm hoá đơn giả
+- Huỷ nhập kho
+? MR11 dành cho chênh lệch số lượng vĩnh viễn giữa nhập kho và hoá đơn.
+</quiz>
+
+<details class="ex"><summary>Bút toán hoá đơn có chênh lệch giá</summary>
+<p>Vật tư giá V. PO 100 cái × 50.000. Nhập kho 100 cái. Đến khi hoá đơn về, đã xuất dùng 40 cái (còn tồn 60 của lần nhập này, tồn vật tư tổng là 60). Hoá đơn 100 × 52.000, VAT 10%. Viết bút toán MIRO (giả sử chênh lệch trong tolerance).</p>
+<details class="sol"><summary>Lời giải</summary>
+<je title="MIRO với chênh lệch giá, giá V, tồn không đủ" ref="MIRO">
+N 33190000 GR/IR (100 × 50.000) | 5.000.000 | WRX
+N 15210000 Tồn kho (phần chênh cho 60 cái còn tồn) | 120.000 | BSX
+N 63290000 Chênh lệch giá (phần chênh cho 40 cái đã xuất) | 80.000 | PRD
+N 13310000 VAT đầu vào | 520.000 | VST
+C 33110000 Phải trả NCC | 5.720.000 |
+</je>
+<p>Chênh lệch 200.000 chia theo tỷ lệ số lượng còn tồn. Nếu kế toán muốn phần 80.000 vào giá vốn của các lần xuất trước, cần Material Ledger actual costing (bài {{n:gia-thanh}}).</p>
+</details>
+</details>

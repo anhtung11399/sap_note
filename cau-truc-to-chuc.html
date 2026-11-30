@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 02: Cấu trúc tổ chức: company code, controlling area, plant · SAP FICO &amp; MM cho BA</title>
+<meta name="description" content="Các đơn vị tổ chức của FI, CO, MM, SD và cách chúng gắn với nhau, các quyết định thiết kế khó đổi về sau, mẫu cho tập đoàn nhiều công ty tại Việt Nam.">
+<meta name="theme-color" content="#0A6ED1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker></defs></svg>
+<header class="top">
+  <button class="menu" type="button" aria-label="Mở danh sách bài"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">SAP <b>FICO &amp; MM</b></a>
+  <nav class="topnav"><a href="index.html#lo-trinh">Lộ trình</a><a href="tcode.html">T-code</a><a href="loi-thuong-gap.html">Lỗi thường gặp</a><a href="cau-hoi.html">Câu hỏi ôn tập</a><a href="tai-lieu.html">Tài liệu</a></nav>
+  <button class="theme" type="button" aria-label="Đổi giao diện sáng / tối"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="side" aria-label="Danh sách bài">
+    <div class="prog"><div class="prog-t"><span>Tiến độ</span><b class="prog-n">0/27</b></div><div class="prog-b"><i></i></div></div>
+    <div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Chặng 0</span> Định hướng</div><ol><li><a href="lo-trinh.html" data-slug="lo-trinh"><i class="dot"></i><span class="no">00</span><span class="tx">Từ end user lên BA / consultant FICO-MM</span></a></li><li><a href="s4hana-nen-tang.html" data-slug="s4hana-nen-tang"><i class="dot"></i><span class="no">01</span><span class="tx">S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0a6ed1"><span>Chặng 1</span> Cấu trúc tổ chức và dữ liệu gốc</div><ol><li><a href="cau-truc-to-chuc.html" data-slug="cau-truc-to-chuc" aria-current="page"><i class="dot"></i><span class="no">02</span><span class="tx">Cấu trúc tổ chức: company code, controlling area, plant</span></a></li><li><a href="du-lieu-goc-fi.html" data-slug="du-lieu-goc-fi"><i class="dot"></i><span class="no">03</span><span class="tx">Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</span></a></li><li><a href="du-lieu-goc-mm.html" data-slug="du-lieu-goc-mm"><i class="dot"></i><span class="no">04</span><span class="tx">Dữ liệu gốc MM: material master, info record, source list</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#d97706"><span>Chặng 2</span> MM chuyên sâu</div><ol><li><a href="mua-hang.html" data-slug="mua-hang"><i class="dot"></i><span class="no">05</span><span class="tx">Mua hàng: PR, PO, release strategy, pricing</span></a></li><li><a href="kho-movement.html" data-slug="kho-movement"><i class="dot"></i><span class="no">06</span><span class="tx">Quản lý kho: movement type, loại tồn kho, kiểm kê</span></a></li><li><a href="dinh-gia.html" data-slug="dinh-gia"><i class="dot"></i><span class="no">07</span><span class="tx">Định giá vật tư và account determination (OBYC)</span></a></li><li><a href="hoa-don-ncc.html" data-slug="hoa-don-ncc"><i class="dot"></i><span class="no">08</span><span class="tx">Kiểm tra hoá đơn: MIRO, GR/IR, tolerance, khoá thanh toán</span></a></li><li><a href="mrp-dong-ky-mm.html" data-slug="mrp-dong-ky-mm"><i class="dot"></i><span class="no">09</span><span class="tx">MRP, đóng kỳ MM và báo cáo MM</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#059669"><span>Chặng 3</span> FI: kế toán tài chính</div><ol><li><a href="so-cai.html" data-slug="so-cai"><i class="dot"></i><span class="no">10</span><span class="tx">Sổ cái: chứng từ, kỳ kế toán, ledger, document splitting</span></a></li><li><a href="phai-tra.html" data-slug="phai-tra"><i class="dot"></i><span class="no">11</span><span class="tx">Công nợ phải trả và chạy thanh toán (F110)</span></a></li><li><a href="phai-thu.html" data-slug="phai-thu"><i class="dot"></i><span class="no">12</span><span class="tx">Công nợ phải thu, tích hợp SD và quản lý tín dụng</span></a></li><li><a href="tai-san.html" data-slug="tai-san"><i class="dot"></i><span class="no">13</span><span class="tx">Tài sản cố định (Asset Accounting mới)</span></a></li><li><a href="ngan-hang-ngoai-te.html" data-slug="ngan-hang-ngoai-te"><i class="dot"></i><span class="no">14</span><span class="tx">Ngân hàng, tiền mặt và ngoại tệ</span></a></li><li><a href="thue-viet-nam.html" data-slug="thue-viet-nam"><i class="dot"></i><span class="no">15</span><span class="tx">Thuế và kế toán Việt Nam trên SAP</span></a></li><li><a href="dong-so.html" data-slug="dong-so"><i class="dot"></i><span class="no">16</span><span class="tx">Đóng sổ cuối kỳ FI</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#7c3aed"><span>Chặng 4</span> CO: kế toán quản trị</div><ol><li><a href="cost-center.html" data-slug="cost-center"><i class="dot"></i><span class="no">17</span><span class="tx">CO: cost element, cost center, phân bổ</span></a></li><li><a href="internal-order.html" data-slug="internal-order"><i class="dot"></i><span class="no">18</span><span class="tx">Internal order, ngân sách và settlement</span></a></li><li><a href="gia-thanh.html" data-slug="gia-thanh"><i class="dot"></i><span class="no">19</span><span class="tx">Giá thành sản phẩm và Material Ledger</span></a></li><li><a href="loi-nhuan.html" data-slug="loi-nhuan"><i class="dot"></i><span class="no">20</span><span class="tx">Profit center và Margin Analysis (CO-PA)</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#dc2626"><span>Chặng 5</span> Tích hợp và dự án</div><ol><li><a href="tich-hop.html" data-slug="tich-hop"><i class="dot"></i><span class="no">21</span><span class="tx">Tích hợp: từng bước nghiệp vụ sinh bút toán gì</span></a></li><li><a href="ba-du-an.html" data-slug="ba-du-an"><i class="dot"></i><span class="no">22</span><span class="tx">BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</span></a></li><li><a href="bao-cao-fiori.html" data-slug="bao-cao-fiori"><i class="dot"></i><span class="no">23</span><span class="tx">Báo cáo, Fiori app và dữ liệu</span></a></li><li><a href="ho-tro-su-co.html" data-slug="ho-tro-su-co"><i class="dot"></i><span class="no">24</span><span class="tx">Hỗ trợ vận hành: gỡ lỗi như consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#0f766e"><span>Chặng 6</span> Dự án mô phỏng và chứng chỉ</div><ol><li><a href="du-an.html" data-slug="du-an"><i class="dot"></i><span class="no">25</span><span class="tx">Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</span></a></li><li><a href="chung-chi-phong-van.html" data-slug="chung-chi-phong-van"><i class="dot"></i><span class="no">26</span><span class="tx">Ôn chứng chỉ và phỏng vấn consultant</span></a></li></ol></div><div class="sb-phase"><div class="sb-ph" style="--pc:#64748b"><span>Tra cứu</span></div><ol><li><a href="tcode.html"><i class="dot plain"></i><span class="tx">Bảng T-code FI, CO, MM</span></a></li><li><a href="loi-thuong-gap.html"><i class="dot plain"></i><span class="tx">Lỗi thường gặp và cách xử lý</span></a></li><li><a href="bang-du-lieu.html"><i class="dot plain"></i><span class="tx">Bảng dữ liệu chính</span></a></li><li><a href="cau-hoi.html"><i class="dot plain"></i><span class="tx">Ngân hàng câu hỏi ôn tập</span></a></li><li><a href="thuat-ngu.html"><i class="dot plain"></i><span class="tx">Từ điển thuật ngữ</span></a></li><li><a href="tai-lieu.html"><i class="dot plain"></i><span class="tx">Tài liệu và nguồn học</span></a></li></ol></div>
+  </aside>
+  <div class="scrim"></div>
+  <main id="main"><article class="lesson" data-slug="cau-truc-to-chuc">
+  <header class="l-head">
+    <div class="l-meta"><span class="ph" style="--pc:#0a6ed1">Chặng 1 · Cấu trúc tổ chức và dữ liệu gốc</span><span>Bài 02</span><span>60 phút đọc + làm bài</span></div>
+    <h1>Cấu trúc tổ chức: company code, controlling area, plant</h1>
+    <p class="lead">Các đơn vị tổ chức của FI, CO, MM, SD và cách chúng gắn với nhau, các quyết định thiết kế khó đổi về sau, mẫu cho tập đoàn nhiều công ty tại Việt Nam.</p>
+    <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Vẽ được sơ đồ cấu trúc tổ chức cho một doanh nghiệp</li><li>Biết quyết định nào gần như không đổi được sau go-live</li><li>Cấu hình được các bước gán tổ chức</li></ul></div>
+  </header>
+  <div class="prose"><h2 id="vi-sao-cau-truc-to-chuc-quan-trong-nhat"><a href="#vi-sao-cau-truc-to-chuc-quan-trong-nhat" class="anchor" aria-hidden="true">#</a>Vì sao cấu trúc tổ chức quan trọng nhất</h2>
+<p>Cấu trúc tổ chức (enterprise structure) là bộ khung mà mọi dữ liệu gốc và chứng từ bám vào. Thiết kế sai thì gần như không sửa được sau go-live: đổi company code của một plant đã có tồn kho, đổi chart of accounts, đổi controlling area... đều là dự án chuyển đổi tốn kém. Đây là việc đầu tiên trong giai đoạn Explore của mọi dự án.</p>
+
+<h2 id="cac-don-vi-to-chuc-chinh"><a href="#cac-don-vi-to-chuc-chinh" class="anchor" aria-hidden="true">#</a>Các đơn vị tổ chức chính</h2>
+<table>
+<tr><th>Đơn vị</th><th>Phân hệ</th><th>Ý nghĩa</th><th>Ví dụ Việt Nam</th></tr>
+<tr><td><b>Client</b></td><td>Toàn hệ thống</td><td>Cấp cao nhất, dữ liệu tách biệt hoàn toàn giữa các client</td><td>100</td></tr>
+<tr><td><b>Company code</b></td><td>FI</td><td>Pháp nhân lập báo cáo tài chính độc lập, có mã số thuế</td><td>1000 Công ty CP Sao Mai, 2000 Công ty TNHH Sao Mai Logistics</td></tr>
+<tr><td><b>Controlling area</b></td><td>CO</td><td>Phạm vi kế toán quản trị, có thể chứa nhiều company code cùng chart of accounts và fiscal year variant</td><td>VN00 cho cả tập đoàn</td></tr>
+<tr><td><b>Segment</b></td><td>FI</td><td>Mảng kinh doanh để báo cáo bộ phận (IFRS 8)</td><td>Nhựa gia dụng, Bao bì công nghiệp</td></tr>
+<tr><td><b>Profit center</b></td><td>CO / FI</td><td>Đơn vị chịu trách nhiệm lợi nhuận nội bộ</td><td>Nhà máy Bình Dương, Chi nhánh Hà Nội</td></tr>
+<tr><td><b>Business area</b></td><td>FI</td><td>Cách cũ để báo cáo nội bộ theo mảng. Dự án S/4 mới thường dùng profit center / segment thay thế</td><td></td></tr>
+<tr><td><b>Plant</b></td><td>MM / PP / SD</td><td>Nhà máy, kho tổng, chi nhánh có tồn kho và lập kế hoạch vật tư</td><td>1100 Nhà máy Bình Dương, 1200 Kho Hà Nội</td></tr>
+<tr><td><b>Storage location</b></td><td>MM</td><td>Kho con trong plant, nơi quản lý số lượng tồn</td><td>1101 Kho NVL, 1102 Kho thành phẩm, 1103 Kho phế liệu</td></tr>
+<tr><td><b>Valuation area</b></td><td>MM / FI</td><td>Cấp định giá vật tư: plant (khuyên dùng) hoặc company code</td><td>= plant</td></tr>
+<tr><td><b>Purchasing organization</b></td><td>MM</td><td>Đơn vị đàm phán điều kiện mua với nhà cung cấp</td><td>1000 Phòng mua hàng trung tâm</td></tr>
+<tr><td><b>Purchasing group</b></td><td>MM</td><td>Người / nhóm mua hàng (không gán với cấu trúc, chỉ là mã)</td><td>P01 Mua nguyên liệu, P02 Mua dịch vụ</td></tr>
+<tr><td><b>Sales organization</b>, distribution channel, division</td><td>SD</td><td>Đơn vị bán hàng và các chiều bán</td><td>1000 / 10 bán buôn / 00</td></tr>
+<tr><td><b>Credit control area</b></td><td>FI / SD</td><td>Phạm vi quản lý hạn mức tín dụng (S/4: credit segment trong FSCM)</td><td></td></tr>
+</table>
+
+<h2 id="chung-gan-voi-nhau-the-nao"><a href="#chung-gan-voi-nhau-the-nao" class="anchor" aria-hidden="true">#</a>Chúng gắn với nhau thế nào</h2>
+<figure class="dg arch"><svg viewBox="0 0 900 430" style="min-width:640px;max-width:900px" role="img" aria-label="Ví dụ tập đoàn Sao Mai: một controlling area, hai company code, ba plant. Mũi tên là các bước gán (assignment) trong IMG"><path d="M250.0 124.0 L250.0 100.0 L450.0 100.0 L450.0 94.0" class="ae" marker-end="url(#ar)"/><path d="M650.0 124.0 L650.0 100.0 L450.0 100.0 L450.0 94.0" class="ae" marker-end="url(#ar)"/><path d="M120.0 244.0 L120.0 210.0 L250.0 210.0 L250.0 208.0" class="ae" marker-end="url(#ar)"/><path d="M330.0 244.0 L330.0 210.0 L250.0 210.0 L250.0 208.0" class="ae" marker-end="url(#ar)"/><path d="M650.0 244.0 L650.0 208.0" class="ae" marker-end="url(#ar)"/><path d="M70.0 354.0 L70.0 325.0 L120.0 325.0 L120.0 328.0" class="ae" marker-end="url(#ar)"/><path d="M180.0 354.0 L180.0 325.0 L120.0 325.0 L120.0 328.0" class="ae" marker-end="url(#ar)"/><path d="M424.0 380.0 L285.0 380.0 L285.0 270.0 L146.0 270.0" class="ae ds" marker-end="url(#ar)"/><path d="M424.0 380.0 L390.0 380.0 L390.0 270.0 L356.0 270.0" class="ae ds" marker-end="url(#ar)"/><path d="M476.0 380.0 L550.0 380.0 L550.0 270.0 L624.0 270.0" class="ae ds" marker-end="url(#ar)"/><g class="an an-nw"><rect x="428" y="28" width="44" height="44" rx="9"/><text x="450" y="54.5" text-anchor="middle" class="an-i" style="font-size:11px">CAREA</text><text x="450" y="88" text-anchor="middle" class="an-l">Controlling area VN00</text></g><g class="an an-dv"><rect x="228" y="128" width="44" height="44" rx="9"/><text x="250" y="154.5" text-anchor="middle" class="an-i" style="font-size:11px">CCODE</text><text x="250" y="188" text-anchor="middle" class="an-l">CCode 1000</text><text x="250" y="202" text-anchor="middle" class="an-s">CP Sao Mai</text></g><g class="an an-dv"><rect x="628" y="128" width="44" height="44" rx="9"/><text x="650" y="154.5" text-anchor="middle" class="an-i" style="font-size:11px">CCODE</text><text x="650" y="188" text-anchor="middle" class="an-l">CCode 2000</text><text x="650" y="202" text-anchor="middle" class="an-s">Sao Mai Logistics</text></g><g class="an an-cp"><rect x="98" y="248" width="44" height="44" rx="9"/><text x="120" y="274.5" text-anchor="middle" class="an-i" style="font-size:11px">PLNT</text><text x="120" y="308" text-anchor="middle" class="an-l">Plant 1100</text><text x="120" y="322" text-anchor="middle" class="an-s">NM Bình Dương</text></g><g class="an an-cp"><rect x="308" y="248" width="44" height="44" rx="9"/><text x="330" y="274.5" text-anchor="middle" class="an-i" style="font-size:11px">PLNT</text><text x="330" y="308" text-anchor="middle" class="an-l">Plant 1200</text><text x="330" y="322" text-anchor="middle" class="an-s">Kho Hà Nội</text></g><g class="an an-cp"><rect x="628" y="248" width="44" height="44" rx="9"/><text x="650" y="274.5" text-anchor="middle" class="an-i" style="font-size:11px">PLNT</text><text x="650" y="308" text-anchor="middle" class="an-l">Plant 2100</text><text x="650" y="322" text-anchor="middle" class="an-s">Kho Long An</text></g><g class="an an-cp"><rect x="48" y="358" width="44" height="44" rx="9"/><text x="70" y="384.5" text-anchor="middle" class="an-i" style="font-size:11px">SLOC</text><text x="70" y="418" text-anchor="middle" class="an-l">SLoc 1101</text><text x="70" y="432" text-anchor="middle" class="an-s">NVL</text></g><g class="an an-cp"><rect x="158" y="358" width="44" height="44" rx="9"/><text x="180" y="384.5" text-anchor="middle" class="an-i" style="font-size:11px">SLOC</text><text x="180" y="418" text-anchor="middle" class="an-l">SLoc 1102</text><text x="180" y="432" text-anchor="middle" class="an-s">Thành phẩm</text></g><g class="an an-cp"><rect x="428" y="358" width="44" height="44" rx="9"/><text x="450" y="384.5" text-anchor="middle" class="an-i" style="font-size:11px">PORG</text><text x="450" y="418" text-anchor="middle" class="an-l">POrg 1000</text><text x="450" y="432" text-anchor="middle" class="an-s">Mua hàng TT</text></g><g class="ae-lb"><rect x="332.2" y="91.0" width="35.6" height="17" rx="4"/><text x="350.0" y="103.5" text-anchor="middle">OX19</text></g><g class="ae-lb"><rect x="532.2" y="91.0" width="35.6" height="17" rx="4"/><text x="550.0" y="103.5" text-anchor="middle">OX19</text></g><g class="ae-lb"><rect x="167.2" y="201.0" width="35.6" height="17" rx="4"/><text x="185.0" y="213.5" text-anchor="middle">OX18</text></g><g class="ae-lb"><rect x="272.2" y="201.0" width="35.6" height="17" rx="4"/><text x="290.0" y="213.5" text-anchor="middle">OX18</text></g><g class="ae-lb"><rect x="632.2" y="217.0" width="35.6" height="17" rx="4"/><text x="650.0" y="229.5" text-anchor="middle">OX18</text></g><g class="ae-lb"><rect x="336.7" y="371.0" width="35.6" height="17" rx="4"/><text x="354.5" y="383.5" text-anchor="middle">OX17</text></g></svg><figcaption>Ví dụ tập đoàn Sao Mai: một controlling area, hai company code, ba plant. Mũi tên là các bước gán (assignment) trong IMG</figcaption></figure>
+<table>
+<tr><th>Quan hệ</th><th>Quy tắc</th><th>Cấu hình</th></tr>
+<tr><td>Plant → company code</td><td>Một plant thuộc <b>đúng một</b> company code. Một company code có nhiều plant</td><td><code>OX18</code></td></tr>
+<tr><td>Storage location → plant</td><td>Định nghĩa trong plant</td><td><code>OX09</code></td></tr>
+<tr><td>Company code → controlling area</td><td>Nhiều company code vào một controlling area nếu cùng <b>operating chart of accounts</b> và <b>fiscal year variant</b> (S/4 khuyến nghị gán 1:1 hoặc nhiều:1 với cùng tiền tệ CO)</td><td><code>OX19</code>, <code>OKKP</code></td></tr>
+<tr><td>Purchasing org → company code</td><td>Không gán (cross-company) hoặc gán một company code</td><td><code>OX01</code></td></tr>
+<tr><td>Purchasing org → plant</td><td>Nhiều - nhiều: plant nào được mua bởi purchasing org nào</td><td><code>OX17</code></td></tr>
+<tr><td>Sales org → company code</td><td>Một sales org thuộc một company code</td><td><code>OVX3</code></td></tr>
+<tr><td>Profit center → controlling area</td><td>Mỗi profit center thuộc một controlling area, gán cho company code nào được dùng</td><td>KE51 / app Manage Profit Centers</td></tr>
+</table>
+
+<h2 id="cac-quyet-dinh-thiet-ke-quan-trong"><a href="#cac-quyet-dinh-thiet-ke-quan-trong" class="anchor" aria-hidden="true">#</a>Các quyết định thiết kế quan trọng</h2>
+<h3>1. Bao nhiêu company code?</h3>
+<p>Mỗi pháp nhân có mã số thuế riêng, lập báo cáo tài chính riêng là một company code. Chi nhánh hạch toán phụ thuộc (dùng MST 13 số của công ty mẹ) thường <b>không</b> là company code riêng mà là plant / profit center / business place. Chi nhánh hạch toán độc lập có báo cáo riêng thì cân nhắc company code riêng.</p>
+<h3>2. Valuation level: plant hay company code</h3>
+<p>Quyết định trong <code>OX14</code>, <b>gần như không thể đổi</b> sau khi có dữ liệu. Định giá theo plant (khuyến nghị mặc định, bắt buộc nếu dùng PP / product costing) cho phép cùng một vật tư có giá khác nhau ở từng nhà máy.</p>
+<h3>3. Plant thế nào là đủ</h3>
+<p>Tạo plant riêng khi: địa điểm có tồn kho và giá trị riêng, có lập kế hoạch MRP riêng, có sản xuất, hoặc cần báo cáo riêng theo địa điểm. Kho trong cùng khu vực, cùng quản lý thường là storage location của một plant.</p>
+<h3>4. Purchasing organization tập trung hay phân tán</h3>
+<ul>
+<li><b>Tập trung</b> (một POrg cross-plant, có thể cross-company): một bộ điều kiện mua cho cả tập đoàn. Phổ biến ở doanh nghiệp Việt Nam.</li>
+<li><b>Theo plant</b>: mỗi nhà máy tự mua.</li>
+<li><b>Reference purchasing org</b>: tập đoàn đàm phán hợp đồng khung, các POrg con dùng lại.</li>
+</ul>
+<h3>5. Profit center và segment</h3>
+<p>Muốn có <b>bảng cân đối kế toán</b> theo profit center / segment thì cần bật <b>document splitting</b> (bài 10). Đây cũng là quyết định khó bật lại giữa năm.</p>
+
+<h2 id="thiet-lap-mot-company-code-cac-buoc"><a href="#thiet-lap-mot-company-code-cac-buoc" class="anchor" aria-hidden="true">#</a>Thiết lập một company code: các bước</h2>
+<ol class="steps">
+<li><code>OX02</code> (hoặc <code>EC01</code> copy từ company code mẫu, khuyên dùng): mã, tên, quốc gia VN, tiền tệ <b>VND</b>, ngôn ngữ.</li>
+<li><code>OBY6</code> Global parameters: gán chart of accounts, fiscal year variant, posting period variant, field status variant, credit control area, VAT registration number.</li>
+<li><code>OB62</code> gán chart of accounts. <code>OB37</code> gán fiscal year variant (Việt Nam dùng năm dương lịch: <code>K4</code> = 12 kỳ + 4 kỳ đặc biệt).</li>
+<li><code>OBBP</code> / <code>OB52</code> posting period variant và mở kỳ.</li>
+<li><code>OBC4</code> / <code>OBC5</code> field status variant.</li>
+<li><code>OB22</code> các loại tiền bổ sung (group currency USD nếu tập đoàn nước ngoài). Trong S/4 cấu hình tiền tệ trong "Currencies of Leading Ledger" (<code>FINSC_LEDGER</code>).</li>
+<li>Gán company code vào ledger (<code>FINSC_LEDGER</code>, <code>FINSC_CMP_LEDGER</code>... tuỳ bản phát hành), controlling area (<code>OX19</code>).</li>
+</ol>
+<div class="sapw" role="img" aria-label="Global parameters (rút gọn)"><div class="sapw-h"><b>OBY6</b><span>Global parameters (rút gọn)</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-sec">Accounting organization</div><div class="sapw-f"><span>Company Code</span><span>1000  Công ty CP Sao Mai</span><span>Chart of Accts</span><span>YVN1</span><span>Country Chart/Accts</span><span>&nbsp;</span><span>Credit control area</span><span>1000</span><span>Fiscal Year Variant</span><span>K4</span></div><div class="sapw-sec">Processing parameters</div><div class="sapw-f"><span>Field status variant</span><span>1000</span><span>Pstng period variant</span><span>1000</span><span>VAT Registration No.</span><span>VN0301234567</span><span>Max. exchange rate deviation</span><span>10 %</span><span>Negative Postings Permitted</span><span>X</span></div></div></div>
+<aside class="tip"><p>Dùng <b>copy company code</b> (<code>EC01</code>) từ company code mẫu của country version Việt Nam (nếu hệ thống đã cài localization) giúp có sẵn tax procedure, tham số quốc gia. Sau đó sửa từng điểm chứ đừng tạo từ đầu.</p></aside>
+
+<h2 id="thiet-lap-mm-plant-storage-location-purchasing"><a href="#thiet-lap-mm-plant-storage-location-purchasing" class="anchor" aria-hidden="true">#</a>Thiết lập MM: plant, storage location, purchasing</h2>
+<ol class="steps">
+<li><code>OX10</code> định nghĩa plant (copy từ plant mẫu bằng <code>EC02</code> sẽ copy kèm nhiều bảng phụ thuộc).</li>
+<li><code>OX09</code> storage location trong plant.</li>
+<li><code>OX18</code> gán plant vào company code.</li>
+<li><code>OX08</code> purchasing organization, <code>OX01</code> gán company code (nếu cần), <code>OX17</code> gán plant.</li>
+<li><code>OX14</code> valuation level, <code>OMWD</code> valuation grouping code (bài 7).</li>
+<li><code>OMSY</code> mở kỳ vật tư lần đầu cho company code (sau đó dùng <code>MMPV</code> hằng tháng).</li>
+</ol>
+
+<h2 id="kiem-tra-cau-truc-nhanh"><a href="#kiem-tra-cau-truc-nhanh" class="anchor" aria-hidden="true">#</a>Kiểm tra cấu trúc nhanh</h2>
+<p>Khi nhận một hệ thống lạ, tra nhanh bằng SE16N:</p>
+<table>
+<tr><th>Bảng</th><th>Cho biết</th></tr>
+<tr><td><code>T001</code></td><td>Company code, tiền tệ, chart of accounts, fiscal year variant</td></tr>
+<tr><td><code>T001W</code></td><td>Plant, và <code>BWKEY</code> (valuation area)</td></tr>
+<tr><td><code>T001K</code></td><td>Valuation area → company code, valuation grouping code</td></tr>
+<tr><td><code>T001L</code></td><td>Storage location</td></tr>
+<tr><td><code>T024E</code>, <code>T024W</code></td><td>Purchasing org, gán POrg - plant</td></tr>
+<tr><td><code>TKA01</code>, <code>TKA02</code></td><td>Controlling area, gán company code</td></tr>
+<tr><td><code>TVKO</code></td><td>Sales organization</td></tr>
+</table>
+<p>Hoặc dùng báo cáo cấu trúc tổ chức trong IMG: Enterprise Structure → Consistency Check / Display.</p>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Một plant có thể được gán cho bao nhiêu company code?</p><div class="qo"><button type="button" class="opt" data-ok>Đúng một</button><button type="button" class="opt">Nhiều, tuỳ cấu hình</button><button type="button" class="opt">Không gán, plant độc lập với company code</button><button type="button" class="opt">Hai: một cho FI, một cho CO</button></div><p class="why" hidden>Plant thuộc đúng một company code. Đó là lý do tồn kho của plant luôn nằm trên bảng cân đối của một pháp nhân duy nhất.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Điều kiện để hai company code vào cùng một controlling area là gì?</p><div class="qo"><button type="button" class="opt">Cùng tiền tệ công ty</button><button type="button" class="opt" data-ok>Cùng operating chart of accounts và cùng fiscal year variant</button><button type="button" class="opt">Cùng quốc gia</button><button type="button" class="opt">Cùng purchasing organization</button></div><p class="why" hidden>Controlling area cần thống nhất tài khoản (cost element là GL account) và kỳ. Tiền tệ có thể khác nếu cấu hình tiền tệ CO phù hợp.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Chi nhánh Hà Nội hạch toán phụ thuộc, dùng MST 13 số của công ty mẹ, có kho hàng riêng. Thiết kế phổ biến nhất?</p><div class="qo"><button type="button" class="opt">Company code riêng</button><button type="button" class="opt" data-ok>Plant (và profit center) riêng thuộc company code của công ty mẹ</button><button type="button" class="opt">Storage location của nhà máy Bình Dương</button><button type="button" class="opt">Controlling area riêng</button></div><p class="why" hidden>Không phải pháp nhân lập báo cáo độc lập nên không cần company code. Có tồn kho và cần báo cáo riêng nên là plant + profit center.</p></div>
+
+<details class="ex"><summary>Thiết kế cấu trúc cho một doanh nghiệp</summary>
+<p>Công ty CP Thực phẩm Hoa Sen: trụ sở TP.HCM; nhà máy ở Long An (sản xuất) và Bắc Ninh (sản xuất); kho phân phối ở Đà Nẵng; một công ty con 100% vốn chuyên xuất khẩu (pháp nhân riêng) dùng chung kho Long An. Bán hàng qua hai kênh: đại lý và siêu thị. Mua hàng tập trung tại trụ sở.</p>
+<p>Đề xuất: company code, plant, storage location, purchasing org, sales org / channel, controlling area, profit center, segment. Nêu rõ điểm còn phải hỏi doanh nghiệp.</p>
+<details class="sol"><summary>Một phương án</summary>
+<ul>
+<li>Company code: 1000 Hoa Sen, 2000 Hoa Sen Export. Một controlling area HS00 (cùng CoA, cùng K4).</li>
+<li>Plant: 1100 Long An, 1200 Bắc Ninh, 1300 Đà Nẵng (thuộc 1000). Công ty con dùng chung kho vật lý Long An nhưng là pháp nhân khác nên cần plant riêng 2100 (thuộc 2000), có thể cùng địa chỉ. Hàng chuyển giữa hai pháp nhân là mua bán nội bộ (intercompany / STO cross-company).</li>
+<li>Storage location: NVL, bao bì, thành phẩm, hàng lỗi cho mỗi nhà máy.</li>
+<li>Purchasing org 1000 cross-company, gán cả bốn plant.</li>
+<li>Sales org 1000 (Hoa Sen), 2000 (Export). Channel 10 Đại lý, 20 Siêu thị, 30 Xuất khẩu.</li>
+<li>Profit center theo nhà máy và kênh bán, segment theo ngành hàng nếu cần báo cáo bộ phận.</li>
+<li>Câu hỏi mở: hai nhà máy có sản xuất cùng sản phẩm không (ảnh hưởng giá thành)? Công ty con có cần MST riêng trên hoá đơn từ kho chung? Có cần bảng cân đối theo profit center (document splitting)?</li>
+</ul>
+</details>
+</details>
+</div>
+  <div class="done-box"><button class="done-btn" type="button" data-slug="cau-truc-to-chuc">Đánh dấu đã học xong bài này</button></div>
+  <nav class="pn"><a class="prev" href="s4hana-nen-tang.html"><small>Bài trước</small>S/4HANA khác ECC ở đâu: Universal Journal, BP, Fiori</a><a class="next" href="du-lieu-goc-fi.html"><small>Bài tiếp theo</small>Dữ liệu gốc FI: chart of accounts, GL account, Business Partner</a></nav>
+</article></main>
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#vi-sao-cau-truc-to-chuc-quan-trong-nhat">Vì sao cấu trúc tổ chức quan trọng nhất</a><a href="#cac-don-vi-to-chuc-chinh">Các đơn vị tổ chức chính</a><a href="#chung-gan-voi-nhau-the-nao">Chúng gắn với nhau thế nào</a><a href="#cac-quyet-dinh-thiet-ke-quan-trong">Các quyết định thiết kế quan trọng</a><a href="#thiet-lap-mot-company-code-cac-buoc">Thiết lập một company code: các bước</a><a href="#thiet-lap-mm-plant-storage-location-purchasing">Thiết lập MM: plant, storage location, purchasing</a><a href="#kiem-tra-cau-truc-nhanh">Kiểm tra cấu trúc nhanh</a></nav>
+</div>
+</body>
+</html>

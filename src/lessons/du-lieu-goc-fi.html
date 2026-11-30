@@ -1,0 +1,141 @@
+<h2>Ba loại chart of accounts</h2>
+<table>
+<tr><th>Loại</th><th>Dùng cho</th><th>Ví dụ</th></tr>
+<tr><td><b>Operating CoA</b></td><td>Hạch toán hằng ngày, CO dùng nó. Bắt buộc. Mọi company code trong cùng controlling area dùng chung</td><td>YGR1 (tài khoản tập đoàn, 8 số)</td></tr>
+<tr><td><b>Group CoA</b></td><td>Hợp nhất tập đoàn: mỗi tài khoản operating trỏ tới một tài khoản tập đoàn</td><td>Ít dùng nếu operating đã là chuẩn tập đoàn</td></tr>
+<tr><td><b>Country CoA</b> (alternative CoA)</td><td>Báo cáo theo luật địa phương: mỗi tài khoản operating có "alternative account number" theo hệ thống tài khoản quốc gia</td><td>YVN0 theo Thông tư kế toán Việt Nam (111, 112, 131, 152, 331...)</td></tr>
+</table>
+<p>Hai mô hình hay gặp ở Việt Nam:</p>
+<ul>
+<li><b>Doanh nghiệp Việt Nam độc lập</b>: operating CoA chính là hệ thống tài khoản VAS, mở rộng thành mã 8 số để thêm chi tiết (ví dụ <code>11211001</code> = 1121 Tiền gửi VND, ngân hàng A). Kế toán quen ngay.</li>
+<li><b>Doanh nghiệp FDI</b>: operating CoA theo tập đoàn mẹ, country CoA theo VAS (alternative account number trên từng GL, field <code>ALTKT</code>) hoặc ledger riêng. Báo cáo VAS đọc theo tài khoản alternative.</li>
+</ul>
+<aside class="real"><p>Từ năm tài chính bắt đầu 01/01/2026, chế độ kế toán doanh nghiệp theo <b>Thông tư 99/2025/TT-BTC</b> thay cho Thông tư 200/2014 (có thay đổi trong danh mục tài khoản). Dự án mới và dự án đang chạy đều phải rà lại mapping tài khoản. Bài {{n:thue-viet-nam}} nói kỹ.</p></aside>
+
+<h2>GL account: hai phần dữ liệu</h2>
+<p>Tạo và sửa trong <code>FS00</code> (hoặc app Manage G/L Account Master Data).</p>
+<table>
+<tr><th>Phần</th><th>Cấp</th><th>Trường quan trọng</th></tr>
+<tr><td><b>Chart of accounts</b> (bảng <code>SKA1</code>, <code>SKAT</code>)</td><td>Chung cho mọi company code dùng CoA</td><td>Tên ngắn / dài, <b>GL account type</b>, account group, functional area, group account</td></tr>
+<tr><td><b>Company code</b> (bảng <code>SKB1</code>)</td><td>Riêng mỗi company code</td><td>Account currency, only balances in local currency, open item management, line item display, sort key, <b>field status group</b>, <b>reconciliation account for account type</b>, tax category, posting without tax allowed, alternative account number, house bank / account ID (với tài khoản ngân hàng)</td></tr>
+</table>
+<h3>GL account type (S/4HANA)</h3>
+<table>
+<tr><th>Loại</th><th>Dùng cho</th><th>Ghi chú</th></tr>
+<tr><td><b>Balance Sheet Account</b></td><td>Tài sản, nợ phải trả, vốn</td><td>Số dư chuyển sang năm sau</td></tr>
+<tr><td><b>Primary Costs or Revenue</b></td><td>Chi phí, doanh thu cần theo dõi ở CO</td><td>Phải chọn <b>cost element category</b> (1 chi phí sơ cấp, 11 doanh thu, 12 giảm trừ doanh thu, 22 settlement ngoài...). Hạch toán bắt buộc có đối tượng CO</td></tr>
+<tr><td><b>Secondary Costs</b></td><td>Phân bổ nội bộ trong CO</td><td>Category 42 assessment, 43 activity allocation, 21 settlement nội bộ... Không hạch toán được bằng FI</td></tr>
+<tr><td><b>Nonoperating Expense or Income</b></td><td>Chi phí / thu nhập không cần CO</td><td>Ví dụ một số khoản tài chính, thuế TNDN</td></tr>
+<tr><td><b>Cash Account</b></td><td>Tiền mặt, tiền gửi</td><td>Kèm cấu hình house bank, dùng cho báo cáo dòng tiền</td></tr>
+</table>
+<h3>Account group</h3>
+<p>Account group (<code>OBD4</code>) quyết định <b>dải số</b> tài khoản và trạng thái trường (bắt buộc / ẩn / tuỳ chọn) trên màn hình tạo GL. Ví dụ: <code>CASH</code> 11000000-11299999, <code>RECV</code> 13000000-13999999, <code>EXP</code> 60000000-64999999.</p>
+<h3>Reconciliation account</h3>
+<p>Tài khoản tổng hợp của công nợ: 131 (phải thu), 331 (phải trả), 211 (tài sản). Trường "Recon. account for acct type" = D (khách hàng), K (nhà cung cấp), A (tài sản).</p>
+<ul>
+<li><b>Không hạch toán trực tiếp</b> vào tài khoản này: mọi bút toán phải đi qua khách hàng / nhà cung cấp / tài sản, SAP tự ghi vào reconciliation account được gán trong master của đối tượng đó.</li>
+<li>Nhờ vậy, tổng chi tiết công nợ luôn khớp với số dư tài khoản tổng hợp, không cần đối chiếu.</li>
+<li>Tách tài khoản theo loại công nợ: 331 trong nước, 331 nước ngoài, 331 bên liên quan → nhiều reconciliation account, gán qua BP. Tạm ứng (down payment) đi tài khoản khác qua special GL indicator (bài {{n:phai-tra}}).</li>
+</ul>
+<h3>Open item management</h3>
+<p>Bật cho tài khoản cần đối trừ từng khoản: GR/IR, tiền đang chuyển, tạm ứng nhân viên, tài khoản trung gian ngân hàng. Khoản "mở" phải được "clear" (đối trừ) bằng khoản ngược lại. <b>Không bật</b> cho tài khoản chi phí, doanh thu, reconciliation account (công nợ đã có open item ở cấp khách hàng / nhà cung cấp).</p>
+<aside class="warn"><p>Bật / tắt open item management trên tài khoản đã có số dư phải dùng chương trình chuyển đổi riêng (<code>FAGL_ACTIVATE_OP</code>, <code>FAGL_SWITCH_TO_OPEN_ITEM</code> tuỳ phiên bản), không sửa thẳng FS00 được. Thiết kế đúng ngay từ đầu.</p></aside>
+
+<h2>Field status: vì sao trường này bắt buộc</h2>
+<p>Trạng thái một trường khi nhập chứng từ (ẩn / bắt buộc / tuỳ chọn) được tổng hợp từ:</p>
+<fig type="flow" caption="Trạng thái trường khi hạch toán = kết hợp nhiều nguồn, 'chặt' nhất thắng">
+[go] Field status group / của GL account (OBC4)
+-> +
+[go] Field status / của posting key (OB41)
+-> +
+[ext] Một số kiểm tra khác / (CO, thuế...)
+-> =
+[ok] Trạng thái cuối cùng
+</fig>
+<p>Quy tắc khi kết hợp: một bên "ẩn" và một bên "bắt buộc" sẽ gây lỗi cấu hình. Còn lại thì "bắt buộc" thắng "tuỳ chọn". Ví dụ field status group <code>G004</code> (cost accounts) làm trường cost center hiện ra, nhóm cho tài khoản ngân hàng thì bắt buộc value date.</p>
+<aside class="tip"><p>Người dùng báo "không nhập được Assignment" hay "bắt buộc nhập Text" → mở FS00 xem field status group của tài khoản → <code>OBC4</code> xem nhóm đó. Gần như luôn là chỗ này.</p></aside>
+
+<h2>Business Partner cho FI</h2>
+<h3>Cấu hình chính</h3>
+<table>
+<tr><th>Bước</th><th>Ý nghĩa</th></tr>
+<tr><td>Number range BP và <b>BP grouping</b></td><td>Nhóm BP (ví dụ Z001 KH trong nước, Z002 NCC trong nước, Z003 NCC nước ngoài, Z004 nhân viên) và dải số</td></tr>
+<tr><td><b>Account group</b> của khách hàng / nhà cung cấp và number range</td><td>Điều khiển trường trên dữ liệu khách hàng / nhà cung cấp</td></tr>
+<tr><td><b>CVI mapping</b>: BP grouping → account group</td><td>Tạo BP grouping Z002 thì tự tạo vendor với account group tương ứng, thường dùng <b>cùng số</b> (BP 2000123 = vendor 2000123)</td></tr>
+<tr><td>BP role</td><td><code>FLCU00</code> khách hàng phần FI (company code), <code>FLCU01</code> khách hàng phần bán hàng, <code>FLVN00</code> nhà cung cấp phần FI, <code>FLVN01</code> nhà cung cấp phần mua hàng</td></tr>
+<tr><td>Tax number category</td><td>Loại mã số thuế (MST Việt Nam), dùng cho hoá đơn điện tử và báo cáo thuế</td></tr>
+</table>
+<h3>Dữ liệu company code của nhà cung cấp (role FLVN00)</h3>
+<sap title="BP 2000123 - Supplier (Fin. Accounting), company code 1000" tcode="BP">
+# Account Management
+Reconciliation acct: 33110000  Phải trả người bán trong nước
+Sort key: 009  Số chứng từ ngoài
+Head office:
+# Payment Transactions
+Payment terms: Z030  Thanh toán trong 30 ngày
+Payment methods: T  Chuyển khoản
+House bank: VCB01
+Check double inv.: X
+# Withholding tax
+WHT type / code:
+</sap>
+<p>Trường quan trọng nhất: <b>reconciliation account</b> (quyết định công nợ ghi vào 331 nào), <b>payment terms</b> (hạn thanh toán), <b>payment methods</b> (F110 trả bằng gì), <b>check double invoice</b> (chặn nhập trùng hoá đơn).</p>
+<aside class="warn"><p>Lỗi hay gặp khi go-live: BP có role mua hàng (FLVN01) nhưng thiếu role FI (FLVN00) cho company code → MIRO báo nhà cung cấp chưa được tạo ở company code. Mỗi company code cần dữ liệu FLVN00 riêng.</p></aside>
+
+<h2>Các dữ liệu gốc FI khác</h2>
+<table>
+<tr><th>Dữ liệu</th><th>T-code / app</th><th>Bài</th></tr>
+<tr><td>House bank, bank account</td><td><code>FI12_HBANK</code>, app Manage Bank Accounts</td><td>{{n:ngan-hang-ngoai-te}}</td></tr>
+<tr><td>Payment terms</td><td><code>OBB8</code></td><td>{{n:phai-tra}}</td></tr>
+<tr><td>Asset master</td><td><code>AS01</code></td><td>{{n:tai-san}}</td></tr>
+<tr><td>Cost center, profit center</td><td><code>KS01</code>, <code>KE51</code></td><td>{{n:cost-center}}</td></tr>
+<tr><td>Tax code</td><td><code>FTXP</code></td><td>{{n:thue-viet-nam}}</td></tr>
+</table>
+
+<h2>Thiết kế GL: các nguyên tắc</h2>
+<ul>
+<li><b>Ít tài khoản, nhiều chiều</b>: không tạo tài khoản 642 cho từng phòng ban. Một tài khoản "Chi phí văn phòng phẩm" + cost center phòng ban. Universal Journal cho phép báo cáo mọi chiều.</li>
+<li>Tách tài khoản khi <b>luật / báo cáo bắt buộc</b>, khi cần <b>xác định tự động</b> khác nhau (OBYC, VKOA), hoặc khi cần <b>quản lý open item</b> riêng.</li>
+<li>Dành dải số cho mở rộng, đặt tên có quy ước.</li>
+<li>Thống nhất với kế toán trưởng bảng mapping tài khoản cũ → mới ngay giai đoạn thiết kế: nó là đầu vào cho chuyển đổi số dư.</li>
+</ul>
+
+<quiz q="Kế toán muốn hạch toán trực tiếp FB50 vào tài khoản 33110000 và bị báo lỗi. Vì sao?">
+- Kỳ kế toán đã đóng
++ 33110000 là reconciliation account cho nhà cung cấp, chỉ được ghi qua nhà cung cấp
+- Thiếu cost center
+- Tài khoản chưa bật line item display
+? Reconciliation account chỉ nhận bút toán gián tiếp qua sổ chi tiết. Hạch toán bằng FB60 / F-43 với mã nhà cung cấp.
+</quiz>
+<quiz q="Tài khoản nào nên bật open item management?">
+- Chi phí bán hàng
+- Phải trả người bán (reconciliation)
++ GR/IR (hàng về chưa có hoá đơn)
+- Doanh thu bán hàng
+? GR/IR cần đối trừ từng cặp nhập kho - hoá đơn. Reconciliation account không bật vì open item quản lý ở cấp nhà cung cấp.
+</quiz>
+<quiz q="Muốn có báo cáo chi phí văn phòng phẩm theo từng phòng ban. Cách thiết kế tốt nhất?">
+- Một tài khoản 642 riêng cho mỗi phòng ban
++ Một GL account chi phí, phân biệt phòng ban bằng cost center
+- Dùng trường Assignment ghi tên phòng ban
+- Dùng business area
+? Universal Journal ghi GL và cost center trên cùng dòng. Tài khoản phình to chỉ làm khó bảo trì.
+</quiz>
+
+<details class="ex"><summary>Thiết kế danh mục tài khoản tiền và công nợ</summary>
+<p>Doanh nghiệp có: tiền mặt VND; tiền gửi VND tại 2 ngân hàng (mỗi ngân hàng 1 tài khoản thanh toán, 1 tài khoản thu); tiền gửi USD tại 1 ngân hàng; phải trả người bán trong nước, nước ngoài, bên liên quan; tạm ứng cho nhà cung cấp. Đề xuất danh sách GL account (mã 8 số, mapping TK VAS), loại tài khoản, open item management, tài khoản nào là reconciliation.</p>
+<details class="sol"><summary>Một phương án</summary>
+<table>
+<tr><th>GL</th><th>Tên</th><th>VAS</th><th>Ghi chú</th></tr>
+<tr><td>11110000</td><td>Tiền mặt VND</td><td>1111</td><td>Cash account</td></tr>
+<tr><td>11210100 / 11210109</td><td>TGNH VCB VND / tiền đang chuyển VCB</td><td>1121 / 113</td><td>Tài khoản chính không open item. Tài khoản trung gian (clearing, đang chuyển) bật open item để đối chiếu sao kê</td></tr>
+<tr><td>11210200 / ...209</td><td>Tương tự cho BIDV</td><td>1121 / 113</td><td></td></tr>
+<tr><td>11220100</td><td>TGNH VCB USD</td><td>1122</td><td>Account currency USD, có đánh giá lại ngoại tệ</td></tr>
+<tr><td>33110000</td><td>Phải trả người bán trong nước</td><td>331</td><td>Recon K</td></tr>
+<tr><td>33120000</td><td>Phải trả người bán nước ngoài</td><td>331</td><td>Recon K, đánh giá lại ngoại tệ</td></tr>
+<tr><td>33130000</td><td>Phải trả bên liên quan</td><td>331</td><td>Recon K, phục vụ hợp nhất</td></tr>
+<tr><td>33180000</td><td>Trả trước cho người bán</td><td>331 (dư Nợ)</td><td>Recon K, dùng làm alternative recon cho special GL indicator A</td></tr>
+</table>
+<p>Tài khoản trung gian ngân hàng tách theo nghiệp vụ (chi ra, thu vào) giúp đối chiếu sao kê tự động (bài {{n:ngan-hang-ngoai-te}}).</p>
+</details>
+</details>

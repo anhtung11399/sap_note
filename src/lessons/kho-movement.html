@@ -1,0 +1,147 @@
+<h2>Movement type: một mã quyết định cả kho lẫn kế toán</h2>
+<p>Mỗi giao dịch kho có một <b>movement type</b> 3 số. Nó quyết định: tăng hay giảm tồn, loại tồn nào, có tham chiếu gì (PO, order, cost center), và quan trọng với consultant FICO: <b>transaction key</b> nào dùng để tìm tài khoản (bài {{n:dinh-gia}}). Cấu hình ở <code>OMJJ</code>.</p>
+<p>Quy ước: số chẵn liền sau thường là đảo ngược (101 ↔ 102, 261 ↔ 262). Movement type thêm chữ cái là biến thể có special stock (<code>411 K</code>, <code>541 O</code>).</p>
+
+<h2>Bảng movement type hay dùng và bút toán</h2>
+<table>
+<tr><th>Mvt</th><th>Nghiệp vụ</th><th>Nợ</th><th>Có</th></tr>
+<tr><td><code>101</code></td><td>Nhập kho theo PO</td><td>Tồn kho (BSX)</td><td>GR/IR (WRX), chênh lệch giá nếu giá S (PRD)</td></tr>
+<tr><td><code>102</code></td><td>Huỷ nhập kho 101</td><td colspan="2">Ngược 101</td></tr>
+<tr><td><code>122</code></td><td>Trả hàng cho NCC (tham chiếu chứng từ nhập)</td><td>GR/IR</td><td>Tồn kho</td></tr>
+<tr><td><code>161</code></td><td>Trả hàng bằng dòng PO trả hàng</td><td>GR/IR</td><td>Tồn kho</td></tr>
+<tr><td><code>201</code></td><td>Xuất cho cost center</td><td>Chi phí (GBB-VBR) + cost center</td><td>Tồn kho</td></tr>
+<tr><td><code>261</code></td><td>Xuất NVL cho lệnh sản xuất</td><td>Chi phí NVL (GBB-VBR) trên order</td><td>Tồn kho</td></tr>
+<tr><td><code>101</code> (order)</td><td>Nhập thành phẩm từ lệnh sản xuất</td><td>Tồn kho TP (BSX)</td><td>Thay đổi tồn kho sản xuất (GBB-AUF), ghi có order</td></tr>
+<tr><td><code>301</code> / <code>311</code></td><td>Chuyển plant / chuyển kho con (một bước)</td><td colspan="2">311 cùng plant: không bút toán. 301 khác plant: chỉ khi khác giá / tài khoản</td></tr>
+<tr><td><code>303</code> / <code>305</code></td><td>Chuyển plant hai bước (xuất / nhận)</td><td colspan="2">Giữa hai bước, hàng nằm ở "stock in transit"</td></tr>
+<tr><td><code>309</code></td><td>Đổi mã vật tư</td><td>Tồn kho mã mới</td><td>Tồn kho mã cũ (chênh lệch nếu khác giá)</td></tr>
+<tr><td><code>321</code> / <code>343</code> / <code>349</code></td><td>Chuyển trạng thái QI → unrestricted, blocked → unrestricted...</td><td colspan="2">Không bút toán (cùng giá trị)</td></tr>
+<tr><td><code>501</code></td><td>Nhập kho không có PO</td><td>Tồn kho</td><td>Tài khoản đối ứng (GBB-ZOB)</td></tr>
+<tr><td><code>551</code></td><td>Huỷ / tiêu huỷ hàng</td><td>Chi phí hàng huỷ (GBB-VNG)</td><td>Tồn kho</td></tr>
+<tr><td><code>561</code></td><td>Nhập tồn đầu kỳ khi go-live</td><td>Tồn kho</td><td>Tài khoản chuyển đổi số dư (GBB-BSA)</td></tr>
+<tr><td><code>601</code></td><td>Xuất giao hàng bán (từ delivery)</td><td>Giá vốn hàng bán (GBB-VAX)</td><td>Tồn kho</td></tr>
+<tr><td><code>641</code></td><td>Xuất chuyển kho qua STO có delivery</td><td colspan="2">Sang stock in transit của plant nhận</td></tr>
+<tr><td><code>701</code> / <code>702</code></td><td>Chênh lệch kiểm kê thừa / thiếu</td><td>Tồn kho / Chi phí chênh lệch (GBB-INV)</td><td>Thu nhập chênh lệch / Tồn kho</td></tr>
+<tr><td><code>541</code></td><td>Chuyển NVL cho nhà gia công</td><td colspan="2">Không bút toán (vẫn là tồn của mình, special stock O)</td></tr>
+<tr><td><code>543</code></td><td>Trừ NVL gia công khi nhập thành phẩm</td><td>Chi phí NVL gia công (GBB-VBO)</td><td>Tồn kho tại NCC</td></tr>
+<tr><td><code>411 K</code></td><td>Rút hàng ký gửi về tồn của mình</td><td>Tồn kho (BSX)</td><td>Phải trả hàng ký gửi (KON)</td></tr>
+</table>
+<p>Bạn không cần thuộc hết. Cần hiểu <b>cách tra</b>: MIGO hiển thị chứng từ vật tư, nút "FI Documents" cho ra bút toán, và movement type trong <code>OMJJ</code> → "Account grouping" cho biết transaction key và modifier.</p>
+
+<h2>Loại tồn kho và special stock</h2>
+<table>
+<tr><th>Stock type</th><th>Ý nghĩa</th><th>Dùng được cho MRP / xuất?</th></tr>
+<tr><td>Unrestricted</td><td>Tự do sử dụng</td><td>Có</td></tr>
+<tr><td>Quality inspection</td><td>Đang kiểm tra chất lượng (QM hoặc nhập với mã 103 / trường stock type)</td><td>MRP có thể tính, không xuất được</td></tr>
+<tr><td>Blocked</td><td>Bị khoá (hàng lỗi chờ xử lý)</td><td>Không</td></tr>
+<tr><td>Stock in transit</td><td>Đang chuyển giữa plant</td><td>Không</td></tr>
+<tr><td>GR blocked stock (103)</td><td>Nhận hàng tạm, chưa vào tồn có định giá</td><td>Không, chưa có giá trị</td></tr>
+</table>
+<table>
+<tr><th>Special stock</th><th>Nghĩa</th><th>Ai sở hữu</th></tr>
+<tr><td><code>K</code></td><td>Hàng ký gửi của nhà cung cấp tại kho mình</td><td>Nhà cung cấp (không có giá trị trên sổ của mình tới khi rút dùng)</td></tr>
+<tr><td><code>O</code></td><td>NVL mình giao cho nhà gia công</td><td>Mình</td></tr>
+<tr><td><code>W</code></td><td>Hàng mình ký gửi tại khách hàng</td><td>Mình</td></tr>
+<tr><td><code>E</code></td><td>Tồn theo đơn bán hàng (make-to-order)</td><td>Mình</td></tr>
+<tr><td><code>Q</code></td><td>Tồn theo dự án</td><td>Mình</td></tr>
+</table>
+
+<h2>Gia công (subcontracting) trọn vòng</h2>
+<fig type="seq" caption="Gia công: giao NVL, nhận thành phẩm, trả phí gia công">
+actors: [go] Công ty, [ext] Nhà gia công, [db] Sổ sách
+Công ty -> Nhà gia công: PO item category L (phí gia công), BOM NVL
+Công ty -> Nhà gia công: MIGO 541: giao NVL (special stock O)
+note Sổ sách: 541: không bút toán, NVL vẫn là tồn của công ty
+Nhà gia công --> Công ty: giao thành phẩm
+Công ty -> Sổ sách: MIGO 101 + tự động 543
+note Sổ sách: Nợ tồn TP / Có GR/IR (phí) và Có tồn NVL (543)
+Nhà gia công --> Công ty: hoá đơn phí gia công, MIRO
+</fig>
+<je title="Nhập thành phẩm gia công, TP giá chuẩn S (bút toán ròng, rút gọn)" ref="MIGO 101 + 543" note="Hệ thống thường sinh thêm cặp dòng trung gian Nợ / Có tài khoản tiêu hao gia công (GBB-VBO) cho phần NVL. Hai dòng đó triệt tiêu nhau trên số dư, nên bảng trên chỉ ghi tác động ròng.">
+N 15510000 Thành phẩm (giá chuẩn) | 12.000.000 | BSX
+C 33190000 GR/IR phí gia công | 3.500.000 | WRX
+C 15210000 NVL tại nhà gia công (543) | 8.000.000 | BSX
+C 71190000 Chênh lệch giá (giá chuẩn cao hơn thực tế) | 500.000 | PRD
+</je>
+<aside class="tip"><p>Bút toán gia công cụ thể phụ thuộc cấu hình (price control của thành phẩm, cách gán GBB-VBO và PRD). Đừng học thuộc bút toán trên, hãy chạy một vòng trên sandbox và đọc bút toán thật, rồi giải thích từng dòng bằng OBYC.</p></aside>
+
+<h2>Hàng ký gửi của nhà cung cấp (consignment)</h2>
+<ol>
+<li>PO item category <code>K</code> (không có giá), MIGO <code>101 K</code>: tăng tồn special stock K, <b>không</b> có bút toán.</li>
+<li>Khi dùng: <code>411 K</code> chuyển sang tồn của mình, hoặc xuất trực tiếp <code>201 K</code> / <code>261 K</code>. Lúc này sinh nợ phải trả cho nhà cung cấp trên tài khoản <code>KON</code> theo giá trong info record consignment.</li>
+<li>Định kỳ thanh toán bằng <code>MRKO</code>: tạo chứng từ thanh toán từ các lần rút.</li>
+</ol>
+
+<h2>Kiểm kê (physical inventory)</h2>
+<fig type="flow" caption="Quy trình kiểm kê chuẩn">
+[go] Tạo phiếu / MI01, MI31
+-> in phiếu, khoá xuất nhập (tuỳ chọn)
+[go] Nhập số đếm / MI04
+-> đếm lại nếu lệch nhiều
+[warn] Xem chênh lệch / MI20
+-> duyệt
+[ok] Hạch toán / MI07 (701/702)
+</fig>
+<ul>
+<li>Fiori: Create Physical Inventory Documents, Enter Inventory Count, Post Differences.</li>
+<li>Khoá giao dịch trong lúc đếm: trường "posting block" trên phiếu kiểm kê.</li>
+<li>Kiểm kê theo lô, theo special stock (K, O, W) có T-code / lựa chọn riêng.</li>
+<li>Quy trình cuối năm: chốt nhập xuất, in phiếu theo storage location, đếm, nhập số, phân tích chênh lệch với kế toán, hạch toán, in biên bản. Chênh lệch giá trị đi tài khoản GBB-INV.</li>
+</ul>
+
+<h2>Reservation và xuất kho</h2>
+<p>Reservation (<code>MB21</code>, Fiori Manage Reservations) là yêu cầu xuất kho có kế hoạch: cho cost center, order, chuyển kho. Lệnh sản xuất tự sinh reservation cho NVL theo BOM. Thủ kho xuất (MIGO "Goods Issue", tham chiếu reservation) để số lượng và đối tượng chi phí chính xác.</p>
+
+<h2>Cấu hình kho đáng biết</h2>
+<table>
+<tr><th>Cấu hình</th><th>Chỗ</th></tr>
+<tr><td>Cho phép tồn âm</td><td>Plant (<code>OMJ1</code> theo valuation area) + storage location + material (view Plant data). Kế toán thường không muốn âm kho với vật tư giá V</td></tr>
+<tr><td>Kiểm tra ngày hạch toán, kỳ MM</td><td><code>MMPV</code> / <code>OMSY</code> (bài {{n:mrp-dong-ky-mm}})</td></tr>
+<tr><td>Tự tạo storage location khi nhập</td><td><code>OMB3</code> (automatic creation of storage location data)</td></tr>
+<tr><td>Trường bắt buộc trên MIGO theo movement type</td><td><code>OMJJ</code> → field selection, hoặc "Field selection per movement type"</td></tr>
+<tr><td>Reason for movement (lý do huỷ hàng, trả hàng)</td><td><code>OMJJ</code> → Reason for movement</td></tr>
+<tr><td>Movement type tuỳ chỉnh</td><td>Copy từ mã chuẩn trong <code>OMJJ</code> sang dải 9xx, sửa account grouping để đi tài khoản riêng</td></tr>
+</table>
+
+<h2>Dữ liệu và báo cáo kho</h2>
+<ul>
+<li><b>MATDOC</b> (S/4): một bảng cho chứng từ vật tư, tồn kho tính từ đây. <code>MKPF</code> / <code>MSEG</code> vẫn đọc được qua view.</li>
+<li><code>MMBE</code> (tồn tổng quan), <code>MB52</code> (tồn theo kho, có giá trị), <code>MB51</code> (danh sách chứng từ vật tư), <code>MB5B</code> (tồn tại một ngày trong quá khứ, nhập xuất tồn), <code>MB5T</code> (hàng đi đường), <code>MB5L</code> (tồn theo tài khoản, đối chiếu với sổ cái).</li>
+<li>Fiori: Stock - Single Material, Stock - Multiple Materials, Material Documents Overview, Inventory Turnover Analysis.</li>
+</ul>
+<aside class="real"><p>Kế toán Việt Nam cần <b>báo cáo nhập xuất tồn</b> theo kỳ, có giá trị, khớp với sổ cái 152 / 155 / 156. <code>MB5B</code> chọn "valuated stock" cho số liệu, nhưng thường dự án phải phát triển báo cáo tuỳ chỉnh (hoặc dùng app Material Ledger nếu dùng actual costing) để ra mẫu đúng ý kế toán. Đối chiếu tồn kho với sổ cái dùng <code>MB5L</code>.</p></aside>
+
+<quiz q="Xuất kho tiêu huỷ hàng hỏng nên dùng movement type nào?">
+- 201
++ 551
+- 702
+- 122
+? 551 là scrapping, đi tài khoản GBB-VNG. 702 dùng cho chênh lệch kiểm kê, 201 cho xuất tiêu dùng cost center.
+</quiz>
+<quiz q="Nhập hàng ký gửi của nhà cung cấp (101 K). Bút toán là gì?">
+- Nợ tồn kho / Có GR/IR
++ Không có bút toán, chỉ tăng special stock K
+- Nợ tồn kho / Có phải trả hàng ký gửi
+- Nợ chi phí / Có GR/IR
+? Hàng ký gửi chưa thuộc sở hữu. Nợ phải trả chỉ phát sinh khi rút dùng (411 K, 201 K...).
+</quiz>
+<quiz q="Báo cáo nào dùng để đối chiếu tồn kho MM với số dư tài khoản sổ cái?">
+- MMBE
+- MB51
++ MB5L
+- ME2N
+? MB5L (List of Stock Values: Balances) so sánh giá trị tồn kho theo tài khoản với số dư GL.
+</quiz>
+
+<details class="ex"><summary>Viết bút toán cho chuỗi nghiệp vụ</summary>
+<p>Vật tư RM-01 (giá V, tồn 100 kg giá 20.000 đ/kg). Viết bút toán cho: (1) nhập 50 kg theo PO giá 23.000; (2) xuất 30 kg cho lệnh sản xuất; (3) kiểm kê thiếu 2 kg; (4) tiêu huỷ 5 kg. Tính giá bình quân sau bước 1.</p>
+<details class="sol"><summary>Lời giải</summary>
+<ul>
+<li>(1) Nợ 152 / Có GR/IR: 50 × 23.000 = 1.150.000. Giá bình quân mới = (2.000.000 + 1.150.000) / 150 = 21.000.</li>
+<li>(2) 261: Nợ chi phí NVL (order) / Có 152: 30 × 21.000 = 630.000.</li>
+<li>(3) 702: Nợ chi phí chênh lệch kiểm kê / Có 152: 2 × 21.000 = 42.000.</li>
+<li>(4) 551: Nợ chi phí huỷ hàng / Có 152: 5 × 21.000 = 105.000.</li>
+</ul>
+<p>Với giá V, mọi lần xuất dùng giá bình quân hiện tại. Bước 1 không có chênh lệch giá vì giá V hấp thụ toàn bộ giá PO vào giá bình quân.</p>
+</details>
+</details>

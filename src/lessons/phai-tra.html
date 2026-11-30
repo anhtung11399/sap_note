@@ -1,0 +1,131 @@
+<h2>Hai nguồn hoá đơn nhà cung cấp</h2>
+<table>
+<tr><th></th><th>Hoá đơn MM (có PO)</th><th>Hoá đơn FI (không PO)</th></tr>
+<tr><td>Nhập bằng</td><td><code>MIRO</code> (bài {{n:hoa-don-ncc}})</td><td><code>FB60</code>, Fiori Create Incoming Invoices / Manage Supplier Line Items</td></tr>
+<tr><td>Dùng cho</td><td>Hàng hoá, dịch vụ có đặt hàng</td><td>Điện, nước, phí ngân hàng, thuê văn phòng, dịch vụ nhỏ không qua mua hàng</td></tr>
+<tr><td>Đối ứng</td><td>GR/IR hoặc tài khoản trên PO</td><td>Tài khoản chi phí nhập tay + cost center</td></tr>
+<tr><td>Kiểm soát</td><td>So khớp ba chiều, tolerance</td><td>Quy trình duyệt (park → post), phân quyền</td></tr>
+</table>
+<je title="Hoá đơn tiền điện không PO" ref="FB60">
+N 64270000 Chi phí điện - CC VN10_ADM | 20.000.000 | 40
+N 13310000 Thuế GTGT được khấu trừ | 2.000.000 | 40 / V1
+C 33110000 Phải trả - EVN (qua NCC 2000456) | 22.000.000 | 31
+</je>
+
+<h2>Payment terms</h2>
+<p>Payment terms (<code>OBB8</code>) tính <b>ngày đến hạn</b> và <b>chiết khấu thanh toán sớm</b> từ ngày gốc (baseline date). Ví dụ:</p>
+<table>
+<tr><th>Mã</th><th>Ý nghĩa</th></tr>
+<tr><td><code>0001</code></td><td>Thanh toán ngay</td></tr>
+<tr><td><code>Z030</code></td><td>30 ngày kể từ ngày chứng từ</td></tr>
+<tr><td><code>Z2N1</code></td><td>Trả trong 10 ngày giảm 2%, trong 30 ngày trả đủ</td></tr>
+<tr><td><code>ZEOM</code></td><td>Thanh toán cuối tháng sau</td></tr>
+</table>
+<p>Payment terms trên dữ liệu FI (FLVN00) dùng cho FB60. Trên dữ liệu mua hàng (FLVN01) được đề xuất vào PO và từ PO sang MIRO. Lệch nhau là nguồn khiếu nại phổ biến.</p>
+
+<h2>Tạm ứng cho nhà cung cấp (down payment)</h2>
+<p>Công nợ tạm ứng phải tách khỏi công nợ thường (trình bày bên Tài sản: trả trước cho người bán). SAP dùng <b>special GL indicator</b>: cùng nhà cung cấp nhưng ghi vào <b>reconciliation account thay thế</b>.</p>
+<table>
+<tr><th>Special GL</th><th>Ý nghĩa</th><th>Bước</th></tr>
+<tr><td><code>F</code></td><td>Yêu cầu tạm ứng (down payment request, bút toán ghi nhớ, không vào sổ)</td><td><code>F-47</code>, F110 có thể trả theo request</td></tr>
+<tr><td><code>A</code></td><td>Tạm ứng đã trả</td><td><code>F-48</code> (thủ công) hoặc F110</td></tr>
+<tr><td></td><td>Đối trừ tạm ứng khi có hoá đơn</td><td><code>F-54</code>, hoặc trong MIRO cho PO có down payment</td></tr>
+</table>
+<je title="Trả tạm ứng 30% hợp đồng" ref="F-48, special GL A">
+N 33180000 Trả trước cho người bán (NCC 2000123, sp.GL A) | 300.000.000 | 29
+C 11210100 Tiền gửi VCB | 300.000.000 | 50
+</je>
+<je title="Hoá đơn về, đối trừ tạm ứng" ref="MIRO rồi F-54">
+N 33110000 Phải trả người bán | 300.000.000 | 21
+C 33180000 Trả trước cho người bán (sp.GL A) | 300.000.000 | 39
+</je>
+<p>Cấu hình: <code>OBYR</code> (FBKP → special GL) gán reconciliation account thay thế cho từng reconciliation account thường. Trong S/4 có thêm down payment theo PO (Fiori Manage Down Payment Requests) liên kết chặt với dòng PO.</p>
+
+<h2>Chạy thanh toán tự động F110</h2>
+<h3>Cấu hình (FBZP)</h3>
+<ol class="steps">
+<li><b>All company codes</b>: company code nào thanh toán cho ai (paying company code), có dùng special GL nào không.</li>
+<li><b>Paying company codes</b>: số tiền tối thiểu, mẫu in, sender details.</li>
+<li><b>Payment methods in country</b> (VN): ví dụ <code>T</code> chuyển khoản, <code>C</code> tiền mặt / séc; loại (outgoing), yêu cầu trường gì trên master nhà cung cấp (số tài khoản ngân hàng), định dạng file (DMEE).</li>
+<li><b>Payment methods in company code</b>: số tiền tối thiểu / tối đa, có cho ngoại tệ, cho nước ngoài không, form.</li>
+<li><b>Bank determination</b>: ranking order (ưu tiên trả bằng ngân hàng nào cho phương thức nào, tiền tệ nào), bank accounts (house bank / account ID → tài khoản trung gian chi ra), available amounts (số tiền còn được chi theo ngân hàng), value date.</li>
+</ol>
+<h3>Chạy F110 (Fiori: Manage Automatic Payments)</h3>
+<fig type="flow" caption="Các bước của một lần chạy thanh toán">
+[go] Parameters / ngày, company code, phương thức, NCC
+-> Proposal
+[warn] Proposal / danh sách đề xuất, exception list
+-> sửa / khoá bớt
+[go] Payment run / hạch toán thanh toán và clear công nợ
+-> Printout
+[ok] File ngân hàng / UNC, DME
+</fig>
+<sap title="Automatic Payment Transactions: Status" tcode="F110">
+Run date: 31.03.2025
+Identification: TT01
+# Parameter
+Company codes: 1000
+Pmt meths: T
+Next p/date: 07.04.2025
+Vendor: 2000000 đến 2999999
+# Status
+Parameters have been entered
+Payment proposal has been created
+Payment run has been carried out
+Posting orders: 42 generated, 42 completed
+</sap>
+<je title="Bút toán F110 (theo từng nhà cung cấp)" ref="F110, document type ZP">
+N 33110000 Phải trả NCC 2000123 (clear các hoá đơn) | 660.000.000 | 25
+C 11210109 Tiền gửi VCB - trung gian chi ra | 660.000.000 | 50
+</je>
+<p>Tiền chưa trừ thẳng vào tài khoản ngân hàng chính mà vào <b>tài khoản trung gian</b> (outgoing clearing). Khi sao kê ngân hàng về xác nhận đã chi, bút toán Nợ trung gian / Có tiền gửi được ghi (bài {{n:ngan-hang-ngoai-te}}).</p>
+<aside class="tip"><p>Hoá đơn không lên proposal? Kiểm tra theo thứ tự: chưa đến hạn (theo "Next p/date"), có payment block (R từ MIRO, hoặc block trên master), master NCC thiếu payment method hoặc thiếu ngân hàng, phương thức không nằm trong khoảng tiền tối thiểu / tối đa, house bank không còn available amount. Xem <b>exception list</b> trong log proposal.</p></aside>
+
+<h2>Thanh toán thủ công và clearing</h2>
+<ul>
+<li><code>F-53</code> (post outgoing payment): thanh toán thủ công một hoặc nhiều hoá đơn, chọn khoản mở để clear.</li>
+<li><code>F-44</code> (clear vendor): đối trừ các khoản mở đã cân (ví dụ hoá đơn và credit memo).</li>
+<li>Thanh toán một phần (<b>partial payment</b>): hoá đơn vẫn mở, khoản trả là khoản mở riêng có tham chiếu. <b>Residual payment</b>: hoá đơn bị clear, phần còn lại tạo khoản mở mới. Kế toán Việt Nam thường thích partial (giữ hoá đơn gốc mở).</li>
+<li>Tự động clear (<code>F.13</code> / <code>F13E</code>): đối trừ theo quy tắc (assignment, reference...) cấu hình ở <code>OB74</code>. Rất hữu ích cho GR/IR và tài khoản trung gian.</li>
+</ul>
+
+<h2>Thuế nhà thầu nước ngoài (FCT)</h2>
+<p>Thanh toán cho nhà thầu nước ngoài (phí bản quyền, dịch vụ từ nước ngoài) phải khấu trừ thuế nhà thầu (VAT và TNDN theo tỷ lệ) và nộp thay. Trên SAP dùng <b>extended withholding tax</b>: WHT type (thời điểm khấu trừ: lúc ghi nhận hoá đơn hay lúc thanh toán), WHT code (tỷ lệ), gán cho nhà cung cấp. Thiết kế cụ thể (gross-up khi hợp đồng ghi giá đã gồm thuế hay chưa gồm) cần thống nhất với bộ phận thuế, và thường có mẫu tờ khai riêng.</p>
+
+<h2>Báo cáo và đối chiếu công nợ phải trả</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Dùng để</th></tr>
+<tr><td><code>FBL1N</code> / <code>FBL1H</code></td><td>Manage Supplier Line Items</td><td>Chi tiết khoản mở / đã clear theo NCC</td></tr>
+<tr><td><code>FK10N</code></td><td>Display Supplier Balances</td><td>Số dư theo kỳ</td></tr>
+<tr><td><code>S_ALR_87012078</code></td><td>Supplier aging</td><td>Tuổi nợ phải trả</td></tr>
+<tr><td><code>F.18</code></td><td></td><td>Thư xác nhận công nợ (balance confirmation)</td></tr>
+<tr><td><code>S_ALR_87012082</code></td><td></td><td>Số dư theo kỳ cho nhiều NCC</td></tr>
+</table>
+<aside class="real"><p>Kế toán Việt Nam cần <b>sổ chi tiết công nợ</b> và <b>biên bản đối chiếu công nợ</b> theo mẫu, có số dư đầu kỳ, phát sinh Nợ / Có, số dư cuối kỳ theo từng nhà cung cấp, cả phần tạm ứng (special GL). Báo cáo chuẩn không ra đúng mẫu, nên đây gần như luôn là một báo cáo phát triển trong dự án Việt Nam. Viết spec cẩn thận phần special GL và tiền tệ.</p></aside>
+
+<quiz q="Hoá đơn đến hạn nhưng không xuất hiện trong proposal F110. Nguyên nhân KHÔNG phải?">
+- Hoá đơn có payment block R
+- Nhà cung cấp thiếu thông tin ngân hàng cho phương thức T
+- Số tiền vượt mức tối đa của payment method trong company code
++ Nhà cung cấp có số dư Có lớn
+? Số dư lớn không ngăn thanh toán. Khoá thanh toán, thiếu ngân hàng, vượt giới hạn số tiền của phương thức đều làm hoá đơn rơi vào exception list.
+</quiz>
+<quiz q="Vì sao F110 ghi Có tài khoản trung gian thay vì tài khoản tiền gửi chính?">
++ Vì tiền thực sự rời ngân hàng khi ngân hàng xử lý; tài khoản trung gian được đối trừ khi sao kê xác nhận, giúp đối chiếu ngân hàng
+- Vì tài khoản chính không có open item
+- Vì luật Việt Nam bắt buộc
+- Vì F110 không ghi được vào tài khoản cash
+? Mô hình trung gian (tiền đang chuyển) phản ánh đúng thời điểm và cho phép đối chiếu tự động với sao kê.
+</quiz>
+
+<details class="ex"><summary>Cấu hình F110 cho hai ngân hàng</summary>
+<p>Công ty trả lương / NCC bằng VCB cho NCC có tài khoản VCB (cùng hệ thống, phí thấp), các NCC khác trả bằng BIDV. Ngoại tệ USD chỉ trả qua VCB. Mô tả cấu hình ranking order và bank accounts.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Phương thức: <code>T</code> chuyển khoản VND, <code>U</code> chuyển khoản USD.</li>
+<li>Ranking order: T / VND: rank 1 VCB01, rank 2 BIDV01. U / USD: rank 1 VCB01.</li>
+<li>Chọn ngân hàng theo ngân hàng của NCC: chuẩn ranking không theo ngân hàng người nhận. Có thể dùng "house bank" trên master NCC (FLVN00) để chỉ định VCB cho NCC có tài khoản VCB, các NCC còn lại để trống để đi theo ranking (BIDV đứng đầu nếu muốn). Hoặc BAdI / exit để chọn ngân hàng theo ngân hàng người nhận (phát triển).</li>
+<li>Available amounts: nhập hạn mức mỗi ngân hàng để F110 không chi quá số dư dự kiến.</li>
+</ul>
+</details>
+</details>

@@ -1,0 +1,136 @@
+<h2>Cấu trúc một chứng từ FI</h2>
+<p>Mọi bút toán tài chính trong SAP là một <b>chứng từ</b> (document) có header và các dòng:</p>
+<table>
+<tr><th>Phần</th><th>Bảng</th><th>Trường chính</th></tr>
+<tr><td>Header</td><td><code>BKPF</code></td><td>Company code, số chứng từ (<code>BELNR</code>), năm, <b>document type</b>, ngày chứng từ, <b>ngày hạch toán</b>, kỳ, reference (<code>XBLNR</code>), header text, tiền tệ, tỷ giá, người nhập</td></tr>
+<tr><td>Dòng (entry view)</td><td><code>BSEG</code></td><td><b>Posting key</b>, tài khoản, số tiền, thuế, assignment (<code>ZUONR</code>), text, đối tượng CO</td></tr>
+<tr><td>Dòng ledger (general ledger view)</td><td><code>ACDOCA</code></td><td>Mỗi ledger một bộ dòng, có thể bị tách thêm bởi document splitting</td></tr>
+</table>
+<p>Số chứng từ là duy nhất theo <b>company code + năm tài chính</b>. Cùng số 100000001 có thể tồn tại ở năm 2024 và 2025.</p>
+
+<h2>Document type</h2>
+<p>Document type (<code>OBA7</code>) phân loại chứng từ và điều khiển: number range, loại tài khoản được phép (D khách hàng, K nhà cung cấp, S GL, A tài sản, M vật tư), có cần reference không, ledger group, có phải chứng từ đảo không.</p>
+<table>
+<tr><th>Loại</th><th>Dùng cho</th><th>Sinh bởi</th></tr>
+<tr><td><code>SA</code></td><td>Bút toán tổng hợp GL</td><td>FB50, F-02</td></tr>
+<tr><td><code>KR</code> / <code>KG</code> / <code>KZ</code></td><td>Hoá đơn NCC / credit memo NCC / thanh toán NCC</td><td>FB60, FB65, F-53, F110</td></tr>
+<tr><td><code>DR</code> / <code>DG</code> / <code>DZ</code></td><td>Hoá đơn KH / credit memo KH / thu tiền KH</td><td>FB70, FB75, F-28</td></tr>
+<tr><td><code>RV</code></td><td>Billing từ SD</td><td>VF01</td></tr>
+<tr><td><code>WE</code>, <code>WA</code>, <code>WL</code></td><td>Nhập kho / xuất kho / xuất giao hàng</td><td>MIGO</td></tr>
+<tr><td><code>RE</code> (<code>RN</code>)</td><td>Hoá đơn MM</td><td>MIRO</td></tr>
+<tr><td><code>AA</code>, <code>AF</code></td><td>Tài sản / khấu hao</td><td>AA</td></tr>
+<tr><td><code>AB</code></td><td>Bút toán clearing / chung</td><td>Clearing</td></tr>
+</table>
+<aside class="real"><p>Kế toán Việt Nam quen "loại chứng từ" theo nghiệp vụ: phiếu thu, phiếu chi, giấy báo Nợ, giấy báo Có, phiếu kế toán. Dự án thường tạo document type riêng cho từng loại (<code>ZT</code> phiếu thu tiền mặt, <code>ZC</code> phiếu chi, <code>ZB</code> báo Nợ...) kèm number range riêng để số chứng từ liên tục theo từng loại và in mẫu đúng.</p></aside>
+
+<h2>Posting key</h2>
+<p>Posting key 2 số (<code>OB41</code>) cho biết <b>Nợ hay Có</b>, <b>loại tài khoản</b>, và field status của dòng. Trên Fiori / FB50 bạn chỉ chọn Debit / Credit, hệ thống tự chọn key, nhưng khi đọc chứng từ, xử lý upload hay tra bảng thì cần biết.</p>
+<table>
+<tr><th>Loại tài khoản</th><th>Nợ</th><th>Có</th></tr>
+<tr><td>GL (S)</td><td><code>40</code></td><td><code>50</code></td></tr>
+<tr><td>Khách hàng (D)</td><td><code>01</code> hoá đơn, <code>09</code> special GL</td><td><code>11</code> credit memo, <code>15</code> thu tiền, <code>19</code> special GL</td></tr>
+<tr><td>Nhà cung cấp (K)</td><td><code>21</code> credit memo, <code>25</code> thanh toán, <code>29</code> special GL</td><td><code>31</code> hoá đơn, <code>39</code> special GL</td></tr>
+<tr><td>Tài sản (A)</td><td><code>70</code></td><td><code>75</code></td></tr>
+<tr><td>Vật tư (M)</td><td><code>89</code></td><td><code>99</code></td></tr>
+</table>
+
+<h2>Number range</h2>
+<p>Number range (<code>FBN1</code>) theo company code và năm (hoặc năm 9999 = dùng mãi). Document type trỏ vào một number range. Nội bộ (hệ thống cấp) hay ngoài (người dùng nhập).</p>
+<aside class="warn"><p>Cuối năm phải tạo number range cho năm mới nếu cấu hình theo năm, nếu không ngày 1/1 không ai hạch toán được. Đưa việc này vào checklist đóng năm (bài {{n:dong-so}}). Number range là cấu hình nhưng <b>không nên transport</b> (sẽ ghi đè trạng thái số hiện tại), tạo trực tiếp ở từng hệ thống.</p></aside>
+
+<h2>Kỳ kế toán (posting period)</h2>
+<p>Fiscal year variant <code>K4</code>: 12 kỳ theo tháng + 4 kỳ đặc biệt (13-16) dùng cho điều chỉnh cuối năm sau khi đã đóng tháng 12. Mở / đóng kỳ bằng <code>OB52</code> (Fiori: Manage Posting Periods):</p>
+<sap title="Open and Close Posting Periods" tcode="OB52">
+| Var. | A | From acct | To account | From per.1 | Year | To period | Year | From per.2 | Year | To period | Year | AuGr |
+| 1000 | + | | | 3 | 2025 | 3 | 2025 | 13 | 2024 | 16 | 2024 | |
+| 1000 | A | | ZZZZZZZZZZ | 3 | 2025 | 3 | 2025 | | | | | |
+| 1000 | D | | ZZZZZZZZZZ | 3 | 2025 | 3 | 2025 | | | | | |
+| 1000 | K | | ZZZZZZZZZZ | 3 | 2025 | 3 | 2025 | | | | | |
+| 1000 | M | | ZZZZZZZZZZ | 3 | 2025 | 3 | 2025 | | | | | |
+| 1000 | S | | ZZZZZZZZZZ | 2 | 2025 | 3 | 2025 | | | | | KT_TRUONG |
+</sap>
+<ul>
+<li>Dòng <code>+</code> là điều kiện chung, bắt buộc phải mở. Các dòng A / D / K / M / S thu hẹp theo loại tài khoản và khoảng tài khoản.</li>
+<li><b>Interval 1</b> và <b>interval 2</b>: có thể mở hai khoảng, interval 1 có thể giới hạn cho một <b>authorization group</b> (cột AuGr), ví dụ chỉ nhóm kế toán trưởng được hạch toán GL vào kỳ 2 đã đóng.</li>
+<li>Ví dụ trên: đầu tháng 3, mọi người hạch toán kỳ 3, riêng nhóm kế toán trưởng còn hạch toán GL được kỳ 2 để điều chỉnh. Kỳ 13-16 năm 2024 mở để điều chỉnh quyết toán năm.</li>
+<li>Đóng kỳ cho M (vật tư) trước để chặn nghiệp vụ kho, rồi D / K, cuối cùng S.</li>
+</ul>
+
+<h2>Ledger, tiền tệ</h2>
+<ul>
+<li>Mỗi company code có <b>local currency</b> (VND, tiền ghi sổ) và có thể có <b>group currency</b> (tiền tập đoàn), thêm các loại tiền khác (tới 10 tiền trong S/4).</li>
+<li>Mỗi chứng từ ghi số tiền theo <b>transaction currency</b> (tiền giao dịch) và quy đổi sang các tiền còn lại theo tỷ giá (<code>OB08</code>, exchange rate type <code>M</code>).</li>
+<li>Ledger 0L luôn nhận bút toán. Bút toán chỉ cho một chuẩn mực (ví dụ điều chỉnh VAS) hạch toán với <b>ledger group</b> cụ thể (<code>FB01L</code>, hoặc FB50L, Post General Journal Entries chọn ledger group).</li>
+</ul>
+<aside class="warn"><p><b>VND không có số lẻ</b> trong SAP (bảng <code>TCURX</code>, 0 decimals). Chương trình / interface tự viết hay xử lý sai: số tiền VND trong một số bảng được lưu nhân 100 nội bộ. Viết spec interface luôn yêu cầu dùng hàm chuyển đổi tiền tệ chuẩn và test với VND số lớn.</p></aside>
+
+<h2>Document splitting</h2>
+<p>Bạn muốn <b>bảng cân đối kế toán</b> (không chỉ lãi lỗ) theo profit center hoặc segment. Vấn đề: dòng chi phí có profit center, nhưng dòng công nợ nhà cung cấp hay dòng thuế thì không. Document splitting tự <b>tách</b> các dòng không có đối tượng theo tỷ lệ các dòng có đối tượng.</p>
+<p>Ví dụ hoá đơn dịch vụ 330.000 cho hai profit center:</p>
+<je title="Entry view (chứng từ như người dùng nhập)" ref="FB60">
+N 64270000 Chi phí dịch vụ - PC_HCM | 200.000 | 40
+N 64270000 Chi phí dịch vụ - PC_HN | 100.000 | 40
+N 13310000 VAT đầu vào (không có PC) | 30.000 | 40
+C 33110000 Phải trả NCC (không có PC) | 330.000 | 31
+</je>
+<je title="General ledger view sau document splitting" note="Dòng thuế và công nợ được tách theo tỷ lệ 2:1 của các dòng chi phí, nên mỗi profit center tự cân Nợ = Có. Từ đó lập được bảng cân đối cho từng profit center.">
+N 64270000 Chi phí - PC_HCM | 200.000 |
+N 64270000 Chi phí - PC_HN | 100.000 |
+N 13310000 VAT - PC_HCM | 20.000 |
+N 13310000 VAT - PC_HN | 10.000 |
+C 33110000 Phải trả - PC_HCM | 220.000 |
+C 33110000 Phải trả - PC_HN | 110.000 |
+</je>
+<p>Cấu hình chính (IMG General Ledger → Business Transactions → Document Splitting):</p>
+<ol>
+<li><b>Splitting characteristics</b>: profit center, segment (có thể business area, fund...). Bật "zero balance" để mỗi giá trị tự cân bằng, "mandatory" nếu bắt buộc phải có.</li>
+<li><b>Item category</b> của tài khoản (tài sản, khách hàng, chi phí, thuế...), và <b>business transaction / variant</b> gán cho document type: quy định dòng nào là "gốc", dòng nào được tách.</li>
+<li><b>Splitting method</b> (chuẩn <code>0000000012</code>) và kích hoạt theo company code.</li>
+</ol>
+<aside class="warn"><p>Bật document splitting sau khi đã go-live là dự án lớn (SAP có dịch vụ / công cụ chuyển đổi riêng). Quyết định ngay giai đoạn thiết kế, và test kỹ vì lỗi "Balancing field Profit Center in line item not filled" sẽ chặn hạch toán.</p></aside>
+
+<h2>Các thao tác chứng từ hay dùng</h2>
+<table>
+<tr><th>Việc</th><th>T-code</th><th>Ghi chú</th></tr>
+<tr><td>Hạch toán GL</td><td><code>FB50</code> (Enjoy), <code>F-02</code> (cổ điển, mọi loại tài khoản)</td><td>Fiori: Post General Journal Entries (có upload Excel)</td></tr>
+<tr><td>Park / sửa / post chứng từ tạm</td><td><code>FV50</code>, <code>FBV0</code>, <code>FBV2</code></td><td>Dùng cho quy trình duyệt: người lập park, người duyệt post</td></tr>
+<tr><td>Hold (lưu nháp cá nhân)</td><td>Nút Hold trên FB50</td><td>Chưa có số chứng từ</td></tr>
+<tr><td>Đảo chứng từ</td><td><code>FB08</code> (một), <code>F.80</code> (hàng loạt)</td><td>Chọn reversal reason (<code>FB08</code> lý do 01 cùng kỳ, 02 kỳ khác...). Chứng từ MM / SD phải đảo từ phân hệ gốc (MIGO, MR8M, VF11)</td></tr>
+<tr><td>Đảo âm (negative posting)</td><td>Reversal reason có cờ negative posting</td><td>Không làm tăng số phát sinh Nợ / Có, kế toán Việt Nam thường ưa chuộng ("bút toán đỏ")</td></tr>
+<tr><td>Bút toán định kỳ</td><td><code>FBD1</code> tạo mẫu, <code>F.14</code> chạy</td><td>Chi phí thuê nhà, phân bổ cố định hằng tháng</td></tr>
+<tr><td>Sửa chứng từ</td><td><code>FB02</code></td><td>Chỉ sửa được trường cho phép (text, assignment...). Số tiền, tài khoản không sửa được</td></tr>
+<tr><td>Xem</td><td><code>FB03</code>, <code>FAGLL03H</code> / <code>FAGLL03</code> (dòng GL), <code>FAGLB03</code> (số dư)</td><td>Fiori: Display Line Items in General Ledger, Trial Balance</td></tr>
+</table>
+
+<quiz q="Chứng từ nhập kho WE sai cần đảo. Làm ở đâu?">
+- FB08
++ Đảo từ MIGO (huỷ chứng từ vật tư, ví dụ 102 hoặc Cancel), chứng từ FI tự đảo theo
+- F.80
+- FB02
+? Chứng từ FI sinh từ MM / SD phải được đảo từ phân hệ gốc để số lượng và giá trị đồng bộ.
+</quiz>
+<quiz q="Đầu tháng 4, chỉ kế toán trưởng được hạch toán GL vào tháng 3. Cấu hình thế nào?">
++ OB52: interval 1 cho kỳ 3 với authorization group của kế toán trưởng, interval 2 cho kỳ 4 mở chung
+- Đóng kỳ 3 hoàn toàn
+- Dùng kỳ đặc biệt 13
+- Tạo document type riêng
+? Interval 1 của OB52 có thể giới hạn theo authorization group (đối tượng F_BKPF_BUP).
+</quiz>
+<quiz q="Vì sao cần document splitting?">
+- Để chứng từ có nhiều dòng hơn
++ Để mọi dòng (kể cả công nợ, thuế) có profit center / segment, lập được bảng cân đối theo các chiều đó
+- Để tách thuế ra khỏi hoá đơn
+- Để hạch toán song song nhiều ledger
+? Splitting gán đối tượng cho các dòng vốn không có, theo tỷ lệ của các dòng gốc.
+</quiz>
+
+<details class="ex"><summary>Thiết kế loại chứng từ cho kế toán Việt Nam</summary>
+<p>Kế toán trưởng muốn: số phiếu thu, phiếu chi tiền mặt liên tục theo từng năm; giấy báo Nợ / Có theo từng ngân hàng; phiếu kế toán tổng hợp. Đề xuất document type, number range, cách in mẫu chứng từ.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Document type: ZT (phiếu thu), ZC (phiếu chi), ZN (báo Nợ), ZK (báo Có), SA (phiếu kế toán). Mỗi loại một number range theo năm.</li>
+<li>Báo Nợ / Có theo từng ngân hàng: hoặc mỗi ngân hàng một document type (nhiều loại, khó bảo trì), hoặc một document type + số thứ tự riêng theo ngân hàng lưu ở trường tuỳ chỉnh (cần phát triển). Thảo luận với kế toán xem thật sự cần không.</li>
+<li>Mẫu in phiếu thu / chi theo mẫu của chế độ kế toán (Adobe Form), số tiền bằng chữ tiếng Việt, người nộp / nhận lấy từ trường nào: đây là một Form trong RICEFW.</li>
+</ul>
+</details>
+</details>

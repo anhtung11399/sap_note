@@ -1,0 +1,147 @@
+<h2>Hai cách định giá: S và V</h2>
+<p>Mỗi vật tư có định giá (valuated) mang một <b>price control</b> trong view Accounting 1:</p>
+<table>
+<tr><th></th><th><b>V</b> - Moving average price (bình quân di động)</th><th><b>S</b> - Standard price (giá chuẩn)</th></tr>
+<tr><td>Giá kho thay đổi khi nào</td><td>Mỗi lần nhập có giá khác: giá bình quân được tính lại</td><td>Cố định trong kỳ, chỉ đổi khi chạy cập nhật giá (cost estimate, MR21)</td></tr>
+<tr><td>Chênh lệch giữa giá mua và giá kho</td><td>Vào giá trị tồn kho (trừ khi tồn không đủ)</td><td>Vào tài khoản <b>chênh lệch giá</b> (PRD)</td></tr>
+<tr><td>Hay dùng cho</td><td>Nguyên liệu, hàng hoá, phụ tùng mua ngoài</td><td>Bán thành phẩm, thành phẩm tự sản xuất (để so sánh với thực tế, tính chênh lệch sản xuất)</td></tr>
+<tr><td>Phù hợp kế toán Việt Nam</td><td>Gần với "bình quân gia quyền liên hoàn"</td><td>Cần Material Ledger actual costing nếu phải báo cáo giá thực tế theo VAS (bài {{n:gia-thanh}})</td></tr>
+</table>
+
+<h3>Ví dụ: cùng một lần nhập, hai cách định giá</h3>
+<p>Tồn 100 cái, giá kho 10.000. Nhập 50 cái theo PO giá 12.000.</p>
+<je title="Vật tư giá V" ref="MIGO 101">
+N 15210000 Nguyên liệu | 600.000 | BSX
+C 33190000 GR/IR | 600.000 | WRX
+</je>
+<p>Giá bình quân mới = (1.000.000 + 600.000) / 150 = <b>10.667</b>.</p>
+<je title="Vật tư giá S = 10.000" ref="MIGO 101">
+N 15210000 Nguyên liệu (50 × 10.000) | 500.000 | BSX
+N 63290000 Chênh lệch giá mua | 100.000 | PRD
+C 33190000 GR/IR (50 × 12.000) | 600.000 | WRX
+</je>
+<p>Giá kho vẫn 10.000. GR/IR luôn ghi theo <b>giá PO</b>, vì đó là số tiền sẽ phải trả.</p>
+
+<h3>Khi hoá đơn khác giá PO</h3>
+<p>Hoá đơn về giá 12.500 thay vì 12.000 (chênh 25.000 cho 50 cái):</p>
+<table>
+<tr><th>Tình huống</th><th>Chênh lệch 25.000 đi đâu</th></tr>
+<tr><td>Giá V, tồn kho còn đủ số lượng</td><td>Vào tồn kho (BSX), giá bình quân tăng</td></tr>
+<tr><td>Giá V, đã xuất hết (tồn ít hơn số lượng hoá đơn)</td><td>Phần không còn tồn đi PRD (vì không còn hàng để "gánh")</td></tr>
+<tr><td>Giá S</td><td>Toàn bộ vào PRD</td></tr>
+</table>
+<aside class="real"><p>Đây là nguồn hỏi đáp phổ biến nhất của kế toán với consultant MM: "Sao tài khoản chênh lệch giá có số dư?" Câu trả lời thường là: giá S, hoặc giá V nhưng hàng đã xuất trước khi hoá đơn về, hoặc chênh lệch tỷ giá với PO ngoại tệ (KDM).</p></aside>
+
+<h2>Material Ledger trong S/4HANA</h2>
+<ul>
+<li><b>Bắt buộc</b> cho định giá vật tư. Tồn kho được định giá song song theo nhiều <b>loại tiền</b> (tiền công ty VND, tiền tập đoàn USD...) và có thể nhiều <b>cách định giá</b> (legal, group, profit center valuation).</li>
+<li><b>Actual costing</b> (giá thực tế cuối kỳ) là <b>tuỳ chọn</b>: bật thì cuối tháng chạy cockpit <code>CKMLCP</code> để phân bổ chênh lệch giá (PRD) vào tồn kho cuối kỳ và giá vốn, ra giá thực tế theo kỳ (periodic unit price). Rất phù hợp yêu cầu giá thực tế của kế toán Việt Nam khi dùng giá S cho thành phẩm.</li>
+<li>Tra cứu: <code>CKM3</code> (Material Price Analysis): nhập xuất tồn của một vật tư trong kỳ theo giá trị, chênh lệch.</li>
+</ul>
+
+<h2>Account determination MM: OBYC</h2>
+<p>Đây là bài quan trọng nhất của chặng MM với người học FICO. Mọi bút toán tự động của MM được tìm tài khoản theo chuỗi:</p>
+<fig type="flow" dir="down" caption="Cách SAP tìm tài khoản cho một dòng bút toán MM">
+[fe] Chart of accounts / từ company code của plant
+-> +
+[go] Transaction key / BSX, WRX, GBB, PRD... (từ movement type)
+-> +
+[go] Valuation grouping code / từ valuation area (OMWD)
+-> +
+[go] General modifier / VBR, VAX, VNG... (từ movement type)
+-> +
+[go] Valuation class / từ material master
+-> =
+[ok] GL account / Nợ hoặc Có (OBYC)
+</fig>
+<ul>
+<li><b>Transaction key</b> (process key): loại dòng bút toán. Movement type quyết định dùng key nào (<code>OMJJ</code> → Account grouping).</li>
+<li><b>Valuation grouping code</b> (valuation modifier, <code>OMWD</code>): gom các plant dùng chung cách xác định tài khoản. Bật ở <code>OMWM</code>. Hai plant cần tài khoản khác nhau thì gán code khác nhau.</li>
+<li><b>General modifier</b> (account modifier): chia nhỏ một key, ví dụ GBB-VBR (xuất tiêu dùng), GBB-VAX (giá vốn bán hàng), GBB-VNG (huỷ hàng).</li>
+<li><b>Valuation class</b>: nhóm vật tư (bài {{n:du-lieu-goc-mm}}).</li>
+</ul>
+<h3>Các transaction key quan trọng</h3>
+<table>
+<tr><th>Key</th><th>Dòng bút toán</th><th>Ví dụ tài khoản VAS</th></tr>
+<tr><td><code>BSX</code></td><td>Tồn kho (mọi tăng / giảm tồn)</td><td>152, 153, 155, 156</td></tr>
+<tr><td><code>WRX</code></td><td>GR/IR clearing</td><td>3319 trung gian (tuỳ thiết kế)</td></tr>
+<tr><td><code>PRD</code></td><td>Chênh lệch giá (modifier: trống = GR/IR, PRF = sản xuất, PRA = xuất kho với tồn không đủ...)</td><td>632 / tài khoản chênh lệch</td></tr>
+<tr><td><code>GBB</code></td><td>Đối ứng của giao dịch kho, chia theo modifier</td><td></td></tr>
+<tr><td>GBB-<code>VBR</code></td><td>Xuất tiêu dùng nội bộ (cost center, order)</td><td>621, 627, 641, 642</td></tr>
+<tr><td>GBB-<code>VAX</code> / <code>VAY</code></td><td>Giá vốn hàng bán (không / có CO-PA)</td><td>632</td></tr>
+<tr><td>GBB-<code>VNG</code></td><td>Huỷ hàng</td><td>811 / 632</td></tr>
+<tr><td>GBB-<code>INV</code></td><td>Chênh lệch kiểm kê</td><td>1381, 3381, 632</td></tr>
+<tr><td>GBB-<code>BSA</code></td><td>Nhập tồn đầu kỳ (561)</td><td>Tài khoản chuyển đổi số dư</td></tr>
+<tr><td>GBB-<code>ZOB</code></td><td>Nhập kho không PO (501)</td><td></td></tr>
+<tr><td>GBB-<code>AUF</code></td><td>Nhập thành phẩm từ order (đối ứng)</td><td>154 / tài khoản thay đổi tồn kho</td></tr>
+<tr><td>GBB-<code>VBO</code></td><td>Tiêu hao NVL gia công</td><td>154</td></tr>
+<tr><td><code>KDM</code></td><td>Chênh lệch tỷ giá giữa GR và IR</td><td>515 / 635</td></tr>
+<tr><td><code>UMB</code></td><td>Lãi lỗ khi đổi giá có hiệu lực từ kỳ trước</td><td></td></tr>
+<tr><td><code>FR1</code>, <code>FR2</code>, <code>FR3</code>...</td><td>Trung gian chi phí giao hàng (cước, thuế nhập khẩu)</td><td>3388 / trung gian</td></tr>
+<tr><td><code>KON</code></td><td>Nợ phải trả hàng ký gửi</td><td>331</td></tr>
+<tr><td><code>AUM</code></td><td>Chênh lệch khi chuyển kho giữa các vật tư / plant khác giá</td><td></td></tr>
+<tr><td><code>EIN</code>, <code>EKG</code></td><td>Chênh lệch giá mua (khi bật purchase account management)</td><td>Ít dùng</td></tr>
+</table>
+<sap title="OBYC - Transaction BSX, chart of accounts YVN1" tcode="OBYC">
+# Rules: Debit/Credit X, General modification -, Valuation modif. X, Valuation class X
+| Valuation modif. | Valuation class | Debit | Credit |
+| 0001 | 3000 | 15211000 | 15211000 |
+| 0001 | 3001 | 15212000 | 15212000 |
+| 0001 | 3050 | 15310000 | 15310000 |
+| 0001 | 7900 | 15400000 | 15400000 |
+| 0001 | 7920 | 15510000 | 15510000 |
+| 0001 | 3100 | 15610000 | 15610000 |
+</sap>
+<aside class="tip"><p>Muốn biết vì sao một dòng rơi vào tài khoản đó: dùng <code>OMWB</code> (Account Determination: Simulation). Nhập plant, vật tư, movement type, hệ thống liệt kê từng dòng với key, modifier và tài khoản. Đây là công cụ gỡ lỗi "Account determination for entry ... not possible" nhanh nhất.</p></aside>
+
+<h3>Thêm một valuation class mới: checklist</h3>
+<ol class="steps">
+<li>Tạo valuation class (<code>OMSK</code>) và gán vào account category reference của material type.</li>
+<li><code>OBYC</code>: thêm tài khoản cho class mới ở <b>mọi key cần thiết</b>: BSX bắt buộc, GBB (VBR, VAX, VNG, INV, BSA...) theo movement type sẽ dùng, PRD, AUM nếu có chuyển kho khác giá.</li>
+<li>Kiểm tra bằng <code>OMWB</code> cho từng movement type chính.</li>
+<li>Thử nhập, xuất, kiểm kê, bán hàng trên DEV / QAS.</li>
+<li>Nếu có SD: VKOA không phụ thuộc valuation class (theo account assignment group), nhưng giá vốn (VAX) thì có.</li>
+</ol>
+
+<h2>Đổi giá vật tư</h2>
+<table>
+<tr><th>Cách</th><th>Dùng khi</th><th>Bút toán</th></tr>
+<tr><td><code>MR21</code> (Price change)</td><td>Đổi giá S, hoặc sửa giá V bị sai</td><td>Tồn kho tăng / giảm, đối ứng UMB / PRD theo số lượng đang tồn</td></tr>
+<tr><td><code>MR22</code> (Debit/credit material)</td><td>Ghi tăng / giảm giá trị tồn mà không đổi số lượng</td><td>Tồn kho / tài khoản nhập tay</td></tr>
+<tr><td>Cost estimate + <code>CK24</code></td><td>Cập nhật giá chuẩn hằng kỳ cho thành phẩm</td><td>Bài {{n:gia-thanh}}</td></tr>
+</table>
+<aside class="warn"><p>Lỗi giá V "nhảy" bất thường (nhập nhầm đơn vị, giá PO thiếu số 0) làm mọi lần xuất sau bị sai giá vốn. Sửa càng sớm càng tốt bằng <code>MR21</code> / <code>MR22</code>, và đặt cảnh báo chênh lệch giá: tolerance PE / PP trong "Set Tolerance Limits" của Inventory Management, cùng mức độ message (cảnh báo / lỗi) trong <code>OMCQ</code>.</p></aside>
+
+<quiz q="Vật tư giá S = 100.000, nhập 10 cái theo PO giá 95.000. Bút toán?">
+- Nợ tồn kho 950.000 / Có GR/IR 950.000
++ Nợ tồn kho 1.000.000 / Có GR/IR 950.000 / Có chênh lệch giá (PRD) 50.000
+- Nợ tồn kho 1.000.000 / Có GR/IR 1.000.000
+- Nợ tồn kho 950.000 / Nợ PRD 50.000 / Có GR/IR 1.000.000
+? Giá S: tồn kho luôn theo giá chuẩn, GR/IR theo giá PO, chênh lệch vào PRD (ở đây là có, vì mua rẻ hơn chuẩn).
+</quiz>
+<quiz q="Hai plant cùng company code cần tài khoản tồn kho khác nhau cho cùng valuation class. Cấu hình gì?">
+- Hai valuation class khác nhau
++ Bật valuation grouping code (OMWM) và gán code khác nhau cho hai plant (OMWD), rồi cấu hình OBYC theo từng code
+- Hai chart of accounts
+- Hai movement type
+? Valuation grouping code là chiều để tách tài khoản theo valuation area.
+</quiz>
+<quiz q="Công cụ nào mô phỏng account determination MM cho một vật tư và movement type?">
++ OMWB
+- OBYC
+- OMJJ
+- FS00
+? OMWB cho thấy từng dòng bút toán sẽ dùng key, modifier, tài khoản nào. OBYC là nơi cấu hình.
+</quiz>
+
+<details class="ex"><summary>Gỡ lỗi account determination</summary>
+<p>Người dùng xuất hàng cho cost center (201) vật tư mới tạo, nhận lỗi: <code>Account determination for entry YVN1 GBB VBR 0001 3060 not possible</code>. Giải thích từng phần của thông báo và cách sửa.</p>
+<details class="sol"><summary>Lời giải</summary>
+<ul>
+<li><code>YVN1</code>: chart of accounts. <code>GBB</code>: transaction key. <code>VBR</code>: general modifier (movement 201 dùng VBR). <code>0001</code>: valuation grouping code. <code>3060</code>: valuation class.</li>
+<li>Nghĩa: OBYC thiếu dòng GBB-VBR cho valuation class 3060 với valuation modifier 0001.</li>
+<li>Sửa: OBYC → GBB, thêm dòng modifier 0001 / VBR / 3060 với tài khoản chi phí phù hợp. Transport lên QAS, PRD. Kiểm tra lại bằng OMWB. Đồng thời rà các key khác cho 3060 (VAX, VNG, INV...) để không lỗi tiếp.</li>
+<li>Nguyên nhân gốc: tạo valuation class mới mà không rà đủ OBYC. Đề xuất bổ sung checklist ở trên vào quy trình tạo valuation class.</li>
+</ul>
+</details>
+</details>

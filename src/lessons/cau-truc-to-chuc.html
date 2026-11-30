@@ -1,0 +1,157 @@
+<h2>Vì sao cấu trúc tổ chức quan trọng nhất</h2>
+<p>Cấu trúc tổ chức (enterprise structure) là bộ khung mà mọi dữ liệu gốc và chứng từ bám vào. Thiết kế sai thì gần như không sửa được sau go-live: đổi company code của một plant đã có tồn kho, đổi chart of accounts, đổi controlling area... đều là dự án chuyển đổi tốn kém. Đây là việc đầu tiên trong giai đoạn Explore của mọi dự án.</p>
+
+<h2>Các đơn vị tổ chức chính</h2>
+<table>
+<tr><th>Đơn vị</th><th>Phân hệ</th><th>Ý nghĩa</th><th>Ví dụ Việt Nam</th></tr>
+<tr><td><b>Client</b></td><td>Toàn hệ thống</td><td>Cấp cao nhất, dữ liệu tách biệt hoàn toàn giữa các client</td><td>100</td></tr>
+<tr><td><b>Company code</b></td><td>FI</td><td>Pháp nhân lập báo cáo tài chính độc lập, có mã số thuế</td><td>1000 Công ty CP Sao Mai, 2000 Công ty TNHH Sao Mai Logistics</td></tr>
+<tr><td><b>Controlling area</b></td><td>CO</td><td>Phạm vi kế toán quản trị, có thể chứa nhiều company code cùng chart of accounts và fiscal year variant</td><td>VN00 cho cả tập đoàn</td></tr>
+<tr><td><b>Segment</b></td><td>FI</td><td>Mảng kinh doanh để báo cáo bộ phận (IFRS 8)</td><td>Nhựa gia dụng, Bao bì công nghiệp</td></tr>
+<tr><td><b>Profit center</b></td><td>CO / FI</td><td>Đơn vị chịu trách nhiệm lợi nhuận nội bộ</td><td>Nhà máy Bình Dương, Chi nhánh Hà Nội</td></tr>
+<tr><td><b>Business area</b></td><td>FI</td><td>Cách cũ để báo cáo nội bộ theo mảng. Dự án S/4 mới thường dùng profit center / segment thay thế</td><td></td></tr>
+<tr><td><b>Plant</b></td><td>MM / PP / SD</td><td>Nhà máy, kho tổng, chi nhánh có tồn kho và lập kế hoạch vật tư</td><td>1100 Nhà máy Bình Dương, 1200 Kho Hà Nội</td></tr>
+<tr><td><b>Storage location</b></td><td>MM</td><td>Kho con trong plant, nơi quản lý số lượng tồn</td><td>1101 Kho NVL, 1102 Kho thành phẩm, 1103 Kho phế liệu</td></tr>
+<tr><td><b>Valuation area</b></td><td>MM / FI</td><td>Cấp định giá vật tư: plant (khuyên dùng) hoặc company code</td><td>= plant</td></tr>
+<tr><td><b>Purchasing organization</b></td><td>MM</td><td>Đơn vị đàm phán điều kiện mua với nhà cung cấp</td><td>1000 Phòng mua hàng trung tâm</td></tr>
+<tr><td><b>Purchasing group</b></td><td>MM</td><td>Người / nhóm mua hàng (không gán với cấu trúc, chỉ là mã)</td><td>P01 Mua nguyên liệu, P02 Mua dịch vụ</td></tr>
+<tr><td><b>Sales organization</b>, distribution channel, division</td><td>SD</td><td>Đơn vị bán hàng và các chiều bán</td><td>1000 / 10 bán buôn / 00</td></tr>
+<tr><td><b>Credit control area</b></td><td>FI / SD</td><td>Phạm vi quản lý hạn mức tín dụng (S/4: credit segment trong FSCM)</td><td></td></tr>
+</table>
+
+<h2>Chúng gắn với nhau thế nào</h2>
+<arch w="900" h="430" caption="Ví dụ tập đoàn Sao Mai: một controlling area, hai company code, ba plant. Mũi tên là các bước gán (assignment) trong IMG">
+node ca 450 50 carea "Controlling area VN00"
+node c1 250 150 ccode "CCode 1000" "CP Sao Mai"
+node c2 650 150 ccode "CCode 2000" "Sao Mai Logistics"
+node p1 120 270 plant "Plant 1100" "NM Bình Dương"
+node p2 330 270 plant "Plant 1200" "Kho Hà Nội"
+node p3 650 270 plant "Plant 2100" "Kho Long An"
+node s1 70 380 sloc "SLoc 1101" "NVL"
+node s2 180 380 sloc "SLoc 1102" "Thành phẩm"
+node po 450 380 porg "POrg 1000" "Mua hàng TT"
+edge c1 ca "OX19" route=vhv
+edge c2 ca "OX19" route=vhv
+edge p1 c1 "OX18" route=vhv
+edge p2 c1 "OX18" route=vhv
+edge p3 c2 "OX18"
+edge s1 p1 "" route=vhv
+edge s2 p1 "" route=vhv
+edge po p1 "OX17" route=hvh dash
+edge po p2 "" route=hvh dash
+edge po p3 "" route=hvh dash
+</arch>
+<table>
+<tr><th>Quan hệ</th><th>Quy tắc</th><th>Cấu hình</th></tr>
+<tr><td>Plant → company code</td><td>Một plant thuộc <b>đúng một</b> company code. Một company code có nhiều plant</td><td><code>OX18</code></td></tr>
+<tr><td>Storage location → plant</td><td>Định nghĩa trong plant</td><td><code>OX09</code></td></tr>
+<tr><td>Company code → controlling area</td><td>Nhiều company code vào một controlling area nếu cùng <b>operating chart of accounts</b> và <b>fiscal year variant</b> (S/4 khuyến nghị gán 1:1 hoặc nhiều:1 với cùng tiền tệ CO)</td><td><code>OX19</code>, <code>OKKP</code></td></tr>
+<tr><td>Purchasing org → company code</td><td>Không gán (cross-company) hoặc gán một company code</td><td><code>OX01</code></td></tr>
+<tr><td>Purchasing org → plant</td><td>Nhiều - nhiều: plant nào được mua bởi purchasing org nào</td><td><code>OX17</code></td></tr>
+<tr><td>Sales org → company code</td><td>Một sales org thuộc một company code</td><td><code>OVX3</code></td></tr>
+<tr><td>Profit center → controlling area</td><td>Mỗi profit center thuộc một controlling area, gán cho company code nào được dùng</td><td>KE51 / app Manage Profit Centers</td></tr>
+</table>
+
+<h2>Các quyết định thiết kế quan trọng</h2>
+<h3>1. Bao nhiêu company code?</h3>
+<p>Mỗi pháp nhân có mã số thuế riêng, lập báo cáo tài chính riêng là một company code. Chi nhánh hạch toán phụ thuộc (dùng MST 13 số của công ty mẹ) thường <b>không</b> là company code riêng mà là plant / profit center / business place. Chi nhánh hạch toán độc lập có báo cáo riêng thì cân nhắc company code riêng.</p>
+<h3>2. Valuation level: plant hay company code</h3>
+<p>Quyết định trong <code>OX14</code>, <b>gần như không thể đổi</b> sau khi có dữ liệu. Định giá theo plant (khuyến nghị mặc định, bắt buộc nếu dùng PP / product costing) cho phép cùng một vật tư có giá khác nhau ở từng nhà máy.</p>
+<h3>3. Plant thế nào là đủ</h3>
+<p>Tạo plant riêng khi: địa điểm có tồn kho và giá trị riêng, có lập kế hoạch MRP riêng, có sản xuất, hoặc cần báo cáo riêng theo địa điểm. Kho trong cùng khu vực, cùng quản lý thường là storage location của một plant.</p>
+<h3>4. Purchasing organization tập trung hay phân tán</h3>
+<ul>
+<li><b>Tập trung</b> (một POrg cross-plant, có thể cross-company): một bộ điều kiện mua cho cả tập đoàn. Phổ biến ở doanh nghiệp Việt Nam.</li>
+<li><b>Theo plant</b>: mỗi nhà máy tự mua.</li>
+<li><b>Reference purchasing org</b>: tập đoàn đàm phán hợp đồng khung, các POrg con dùng lại.</li>
+</ul>
+<h3>5. Profit center và segment</h3>
+<p>Muốn có <b>bảng cân đối kế toán</b> theo profit center / segment thì cần bật <b>document splitting</b> (bài {{n:so-cai}}). Đây cũng là quyết định khó bật lại giữa năm.</p>
+
+<h2>Thiết lập một company code: các bước</h2>
+<ol class="steps">
+<li><code>OX02</code> (hoặc <code>EC01</code> copy từ company code mẫu, khuyên dùng): mã, tên, quốc gia VN, tiền tệ <b>VND</b>, ngôn ngữ.</li>
+<li><code>OBY6</code> Global parameters: gán chart of accounts, fiscal year variant, posting period variant, field status variant, credit control area, VAT registration number.</li>
+<li><code>OB62</code> gán chart of accounts. <code>OB37</code> gán fiscal year variant (Việt Nam dùng năm dương lịch: <code>K4</code> = 12 kỳ + 4 kỳ đặc biệt).</li>
+<li><code>OBBP</code> / <code>OB52</code> posting period variant và mở kỳ.</li>
+<li><code>OBC4</code> / <code>OBC5</code> field status variant.</li>
+<li><code>OB22</code> các loại tiền bổ sung (group currency USD nếu tập đoàn nước ngoài). Trong S/4 cấu hình tiền tệ trong "Currencies of Leading Ledger" (<code>FINSC_LEDGER</code>).</li>
+<li>Gán company code vào ledger (<code>FINSC_LEDGER</code>, <code>FINSC_CMP_LEDGER</code>... tuỳ bản phát hành), controlling area (<code>OX19</code>).</li>
+</ol>
+<sap title="Global parameters (rút gọn)" tcode="OBY6">
+# Accounting organization
+Company Code: 1000  Công ty CP Sao Mai
+Chart of Accts: YVN1
+Country Chart/Accts:
+Credit control area: 1000
+Fiscal Year Variant: K4
+# Processing parameters
+Field status variant: 1000
+Pstng period variant: 1000
+VAT Registration No.: VN0301234567
+Max. exchange rate deviation: 10 %
+Negative Postings Permitted: X
+</sap>
+<aside class="tip"><p>Dùng <b>copy company code</b> (<code>EC01</code>) từ company code mẫu của country version Việt Nam (nếu hệ thống đã cài localization) giúp có sẵn tax procedure, tham số quốc gia. Sau đó sửa từng điểm chứ đừng tạo từ đầu.</p></aside>
+
+<h2>Thiết lập MM: plant, storage location, purchasing</h2>
+<ol class="steps">
+<li><code>OX10</code> định nghĩa plant (copy từ plant mẫu bằng <code>EC02</code> sẽ copy kèm nhiều bảng phụ thuộc).</li>
+<li><code>OX09</code> storage location trong plant.</li>
+<li><code>OX18</code> gán plant vào company code.</li>
+<li><code>OX08</code> purchasing organization, <code>OX01</code> gán company code (nếu cần), <code>OX17</code> gán plant.</li>
+<li><code>OX14</code> valuation level, <code>OMWD</code> valuation grouping code (bài {{n:dinh-gia}}).</li>
+<li><code>OMSY</code> mở kỳ vật tư lần đầu cho company code (sau đó dùng <code>MMPV</code> hằng tháng).</li>
+</ol>
+
+<h2>Kiểm tra cấu trúc nhanh</h2>
+<p>Khi nhận một hệ thống lạ, tra nhanh bằng SE16N:</p>
+<table>
+<tr><th>Bảng</th><th>Cho biết</th></tr>
+<tr><td><code>T001</code></td><td>Company code, tiền tệ, chart of accounts, fiscal year variant</td></tr>
+<tr><td><code>T001W</code></td><td>Plant, và <code>BWKEY</code> (valuation area)</td></tr>
+<tr><td><code>T001K</code></td><td>Valuation area → company code, valuation grouping code</td></tr>
+<tr><td><code>T001L</code></td><td>Storage location</td></tr>
+<tr><td><code>T024E</code>, <code>T024W</code></td><td>Purchasing org, gán POrg - plant</td></tr>
+<tr><td><code>TKA01</code>, <code>TKA02</code></td><td>Controlling area, gán company code</td></tr>
+<tr><td><code>TVKO</code></td><td>Sales organization</td></tr>
+</table>
+<p>Hoặc dùng báo cáo cấu trúc tổ chức trong IMG: Enterprise Structure → Consistency Check / Display.</p>
+
+<quiz q="Một plant có thể được gán cho bao nhiêu company code?">
++ Đúng một
+- Nhiều, tuỳ cấu hình
+- Không gán, plant độc lập với company code
+- Hai: một cho FI, một cho CO
+? Plant thuộc đúng một company code. Đó là lý do tồn kho của plant luôn nằm trên bảng cân đối của một pháp nhân duy nhất.
+</quiz>
+<quiz q="Điều kiện để hai company code vào cùng một controlling area là gì?">
+- Cùng tiền tệ công ty
++ Cùng operating chart of accounts và cùng fiscal year variant
+- Cùng quốc gia
+- Cùng purchasing organization
+? Controlling area cần thống nhất tài khoản (cost element là GL account) và kỳ. Tiền tệ có thể khác nếu cấu hình tiền tệ CO phù hợp.
+</quiz>
+<quiz q="Chi nhánh Hà Nội hạch toán phụ thuộc, dùng MST 13 số của công ty mẹ, có kho hàng riêng. Thiết kế phổ biến nhất?">
+- Company code riêng
++ Plant (và profit center) riêng thuộc company code của công ty mẹ
+- Storage location của nhà máy Bình Dương
+- Controlling area riêng
+? Không phải pháp nhân lập báo cáo độc lập nên không cần company code. Có tồn kho và cần báo cáo riêng nên là plant + profit center.
+</quiz>
+
+<details class="ex"><summary>Thiết kế cấu trúc cho một doanh nghiệp</summary>
+<p>Công ty CP Thực phẩm Hoa Sen: trụ sở TP.HCM; nhà máy ở Long An (sản xuất) và Bắc Ninh (sản xuất); kho phân phối ở Đà Nẵng; một công ty con 100% vốn chuyên xuất khẩu (pháp nhân riêng) dùng chung kho Long An. Bán hàng qua hai kênh: đại lý và siêu thị. Mua hàng tập trung tại trụ sở.</p>
+<p>Đề xuất: company code, plant, storage location, purchasing org, sales org / channel, controlling area, profit center, segment. Nêu rõ điểm còn phải hỏi doanh nghiệp.</p>
+<details class="sol"><summary>Một phương án</summary>
+<ul>
+<li>Company code: 1000 Hoa Sen, 2000 Hoa Sen Export. Một controlling area HS00 (cùng CoA, cùng K4).</li>
+<li>Plant: 1100 Long An, 1200 Bắc Ninh, 1300 Đà Nẵng (thuộc 1000). Công ty con dùng chung kho vật lý Long An nhưng là pháp nhân khác nên cần plant riêng 2100 (thuộc 2000), có thể cùng địa chỉ. Hàng chuyển giữa hai pháp nhân là mua bán nội bộ (intercompany / STO cross-company).</li>
+<li>Storage location: NVL, bao bì, thành phẩm, hàng lỗi cho mỗi nhà máy.</li>
+<li>Purchasing org 1000 cross-company, gán cả bốn plant.</li>
+<li>Sales org 1000 (Hoa Sen), 2000 (Export). Channel 10 Đại lý, 20 Siêu thị, 30 Xuất khẩu.</li>
+<li>Profit center theo nhà máy và kênh bán, segment theo ngành hàng nếu cần báo cáo bộ phận.</li>
+<li>Câu hỏi mở: hai nhà máy có sản xuất cùng sản phẩm không (ảnh hưởng giá thành)? Công ty con có cần MST riêng trên hoá đơn từ kho chung? Có cần bảng cân đối theo profit center (document splitting)?</li>
+</ul>
+</details>
+</details>

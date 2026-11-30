@@ -35,11 +35,71 @@
     <p class="lead">Order type, internal order thống kê và thật, ngân sách và availability control, settlement profile, đầu tư qua order vào AuC.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Dùng internal order cho dự án / sự kiện</li><li>Cấu hình kiểm soát ngân sách</li><li>Settle chi phí đúng đích</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="khi-nao-dung-internal-order"><a href="#khi-nao-dung-internal-order" class="anchor" aria-hidden="true">#</a>Khi nào dùng internal order</h2>
+<p>Internal order tập hợp chi phí cho một việc <b>có thời hạn</b> hoặc cần theo dõi riêng, mà cost center không phù hợp:</p>
+<ul>
+<li>Sự kiện, chiến dịch marketing: hội nghị khách hàng 2025, ra mắt sản phẩm mới.</li>
+<li>Sửa chữa lớn, bảo dưỡng định kỳ một dây chuyền.</li>
+<li>Đầu tư: mua sắm, xây dựng tài sản (settle vào AuC / tài sản).</li>
+<li>Theo dõi chi phí từng xe, từng máy (order thống kê).</li>
+</ul>
+<p>Dự án lớn, nhiều cấp, có kế hoạch tiến độ thì dùng PS (WBS element) thay vì internal order.</p>
+
+<h2 id="order-type"><a href="#order-type" class="anchor" aria-hidden="true">#</a>Order type</h2>
+<p>Order type (<code>KOT2_OPA</code>) quyết định: number range, settlement profile, có quản lý ngân sách không (budget profile), trạng thái (status profile), order <b>thật</b> hay <b>thống kê</b>.</p>
+<table>
+<tr><th></th><th>Order thật (real)</th><th>Order thống kê (statistical)</th></tr>
+<tr><td>Chi phí</td><td>Nằm trên order, cuối kỳ phải settle đi nơi khác</td><td>Chi phí thật nằm ở cost center, order chỉ ghi thêm để báo cáo</td></tr>
+<tr><td>Hạch toán</td><td>Nhập order là đối tượng CO thật</td><td>Nhập cả cost center (thật) và order (thống kê)</td></tr>
+<tr><td>Ví dụ</td><td>Sự kiện, đầu tư</td><td>Chi phí từng xe trong đội xe của phòng hành chính</td></tr>
+</table>
+
+<h2 id="ngan-sach-va-availability-control"><a href="#ngan-sach-va-availability-control" class="anchor" aria-hidden="true">#</a>Ngân sách và availability control</h2>
+<ol class="steps">
+<li>Budget profile gán cho order type: năm, tiền tệ, mức kiểm soát.</li>
+<li>Nhập ngân sách: <code>KO22</code>.</li>
+<li><b>Availability control</b>: mức % sử dụng ngân sách → hành động: cảnh báo (warning), cảnh báo + email người phụ trách, chặn (error). Ví dụ 90% cảnh báo, 100% chặn.</li>
+<li>Chi phí thực tế <b>và cam kết</b> (PR, PO đã tạo cho order) đều trừ vào ngân sách: PO cho order bị chặn ngay khi tạo nếu vượt.</li>
+</ol>
+<div class="sapw" role="img" aria-label="Order 400000123 - Hội nghị khách hàng 2025: ngân sách"><div class="sapw-h"><b>KO23</b><span>Order 400000123 - Hội nghị khách hàng 2025: ngân sách</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><table><tr><th>Hạng mục</th><th>Số tiền</th></tr><tr><td>Ngân sách</td><td>500.000.000</td></tr><tr><td>Thực tế</td><td>320.000.000</td></tr><tr><td>Cam kết (PO mở)</td><td>150.000.000</td></tr><tr><td>Còn lại</td><td>30.000.000</td></tr></table><div class="sapw-msg warn">Đã sử dụng 94% ngân sách, vượt ngưỡng cảnh báo 90%</div></div></div>
+
+<h2 id="settlement"><a href="#settlement" class="anchor" aria-hidden="true">#</a>Settlement</h2>
+<p>Cuối kỳ, chi phí trên order thật được <b>settle</b> (kết chuyển) sang người nhận theo <b>settlement rule</b> trên order:</p>
+<table>
+<tr><th>Receiver</th><th>Ví dụ</th></tr>
+<tr><td><code>CTR</code> Cost center</td><td>Chi phí hội nghị về cost center marketing</td></tr>
+<tr><td><code>G/L</code> GL account</td><td>Một số trường hợp đặc biệt</td></tr>
+<tr><td><code>FXA</code> Asset / AuC</td><td>Order đầu tư settle vào tài sản</td></tr>
+<tr><td><code>PSG</code> Profitability segment</td><td>Chi phí marketing một nhóm sản phẩm vào CO-PA</td></tr>
+<tr><td><code>ORD</code> Order khác</td><td></td></tr>
+</table>
+<p><b>Settlement profile</b> (<code>OKO7</code>) quy định receiver được phép, cost element settlement (category 21 nội bộ / 22 ra ngoài), allocation structure (<code>OKO6</code>: nhóm cost element nguồn → cost element settlement). Chạy settlement: <code>KO88</code> (một order), <code>KO8G</code> (hàng loạt).</p>
+<div class="je"><div class="je-h">Settle order sự kiện về cost center marketing<small>KO88, cost element settlement 21</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">94210000 Settlement - CC VN10_MKT01</td><td class="amt">320.000.000</td><td class="key"></td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">94210000 Settlement - Order 400000123</td><td class="amt">320.000.000</td><td class="key"></td></tr></table><div class="je-n">Bút toán trong CO: order về 0, cost center nhận chi phí. Tổng lãi lỗ FI không đổi.</div></div>
+<h3>Order đầu tư</h3>
+<p>Order đầu tư (investment profile trên order) tự tạo tài sản AuC khi release. Chi phí trên order được settle định kỳ vào AuC, khi hoàn thành settle AuC vào tài sản thật (bài 13). Cách này cho phép kiểm soát ngân sách đầu tư bằng availability control.</p>
+
+<h2 id="trang-thai-order"><a href="#trang-thai-order" class="anchor" aria-hidden="true">#</a>Trạng thái order</h2>
+<p>Created (CRTD) → Released (REL, mới hạch toán được) → Technically completed (TECO) → Closed (CLSD, không hạch toán, không settle được nữa). Đóng order sau khi settle xong để không ai hạch toán nhầm.</p>
+
+<h2 id="bao-cao"><a href="#bao-cao" class="anchor" aria-hidden="true">#</a>Báo cáo</h2>
+<ul>
+<li><code>KOB1</code> (chi tiết thực tế), <code>KOB2</code> (cam kết), <code>S_ALR_87012993</code> (kế hoạch / thực tế theo order), <code>S_ALR_87013019</code> (ngân sách / thực tế / cam kết).</li>
+</ul>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> PO cho internal order bị chặn khi lưu dù chi phí thực tế mới 60% ngân sách. Vì sao?</p><div class="qo"><button type="button" class="opt" data-ok>Availability control tính cả cam kết (PO, PR mở), tổng thực tế + cam kết + PO mới vượt ngân sách</button><button type="button" class="opt">Order chưa release</button><button type="button" class="opt">Thiếu settlement rule</button><button type="button" class="opt">Kỳ CO đã khoá</button></div><p class="why" hidden>Cam kết được tính vào ngân sách đã sử dụng.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Order thống kê khác order thật ở điểm nào?</p><div class="qo"><button type="button" class="opt" data-ok>Chi phí thật nằm ở cost center, order thống kê chỉ để báo cáo và không cần settle</button><button type="button" class="opt">Order thống kê không có số</button><button type="button" class="opt">Order thống kê settle vào tài sản</button><button type="button" class="opt">Không khác</button></div><p class="why" hidden>Hạch toán vào order thống kê luôn cần một đối tượng CO thật đi kèm.</p></div>
+
+<details class="ex"><summary>Thiết kế quản lý chi phí đội xe</summary>
+<p>Phòng hành chính có 8 xe. Kế toán muốn biết chi phí xăng, sửa chữa, khấu hao của từng xe, nhưng báo cáo phòng ban vẫn thấy tổng chi phí xe ở cost center hành chính. Đề xuất giải pháp.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<p>Mỗi xe một internal order <b>thống kê</b> (order type ZVEH). Hạch toán chi phí: cost center hành chính (thật) + order xe (thống kê). Tài sản xe gán order thống kê trên master tài sản để khấu hao cũng ghi vào order. Báo cáo KOB1 / nhóm order theo xe, cost center vẫn đủ chi phí. Không cần settlement.</p>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="internal-order">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="cost-center.html"><small>Bài trước</small>CO: cost element, cost center, phân bổ</a><a class="next" href="gia-thanh.html"><small>Bài tiếp theo</small>Giá thành sản phẩm và Material Ledger</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#khi-nao-dung-internal-order">Khi nào dùng internal order</a><a href="#order-type">Order type</a><a href="#ngan-sach-va-availability-control">Ngân sách và availability control</a><a href="#settlement">Settlement</a><a href="#trang-thai-order">Trạng thái order</a><a href="#bao-cao">Báo cáo</a></nav>
 </div>
 </body>
 </html>

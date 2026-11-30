@@ -1,0 +1,109 @@
+<h2>Vì sao consultant FICO-MM phải thuộc tích hợp</h2>
+<p>Phần lớn ticket "kế toán sai" bắt nguồn từ logistics: vật tư thiếu valuation class, PO sai account assignment, billing không sang kế toán. Người hiểu chuỗi "nghiệp vụ → chứng từ → bút toán → cấu hình" gỡ được những ticket mà người chỉ biết một phân hệ không gỡ được. Bài này gom toàn bộ chuỗi vào một chỗ.</p>
+
+<h2>Procure-to-Pay (hàng nhập kho)</h2>
+<table>
+<tr><th>Bước</th><th>Giao dịch</th><th>Bút toán</th><th>Cấu hình quyết định tài khoản</th></tr>
+<tr><td>PR, PO</td><td>ME51N, ME21N</td><td>Không (chỉ commitment nếu có account assignment)</td><td></td></tr>
+<tr><td>Nhập kho</td><td>MIGO 101</td><td>Nợ tồn kho / Có GR/IR (± PRD nếu giá S)</td><td>OBYC BSX, WRX, PRD theo valuation class</td></tr>
+<tr><td>Hoá đơn</td><td>MIRO</td><td>Nợ GR/IR, Nợ VAT / Có NCC (± chênh lệch tồn / PRD / KDM)</td><td>OBYC WRX, PRD, KDM. Tax OB40. Recon account trên BP</td></tr>
+<tr><td>Thanh toán</td><td>F110</td><td>Nợ NCC / Có trung gian chi ngân hàng</td><td>FBZP bank account</td></tr>
+<tr><td>Sao kê</td><td>FF_5</td><td>Nợ trung gian / Có TGNH</td><td>Posting rule OT83</td></tr>
+</table>
+
+<h2>Procure-to-Pay (dịch vụ, tiêu dùng trực tiếp)</h2>
+<table>
+<tr><th>Bước</th><th>Bút toán</th><th>Cấu hình</th></tr>
+<tr><td>PO account assignment K (cost center)</td><td>Commitment trên cost center</td><td>OME9</td></tr>
+<tr><td>GR (nếu có, GR có định giá) / service entry</td><td>Nợ chi phí + cost center / Có GR/IR</td><td>GL trên PO (đề xuất từ GBB-VBR theo material group / valuation class)</td></tr>
+<tr><td>Hoá đơn</td><td>Nợ GR/IR (hoặc chi phí nếu GR không định giá), Nợ VAT / Có NCC</td><td></td></tr>
+</table>
+
+<h2>Order-to-Cash</h2>
+<table>
+<tr><th>Bước</th><th>Giao dịch</th><th>Bút toán</th><th>Cấu hình</th></tr>
+<tr><td>Sales order</td><td>VA01</td><td>Không (kiểm tra tín dụng)</td><td>Credit management</td></tr>
+<tr><td>Giao hàng PGI</td><td>VL02N, movement 601</td><td>Nợ giá vốn / Có tồn kho</td><td>OBYC GBB-VAX, BSX. CO-PA characteristic</td></tr>
+<tr><td>Billing</td><td>VF01</td><td>Nợ KH / Có doanh thu, Có VAT đầu ra</td><td>VKOA (ERL, ERS), OB40 (MWS), recon account trên BP</td></tr>
+<tr><td>Thu tiền</td><td>F-28, FF_5</td><td>Nợ tiền / Có KH</td><td>Posting rule, reason code</td></tr>
+</table>
+
+<h2>Plan-to-Produce</h2>
+<table>
+<tr><th>Bước</th><th>Giao dịch</th><th>Bút toán / CO</th><th>Cấu hình</th></tr>
+<tr><td>Giá chuẩn</td><td>CK40N, CK24</td><td>Đánh giá lại tồn (UMB) khi release</td><td>Costing variant, cost component</td></tr>
+<tr><td>Xuất NVL</td><td>MIGO 261</td><td>Nợ chi phí NVL (order) / Có tồn NVL</td><td>OBYC GBB-VBR, BSX</td></tr>
+<tr><td>Xác nhận</td><td>CO11N</td><td>CO: Nợ order / Có cost center (activity)</td><td>Giá hoạt động KP26</td></tr>
+<tr><td>Nhập TP</td><td>MIGO 101 (order)</td><td>Nợ tồn TP (giá chuẩn) / Có đối ứng order</td><td>OBYC BSX, GBB-AUF</td></tr>
+<tr><td>Đóng kỳ</td><td>CO43, KKAX, KKS1, CO88</td><td>Overhead, WIP, chênh lệch vào PRD-PRF / CO-PA</td><td>Costing sheet, results analysis, settlement profile</td></tr>
+<tr><td>Giá thực tế</td><td>CKMLCP</td><td>Đánh giá lại tồn cuối kỳ, điều chỉnh giá vốn</td><td>ML actual costing</td></tr>
+</table>
+
+<h2>Các luồng khác</h2>
+<table>
+<tr><th>Luồng</th><th>Điểm tích hợp quan trọng</th></tr>
+<tr><td>Mua tài sản qua PO (account assignment A)</td><td>Asset class quyết định tài khoản nguyên giá (AO90), GR có thể ghi tăng tài sản ngay hoặc khi hoá đơn</td></tr>
+<tr><td>Chuyển kho giữa plant cùng company code</td><td>Giá khác nhau (giá S khác) sinh chênh lệch AUM</td></tr>
+<tr><td>Bán hàng nội bộ giữa hai company code</td><td>Billing nội bộ (IV), công nợ nội bộ hai bên, loại trừ khi hợp nhất</td></tr>
+<tr><td>Hàng ký gửi NCC</td><td>Nợ phải trả phát sinh khi rút dùng (KON), thanh toán MRKO</td></tr>
+<tr><td>Gia công</td><td>543 tiêu hao NVL tại NCC (GBB-VBO), phí gia công qua GR/IR</td></tr>
+<tr><td>Trả hàng của khách</td><td>Sales return (RE) + 651 / 653, credit memo</td></tr>
+<tr><td>Lương (HR / payroll bên ngoài)</td><td>Interface file lương → bút toán FI theo cost center</td></tr>
+</table>
+
+<h2>Bản đồ cấu hình tích hợp</h2>
+<table>
+<tr><th>Cấu hình</th><th>Nối</th><th>T-code</th></tr>
+<tr><td>MM account determination</td><td>MM → FI</td><td><code>OBYC</code>, <code>OMWB</code> mô phỏng</td></tr>
+<tr><td>SD revenue account determination</td><td>SD → FI</td><td><code>VKOA</code></td></tr>
+<tr><td>Asset account determination</td><td>AA → FI</td><td><code>AO90</code></td></tr>
+<tr><td>Tax accounts</td><td>Thuế → FI</td><td><code>OB40</code></td></tr>
+<tr><td>Default account assignment</td><td>FI → CO</td><td><code>OKB9</code></td></tr>
+<tr><td>Profit center derivation / substitution</td><td>Mọi nơi → PCA</td><td>Material master, <code>OKC9</code>, <code>GGB1</code></td></tr>
+<tr><td>CO-PA derivation</td><td>SD / CO → CO-PA</td><td><code>KEDR</code></td></tr>
+<tr><td>Settlement profile</td><td>CO → FI / AA / CO-PA</td><td><code>OKO7</code></td></tr>
+<tr><td>Payment program</td><td>FI → ngân hàng</td><td><code>FBZP</code></td></tr>
+<tr><td>Bank statement posting rules</td><td>Ngân hàng → FI</td><td><code>OT83</code></td></tr>
+</table>
+
+<h2>Lần theo một nghiệp vụ trong hệ thống</h2>
+<ul>
+<li><b>Document flow</b>: VA03 / VL03N / VF03 → Document flow: đơn bán → giao hàng → xuất kho → billing → chứng từ kế toán → thu tiền.</li>
+<li><b>PO history</b>: ME23N → tab Purchase Order History: mọi GR, IR, chứng từ liên quan.</li>
+<li>MIGO (xem chứng từ) → <b>FI Documents</b>: các chứng từ FI, CO, ML sinh ra.</li>
+<li>FB03 → Environment → <b>Document environment / Original document</b>: từ chứng từ FI quay ngược về chứng từ gốc.</li>
+<li>Fiori: các fact sheet có "Related Business Objects" / Process Flow.</li>
+<li>Bảng nối: <code>BKPF-AWKEY</code> (tham chiếu chứng từ gốc: số chứng từ vật tư + năm, số hoá đơn MM...), <code>BKPF-AWTYP</code> (loại: MKPF, RMRP, VBRK...).</li>
+</ul>
+
+<quiz q="Trong O2C, giá vốn hàng bán được ghi nhận ở bước nào và tìm tài khoản qua đâu?">
++ Khi PGI (601), qua OBYC GBB-VAX
+- Khi billing, qua VKOA
+- Khi tạo sales order
+- Khi thu tiền
+? Giá vốn là giao dịch kho. Billing chỉ ghi doanh thu, thuế, công nợ.
+</quiz>
+<quiz q="Trường nào của BKPF cho biết chứng từ FI được sinh từ chứng từ gốc nào?">
++ AWTYP và AWKEY
+- XBLNR
+- BLART
+- USNAM
+? AWTYP là loại đối tượng gốc, AWKEY là khoá của chứng từ gốc.
+</quiz>
+
+<details class="ex"><summary>Vẽ bản đồ bút toán cho một tháng nghiệp vụ</summary>
+<p>Với dữ liệu: mua 1.000 kg hạt nhựa (giá V) 25.000 đ/kg, VAT 10%; hoá đơn về đúng giá; xuất 800 kg cho sản xuất; sản xuất 10.000 hộp, giá chuẩn 2.200 đ/hộp; giờ máy 50 giờ × 80.000; bán 8.000 hộp giá 3.000, VAT 10%; thu tiền đủ. Viết toàn bộ bút toán theo thứ tự, chỉ ra transaction key / cấu hình cho từng dòng, và số dư chênh lệch lệnh sản xuất.</p>
+<details class="sol"><summary>Lời giải</summary>
+<ol>
+<li>GR: Nợ 152 25.000.000 / Có GR/IR 25.000.000 (BSX / WRX).</li>
+<li>MIRO: Nợ GR/IR 25.000.000, Nợ 1331 2.500.000 / Có 331 27.500.000.</li>
+<li>261: Nợ chi phí NVL (order) 20.000.000 / Có 152 20.000.000 (GBB-VBR / BSX).</li>
+<li>CO11N: CO Nợ order 4.000.000 / Có cost center 4.000.000 (activity allocation).</li>
+<li>Nhập TP: Nợ 155 22.000.000 / Có đối ứng order 22.000.000 (BSX / GBB-AUF).</li>
+<li>Lệnh: thực tế 24.000.000, đã ghi có 22.000.000, chênh lệch 2.000.000 → settlement Nợ chênh lệch giá sản xuất / Có lệnh (PRD-PRF).</li>
+<li>PGI 8.000 hộp: Nợ 632 17.600.000 / Có 155 17.600.000 (GBB-VAX / BSX).</li>
+<li>Billing: Nợ 131 26.400.000 / Có 511 24.000.000, Có 3331 2.400.000 (VKOA ERL, OB40 MWS).</li>
+<li>Thu tiền: Nợ 112 26.400.000 / Có 131 26.400.000.</li>
+</ol>
+</details>
+</details>

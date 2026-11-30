@@ -35,11 +35,91 @@
     <p class="lead">Controlling area, cost element trong S/4 (GL account), cost center và standard hierarchy, kế hoạch, activity type, assessment, distribution, statistical key figure.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Thiết kế cost center hierarchy</li><li>Cấu hình và chạy phân bổ chi phí</li><li>Đọc báo cáo kế hoạch so với thực tế</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="co-tra-loi-cau-hoi-gi"><a href="#co-tra-loi-cau-hoi-gi" class="anchor" aria-hidden="true">#</a>CO trả lời câu hỏi gì</h2>
+<p>FI trả lời "công ty lãi bao nhiêu, nợ bao nhiêu" theo chuẩn mực. CO trả lời "chi phí nằm ở <b>bộ phận nào</b>, cho <b>sản phẩm / dự án nào</b>, <b>khách hàng / kênh nào lãi</b>". Trong S/4 cả hai đọc cùng ACDOCA, CO chỉ thêm các chiều (cost center, order, profit center, đặc tính CO-PA) và các bút toán nội bộ (phân bổ).</p>
+<table>
+<tr><th>Thành phần CO</th><th>Đối tượng</th><th>Bài</th></tr>
+<tr><td>Cost element accounting</td><td>Loại chi phí (= GL account trong S/4)</td><td>Bài này</td></tr>
+<tr><td>Cost center accounting (CO-OM-CCA)</td><td>Bộ phận phát sinh chi phí</td><td>Bài này</td></tr>
+<tr><td>Internal orders (CO-OM-OPA)</td><td>Sự kiện, dự án nhỏ, đầu tư</td><td>18</td></tr>
+<tr><td>Product cost controlling (CO-PC)</td><td>Giá thành sản phẩm, lệnh sản xuất</td><td>19</td></tr>
+<tr><td>Profitability analysis (CO-PA), profit center (EC-PCA)</td><td>Lãi lỗ theo nhiều chiều</td><td>20</td></tr>
+</table>
+
+<h2 id="controlling-area"><a href="#controlling-area" class="anchor" aria-hidden="true">#</a>Controlling area</h2>
+<p>Cấu hình ở <code>OKKP</code>: tiền tệ CO, chart of accounts, fiscal year variant, các thành phần được kích hoạt (cost centers, orders, profitability analysis, activity types), standard hierarchy của cost center và profit center, number range CO (<code>KANK</code>), version kế hoạch (<code>OKEQ</code>, version 0 = thực tế / kế hoạch chính).</p>
+
+<h2 id="cost-element-trong-s-4hana"><a href="#cost-element-trong-s-4hana" class="anchor" aria-hidden="true">#</a>Cost element trong S/4HANA</h2>
+<table>
+<tr><th>Loại</th><th>Category</th><th>Ví dụ</th></tr>
+<tr><td>Sơ cấp (primary): chi phí / doanh thu đến từ FI</td><td><code>01</code> chi phí, <code>11</code> doanh thu, <code>12</code> giảm trừ doanh thu, <code>22</code> settlement ra ngoài CO</td><td>Lương, khấu hao, điện, NVL, doanh thu</td></tr>
+<tr><td>Thứ cấp (secondary): chỉ tồn tại trong CO</td><td><code>21</code> settlement nội bộ, <code>41</code> overhead, <code>42</code> assessment, <code>43</code> activity allocation</td><td>"Phân bổ chi phí IT", "Giờ máy ép nhựa"</td></tr>
+</table>
+<p>Tạo trong <code>FS00</code> (GL type Primary Costs or Revenue / Secondary Costs). Hạch toán vào tài khoản sơ cấp loại chi phí <b>bắt buộc</b> có một đối tượng CO thật (cost center, order, WBS...), nếu không sẽ báo lỗi "Account requires an assignment to a CO object". Có thể đặt đối tượng mặc định cho tài khoản bằng <code>OKB9</code> (ví dụ tài khoản phí ngân hàng luôn vào cost center Tài chính).</p>
+<aside class="tip"><p>Lỗi KI235 "Account ... requires an assignment to a CO object" là một trong những ticket FICO phổ biến nhất. Ba hướng xử lý: người dùng nhập cost center; cấu hình mặc định ở OKB9; hoặc nếu tài khoản thật sự không cần CO thì GL type phải là Nonoperating / Balance sheet, không phải Primary Costs.</p></aside>
+
+<h2 id="cost-center"><a href="#cost-center" class="anchor" aria-hidden="true">#</a>Cost center</h2>
+<ul>
+<li>Tạo bằng <code>KS01</code> (Fiori Manage Cost Centers): mã, tên, <b>thời gian hiệu lực</b>, người phụ trách, <b>category</b> (sản xuất, hành chính, bán hàng...), company code, <b>profit center</b>, nút trong standard hierarchy, cờ khoá (lock actual primary costs...).</li>
+<li><b>Standard hierarchy</b> (<code>OKEON</code>): cây chứa mọi cost center của controlling area, thường theo sơ đồ tổ chức. Có thể có thêm nhóm cost center thay thế (<code>KSH1</code>) cho báo cáo khác.</li>
+<li>Cost center gán <b>profit center</b>: mọi chi phí vào cost center tự có profit center trong ACDOCA.</li>
+<li>Functional area (sản xuất, bán hàng, quản lý) có thể suy ra từ category của cost center: dùng cho báo cáo kết quả kinh doanh theo chức năng (giá vốn / chi phí bán hàng / chi phí quản lý), rất khớp với mẫu B02 của Việt Nam.</li>
+</ul>
+<div class="sapw" role="img" aria-label="Standard hierarchy VN00 (rút gọn)"><div class="sapw-h"><b>OKEON</b><span>Standard hierarchy VN00 (rút gọn)</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><table><tr><th>Nút / Cost center</th><th>Mô tả</th><th>Category</th><th>Profit center</th></tr><tr><td>VN00</td><td>Tập đoàn Sao Mai</td><td></td><td></td></tr><tr><td>. VN10</td><td>Công ty CP Sao Mai</td><td></td><td></td></tr><tr><td>.. VN10_ADM</td><td>Khối quản lý</td><td></td><td></td></tr><tr><td>... VN10_ADM01</td><td>Ban giám đốc</td><td>4 Admin</td><td>PC_HQ</td></tr><tr><td>... VN10_FIN01</td><td>Phòng Tài chính</td><td>4 Admin</td><td>PC_HQ</td></tr><tr><td>.. VN10_SAL</td><td>Khối kinh doanh</td><td></td><td></td></tr><tr><td>... VN10_SAL01</td><td>Kinh doanh miền Nam</td><td>3 Sales</td><td>PC_HCM</td></tr><tr><td>.. VN10_PRD</td><td>Nhà máy Bình Dương</td><td></td><td></td></tr><tr><td>... VN10_PRD01</td><td>Xưởng ép nhựa</td><td>1 Production</td><td>PC_BD</td></tr><tr><td>... VN10_PRD02</td><td>Xưởng in bao bì</td><td>1 Production</td><td>PC_BD</td></tr><tr><td>... VN10_PRD90</td><td>Phục vụ sản xuất chung</td><td>1 Production</td><td>PC_BD</td></tr></table></div></div>
+
+<h2 id="activity-type-va-gia-hoat-dong"><a href="#activity-type-va-gia-hoat-dong" class="anchor" aria-hidden="true">#</a>Activity type và giá hoạt động</h2>
+<p><b>Activity type</b> (<code>KL01</code>) đo "sản lượng" của một cost center: giờ máy, giờ công, km xe. Cost center sản xuất có kế hoạch chi phí và kế hoạch sản lượng, từ đó ra <b>giá hoạt động</b> (activity price, <code>KP26</code> nhập tay hoặc <code>KSPI</code> tính từ kế hoạch). Lệnh sản xuất tiêu hao giờ máy thì nhận chi phí = giờ × giá, cost center bị ghi giảm tương ứng.</p>
+<div class="je"><div class="je-h">Xác nhận 10 giờ máy ép cho lệnh sản xuất (giá 500.000/giờ)<small>CO11N, activity allocation, cost element thứ cấp 43</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">94310000 Giờ máy ép (thứ cấp) - Lệnh SX 1000045</td><td class="amt">5.000.000</td><td class="key"></td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">94310000 Giờ máy ép (thứ cấp) - CC VN10_PRD01</td><td class="amt">5.000.000</td><td class="key"></td></tr></table><div class="je-n">Bút toán chỉ ở CO (cost element thứ cấp), không ảnh hưởng tổng lãi lỗ FI: chi phí chuyển từ cost center sang lệnh sản xuất.</div></div>
+
+<h2 id="ke-hoach"><a href="#ke-hoach" class="anchor" aria-hidden="true">#</a>Kế hoạch</h2>
+<ul>
+<li>Kế hoạch chi phí theo cost center và cost element: <code>KP06</code> (hoặc Fiori / tích hợp SAP Analytics Cloud trong S/4, vì nhiều giao diện kế hoạch cổ điển dần được thay).</li>
+<li>Kế hoạch sản lượng hoạt động: <code>KP26</code>. Statistical key figures (số nhân viên, diện tích): <code>KP46</code>.</li>
+<li>Báo cáo kế hoạch / thực tế: <code>S_ALR_87013611</code>, Fiori Cost Centers - Plan/Actual.</li>
+</ul>
+
+<h2 id="phan-bo-chi-phi-distribution-va-assessment"><a href="#phan-bo-chi-phi-distribution-va-assessment" class="anchor" aria-hidden="true">#</a>Phân bổ chi phí: distribution và assessment</h2>
+<p>Chi phí của bộ phận phục vụ (IT, nhà ăn, phục vụ sản xuất chung) được phân bổ cho bộ phận nhận theo một tiêu thức.</p>
+<table>
+<tr><th></th><th><b>Distribution</b> (<code>KSV5</code>)</th><th><b>Assessment</b> (<code>KSU5</code>)</th></tr>
+<tr><td>Cost element khi chuyển</td><td>Giữ nguyên cost element sơ cấp gốc (điện vẫn là điện)</td><td>Dùng một cost element thứ cấp (category 42) gom tất cả</td></tr>
+<tr><td>Chi tiết ở bên nhận</td><td>Thấy rõ từng loại chi phí</td><td>Chỉ thấy "phân bổ từ IT"</td></tr>
+<tr><td>Dùng cho</td><td>Chi phí cần giữ bản chất (điện, nước theo đồng hồ)</td><td>Chi phí chung gom lại (IT, hành chính)</td></tr>
+<tr><td>Dữ liệu</td><td>Chỉ chi phí sơ cấp</td><td>Sơ cấp và thứ cấp</td></tr>
+</table>
+<p>Cả hai cấu hình bằng <b>cycle</b> gồm các <b>segment</b>: sender (cost center gửi, cost element), receiver (cost center nhận), tiêu thức (tỷ lệ cố định, statistical key figure như số nhân viên, diện tích, hoặc theo chi phí thực tế của bên nhận). Chạy theo kỳ, có test run, có thể chạy lại (hệ thống đảo lần trước).</p>
+<div class="sapw" role="img" aria-label="Assessment cycle ZIT01 - segment 001"><div class="sapw-h"><b>KSU2</b><span>Assessment cycle ZIT01 - segment 001</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-sec">Segment header</div><div class="sapw-f"><span>Assessment CE</span><span>94210000  Phân bổ chi phí IT</span><span>Sender values</span><span>Actual values, 100%</span><span>Receiver tracing factor</span><span>Statistical key figure</span></div><div class="sapw-sec">Senders</div><div class="sapw-f"><span>Cost center</span><span>VN10_IT01</span><span>Cost element</span><span>60000000 đến 69999999</span></div><div class="sapw-sec">Receivers</div><div class="sapw-f"><span>Cost center</span><span>VN10_ADM01 đến VN10_SAL99</span><span>Stat. key figure</span><span>SKF_USERS  Số người dùng máy tính</span></div></div></div>
+<aside class="warn"><p>Cycle tham chiếu dải cost center. Tạo cost center mới mà nằm ngoài dải (hoặc ngoài nhóm cost center dùng trong cycle) thì nó không nhận phân bổ, không ai báo lỗi. Đưa việc rà cycle vào quy trình tạo cost center mới.</p></aside>
+
+<h2 id="bao-cao-co-hay-dung"><a href="#bao-cao-co-hay-dung" class="anchor" aria-hidden="true">#</a>Báo cáo CO hay dùng</h2>
+<table>
+<tr><th>T-code</th><th>Fiori</th><th>Nội dung</th></tr>
+<tr><td><code>KSB1</code></td><td>Display Line Items - Cost Accounting</td><td>Chi tiết chi phí theo cost center</td></tr>
+<tr><td><code>S_ALR_87013611</code></td><td>Cost Centers - Plan/Actual</td><td>Kế hoạch so với thực tế</td></tr>
+<tr><td><code>KSBT</code></td><td></td><td>Giá hoạt động</td></tr>
+<tr><td><code>KSU3</code> / <code>KSV3</code></td><td></td><td>Xem cycle</td></tr>
+</table>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Kế toán muốn chi phí điện của xưởng chung được chia cho hai xưởng nhưng vẫn thấy là 'chi phí điện' ở xưởng nhận. Dùng gì?</p><div class="qo"><button type="button" class="opt" data-ok>Distribution (KSV5)</button><button type="button" class="opt">Assessment (KSU5)</button><button type="button" class="opt">Settlement</button><button type="button" class="opt">Activity allocation</button></div><p class="why" hidden>Distribution giữ nguyên cost element sơ cấp.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Hạch toán FB50 vào tài khoản chi phí văn phòng phẩm báo 'Account requires an assignment to a CO object'. Cách sửa phù hợp nhất cho người dùng?</p><div class="qo"><button type="button" class="opt" data-ok>Nhập cost center của phòng ban sử dụng</button><button type="button" class="opt">Đổi tài khoản sang balance sheet</button><button type="button" class="opt">Mở kỳ CO</button><button type="button" class="opt">Xoá cost element</button></div><p class="why" hidden>Chi phí sơ cấp phải có đối tượng CO. Mặc định OKB9 chỉ nên dùng cho tài khoản luôn về một nơi.</p></div>
+
+<details class="ex"><summary>Thiết kế phân bổ cho nhà máy</summary>
+<p>Nhà máy có: xưởng ép, xưởng in (trực tiếp), phục vụ chung (điện, bảo trì, quản lý xưởng), nhà ăn (cả công ty). Đề xuất cost center, activity type, cách phân bổ phục vụ chung và nhà ăn, thứ tự chạy.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Cost center: PRD01 ép, PRD02 in, PRD90 phục vụ chung, ADM50 nhà ăn.</li>
+<li>Nhà ăn → mọi cost center theo SKF số nhân viên (assessment), chạy trước.</li>
+<li>Điện của PRD90 → PRD01 / PRD02 theo số kWh đo (distribution, SKF kWh), bảo trì và quản lý xưởng → assessment theo giờ máy.</li>
+<li>Activity type: giờ máy ép (PRD01), giờ máy in (PRD02). Giá hoạt động tính sau phân bổ (KSPI) để bao gồm chi phí chung.</li>
+<li>Thứ tự: khấu hao → nhà ăn → phục vụ chung → (tính giá hoạt động thực tế nếu dùng) → giá thành / settlement lệnh.</li>
+</ul>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="cost-center">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="dong-so.html"><small>Bài trước</small>Đóng sổ cuối kỳ FI</a><a class="next" href="internal-order.html"><small>Bài tiếp theo</small>Internal order, ngân sách và settlement</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#co-tra-loi-cau-hoi-gi">CO trả lời câu hỏi gì</a><a href="#controlling-area">Controlling area</a><a href="#cost-element-trong-s-4hana">Cost element trong S/4HANA</a><a href="#cost-center">Cost center</a><a href="#activity-type-va-gia-hoat-dong">Activity type và giá hoạt động</a><a href="#ke-hoach">Kế hoạch</a><a href="#phan-bo-chi-phi-distribution-va-assessment">Phân bổ chi phí: distribution và assessment</a><a href="#bao-cao-co-hay-dung">Báo cáo CO hay dùng</a></nav>
 </div>
 </body>
 </html>

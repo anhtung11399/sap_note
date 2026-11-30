@@ -1,0 +1,135 @@
+<h2>Bức tranh giá thành trong SAP</h2>
+<fig type="flow" caption="Ba giai đoạn của giá thành sản phẩm">
+[fe] Kế hoạch / standard cost estimate
+-> giá chuẩn S
+[go] Thực hiện / lệnh sản xuất: NVL, giờ máy, nhập TP
+-> cuối kỳ
+[warn] Đóng kỳ / WIP, chênh lệch, settlement
+-> (tuỳ chọn)
+[ok] Giá thực tế / Material Ledger actual costing
+</fig>
+<p>Thành phẩm và bán thành phẩm thường dùng <b>giá chuẩn (S)</b>. Mỗi lần nhập thành phẩm theo giá chuẩn, chi phí thực tế tập hợp trên lệnh sản xuất, cuối kỳ chênh lệch giữa thực tế và chuẩn được tính và chuyển đi. Nếu kế toán cần giá thực tế (VAS), Material Ledger phân bổ chênh lệch đó vào tồn kho và giá vốn.</p>
+
+<h2>Dữ liệu gốc cho giá thành</h2>
+<table>
+<tr><th>Dữ liệu</th><th>Phân hệ</th><th>Vai trò</th></tr>
+<tr><td>BOM (<code>CS01</code>)</td><td>PP</td><td>Định mức NVL cho một đơn vị thành phẩm</td></tr>
+<tr><td>Routing (<code>CA01</code>)</td><td>PP</td><td>Các công đoạn, work center, thời gian chuẩn (giờ máy, giờ công)</td></tr>
+<tr><td>Work center (<code>CR01</code>)</td><td>PP</td><td>Gắn cost center và activity type, công thức tính</td></tr>
+<tr><td>Giá NVL (giá V hoặc kế hoạch)</td><td>MM</td><td>Giá trị phần NVL</td></tr>
+<tr><td>Giá hoạt động (<code>KP26</code>)</td><td>CO</td><td>Giá giờ máy, giờ công</td></tr>
+<tr><td>Overhead (costing sheet)</td><td>CO</td><td>Chi phí chung tính theo % hoặc theo số lượng</td></tr>
+<tr><td>View Costing trên material</td><td>MM / CO</td><td>Costing lot size, with qty structure, overhead group</td></tr>
+</table>
+
+<h2>Standard cost estimate</h2>
+<h3>Costing variant</h3>
+<p>Costing variant (<code>OKKN</code>, chuẩn <code>PPC1</code>) gồm:</p>
+<ul>
+<li><b>Costing type</b>: kết quả dùng làm giá gì (giá chuẩn), lưu ở đâu.</li>
+<li><b>Valuation variant</b>: thứ tự chiến lược lấy giá NVL (ví dụ: giá kế hoạch 1 → giá bình quân hiện tại → giá trong info record), giá hoạt động (kế hoạch), costing sheet overhead.</li>
+<li><b>Date control</b>, <b>quantity structure control</b> (chọn BOM / routing nào).</li>
+</ul>
+<h3>Cost component structure</h3>
+<p><code>OKTZ</code>: chia giá thành thành các <b>yếu tố</b> theo cost element, ví dụ: NVL chính, NVL phụ, bao bì, nhân công, khấu hao máy, điện, chi phí chung. Báo cáo giá thành theo khoản mục (rất giống "giá thành theo khoản mục chi phí" của kế toán Việt Nam: 621, 622, 627) đọc từ đây.</p>
+<h3>Chạy và phát hành</h3>
+<table>
+<tr><th>Bước</th><th>T-code</th></tr>
+<tr><td>Tính thử một vật tư</td><td><code>CK11N</code>, xem <code>CK13N</code></td></tr>
+<tr><td>Chạy hàng loạt (costing run)</td><td><code>CK40N</code>: selection, BOM explosion, costing, analysis, marking, release</td></tr>
+<tr><td>Đánh dấu (mark) cho kỳ sau</td><td><code>CK24</code> / trong CK40N (cần cho phép marking: <code>CK24</code> → Marking allowance)</td></tr>
+<tr><td>Phát hành (release): giá chuẩn mới có hiệu lực</td><td><code>CK24</code> / CK40N</td></tr>
+</table>
+<sap title="Cost Estimate - FG-1001 Hộp nhựa 1L, lot size 1.000" tcode="CK13N">
+| Cost component | Giá trị (VND) |
+| 10 NVL chính (hạt nhựa) | 3.200.000 |
+| 20 Phụ gia, màu | 400.000 |
+| 30 Bao bì | 600.000 |
+| 40 Giờ máy ép | 1.500.000 |
+| 50 Nhân công | 900.000 |
+| 60 Chi phí chung sản xuất | 400.000 |
+| Tổng (1.000 cái) | 7.000.000 |
+! ok: Giá chuẩn đề xuất 7.000 VND / cái
+</sap>
+<p>Release giá chuẩn mới khi đang có tồn sẽ đánh giá lại tồn kho: chênh lệch giữa giá cũ và mới × số lượng tồn ghi vào tài khoản đánh giá lại (OBYC <code>UMB</code>).</p>
+
+<h2>Lệnh sản xuất: chi phí thực tế</h2>
+<table>
+<tr><th>Bước</th><th>Giao dịch</th><th>Lệnh sản xuất ghi</th></tr>
+<tr><td>Tạo / release lệnh</td><td><code>CO01</code>, <code>CO02</code></td><td>Chi phí kế hoạch (preliminary cost estimate)</td></tr>
+<tr><td>Xuất NVL</td><td>MIGO <code>261</code></td><td>Nợ chi phí NVL (thực tế, giá V của NVL)</td></tr>
+<tr><td>Xác nhận công đoạn</td><td><code>CO11N</code></td><td>Nợ giờ máy, giờ công × giá hoạt động (Có cost center)</td></tr>
+<tr><td>Nhập thành phẩm</td><td>MIGO <code>101</code> (hoặc tự động khi xác nhận)</td><td>Có theo giá chuẩn × số lượng nhập</td></tr>
+<tr><td>Overhead</td><td><code>KGI2</code> / <code>CO43</code></td><td>Nợ chi phí chung theo costing sheet</td></tr>
+</table>
+<je title="Nhập 1.000 thành phẩm từ lệnh (giá chuẩn 7.000)" ref="MIGO 101 tham chiếu lệnh">
+N 15510000 Thành phẩm | 7.000.000 | BSX
+C 15400000 Thay đổi tồn kho sản xuất / chi phí SXKD dở dang | 7.000.000 | GBB-AUF
+</je>
+<p>Giả sử chi phí thực tế tập hợp trên lệnh là 7.400.000. Lệnh còn số dư Nợ 400.000 (thực tế > chuẩn).</p>
+
+<h2>Đóng kỳ sản xuất</h2>
+<ol class="steps">
+<li><b>Overhead</b>: <code>CO43</code> cho mọi lệnh.</li>
+<li><b>WIP</b> (sản phẩm dở dang, lệnh chưa hoàn thành cuối kỳ): <code>KKAO</code> / <code>KKAX</code>. WIP ghi vào bảng cân đối (154) khi settle.</li>
+<li><b>Variance</b> (lệnh đã hoàn thành / TECO): <code>KKS1</code> / <code>KKS2</code>. Phân tích chênh lệch thành: giá đầu vào, lượng đầu vào, sử dụng nguồn lực, quy mô lô, ... </li>
+<li><b>Settlement</b>: <code>CO88</code> (hàng loạt), <code>KO88</code> (một lệnh). Chênh lệch settle vào tài khoản chênh lệch giá sản xuất (OBYC <code>PRD</code> modifier <code>PRF</code>) và có thể vào CO-PA; WIP vào tài khoản WIP.</li>
+</ol>
+<je title="Settlement chênh lệch lệnh sản xuất" ref="CO88">
+N 63290000 Chênh lệch giá sản xuất | 400.000 | PRD-PRF
+C 15400000 Chi phí SXKD dở dang / tài khoản đối ứng lệnh | 400.000 |
+</je>
+<aside class="tip"><p>Các bản S/4HANA mới có tuỳ chọn <b>event-based production cost posting</b>: WIP và chênh lệch được hạch toán ngay khi có giao dịch, không chờ đóng kỳ. Kiểm tra dự án của bạn dùng cách nào (period-based hay event-based) trước khi hướng dẫn người dùng.</p></aside>
+
+<h2>Material Ledger actual costing: giá thực tế</h2>
+<p>Với giá S, chênh lệch nằm ở tài khoản PRD. Kế toán Việt Nam lập BCTC theo giá thực tế nên cần đưa chênh lệch về đúng chỗ: phần thuộc hàng còn tồn → tồn kho, phần thuộc hàng đã bán → giá vốn. Material Ledger actual costing làm việc đó:</p>
+<ul>
+<li>Bật actual costing cho plant (cấu hình ML, <code>OMX1</code> / activate actual costing). Đây là quyết định lớn, ảnh hưởng hiệu năng và quy trình đóng kỳ.</li>
+<li>Cuối kỳ chạy <b>Costing cockpit</b> <code>CKMLCP</code>: các bước Selection, Determine sequence, Settlement (single-level / multilevel: chênh lệch NVL "đi lên" bán thành phẩm, thành phẩm), Post closing (đánh giá lại tồn cuối kỳ, ghi chênh lệch vào giá vốn).</li>
+<li>Xem kết quả: <code>CKM3</code> theo vật tư: nhập, xuất, tồn đầu / cuối theo giá chuẩn và chênh lệch, <b>periodic unit price</b> (giá thực tế kỳ).</li>
+<li>Kỳ sau có thể dùng giá thực tế kỳ trước làm giá chuẩn (price determination 3) hoặc giữ giá chuẩn.</li>
+</ul>
+<sap title="Material Price Analysis - FG-1001, kỳ 03/2025" tcode="CKM3">
+| Loại | Số lượng | Giá trị chuẩn | Chênh lệch | Giá trị thực tế |
+| Tồn đầu kỳ | 2.000 | 14.000.000 | 300.000 | 14.300.000 |
+| Nhập (sản xuất) | 10.000 | 70.000.000 | 4.000.000 | 74.000.000 |
+| Tổng cộng (cumulative) | 12.000 | 84.000.000 | 4.300.000 | 88.300.000 |
+| Xuất bán | 9.000 | 63.000.000 | 3.225.000 | 66.225.000 |
+| Tồn cuối kỳ | 3.000 | 21.000.000 | 1.075.000 | 22.075.000 |
+! ok: Periodic unit price = 88.300.000 / 12.000 = 7.358 VND
+</sap>
+
+<h2>Đặc thù giá thành ở Việt Nam</h2>
+<ul>
+<li>Kế toán quen <b>tính giá thành cuối kỳ</b> theo phương pháp giản đơn / hệ số / tỷ lệ, tập hợp chi phí 621, 622, 627 theo phân xưởng rồi phân bổ cho sản phẩm. SAP thì tính theo <b>lệnh sản xuất</b> và định mức. Cần workshop để kế toán hiểu và chấp nhận cách tiếp cận của SAP, rồi ánh xạ báo cáo (cost component ↔ khoản mục 621 / 622 / 627).</li>
+<li>Chi phí chung thực tế cuối kỳ (điện, khấu hao xưởng) phân bổ vào sản phẩm: qua giá hoạt động thực tế (tính lại giá hoạt động cuối kỳ, <code>KSII</code>) hoặc ML với activity type actual price.</li>
+<li>Báo cáo thẻ tính giá thành, bảng tổng hợp giá thành theo mẫu thường phải phát triển từ dữ liệu lệnh sản xuất / ML.</li>
+</ul>
+
+<quiz q="Lệnh sản xuất đã TECO còn số dư sau khi nhập thành phẩm theo giá chuẩn. Cuối kỳ cần làm gì để lệnh về 0?">
+- Huỷ nhập kho
++ Tính variance (KKS2) và settle (KO88 / CO88): chênh lệch vào tài khoản chênh lệch giá sản xuất
+- Đổi giá chuẩn bằng MR21
+- Xoá lệnh
+? Settlement chuyển số dư (chênh lệch) đi, lệnh về 0.
+</quiz>
+<quiz q="Kế toán cần giá vốn hàng bán theo giá thực tế dù thành phẩm dùng giá chuẩn. Công cụ chuẩn của SAP?">
++ Material Ledger actual costing (CKMLCP)
+- Đổi sang giá V cho thành phẩm
+- MR22 hằng tháng
+- Settlement vào CO-PA
+? ML actual costing phân bổ chênh lệch vào tồn cuối kỳ và giá vốn, cho periodic unit price.
+</quiz>
+
+<details class="ex"><summary>Tính tay một vòng giá thành</summary>
+<p>FG-1001 giá chuẩn 7.000. Tháng 3: tồn đầu 0, lệnh sản xuất 1.000 cái hoàn thành, chi phí thực tế 7.400.000. Bán 600 cái. Viết bút toán: nhập kho, settlement chênh lệch, giá vốn khi PGI. Sau đó tính lại giá vốn và tồn kho cuối kỳ nếu dùng ML actual costing.</p>
+<details class="sol"><summary>Lời giải</summary>
+<ul>
+<li>Nhập: Nợ 155 7.000.000 / Có đối ứng lệnh 7.000.000.</li>
+<li>Settlement: Nợ chênh lệch giá sản xuất 400.000 / Có lệnh 400.000.</li>
+<li>PGI 600 cái: Nợ giá vốn 4.200.000 / Có 155 4.200.000. Tồn 400 cái × 7.000 = 2.800.000.</li>
+<li>Không có ML actual: chênh lệch 400.000 nằm ở tài khoản chênh lệch (thường cuối kỳ kế toán xử lý tay vào giá vốn).</li>
+<li>Có ML actual: chênh lệch 400 / cái. Giá vốn + 600 × 400 = 240.000, tồn cuối + 400 × 400 = 160.000. Giá thực tế = 7.400. Tài khoản chênh lệch về 0.</li>
+</ul>
+</details>
+</details>

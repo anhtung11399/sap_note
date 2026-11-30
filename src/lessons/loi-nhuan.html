@@ -1,0 +1,82 @@
+<h2>Profit center trong S/4HANA</h2>
+<p><b>Profit center</b> là đơn vị chịu trách nhiệm lợi nhuận nội bộ (nhà máy, chi nhánh, ngành hàng). Trong ECC, Profit Center Accounting là một ledger riêng (8A) phải đồng bộ. Trong S/4, profit center chỉ là một <b>trường trong ACDOCA</b>: mọi dòng bút toán có profit center thì báo cáo lãi lỗ (và bảng cân đối nếu bật document splitting) theo profit center có sẵn.</p>
+<h3>Profit center được suy ra từ đâu</h3>
+<table>
+<tr><th>Dòng bút toán</th><th>Profit center lấy từ</th></tr>
+<tr><td>Chi phí có cost center</td><td>Master cost center</td></tr>
+<tr><td>Chi phí có internal order / WBS</td><td>Master order / WBS</td></tr>
+<tr><td>Tồn kho, giá vốn, nhập xuất</td><td>Material master, view Plant / Costing (profit center theo plant)</td></tr>
+<tr><td>Doanh thu, công nợ từ billing</td><td>Sales order item (suy từ vật tư / plant, có thể thay bằng substitution)</td></tr>
+<tr><td>Dòng không có nguồn (thuế, công nợ, tiền)</td><td>Document splitting chia theo dòng gốc, hoặc <b>default / dummy profit center</b></td></tr>
+<tr><td>Tài sản</td><td>Cost center trên master tài sản</td></tr>
+</table>
+<aside class="warn"><p>Số dư lớn ở <b>dummy profit center</b> nghĩa là có nghiệp vụ không suy ra được profit center: thường do vật tư thiếu profit center ở view Plant, hoặc hạch toán tay không có đối tượng. Theo dõi định kỳ, sửa master dữ liệu và bổ sung quy tắc substitution (<code>OKC9</code> / <code>GGB1</code>).</p></aside>
+<h3>Thiết kế profit center</h3>
+<ul>
+<li>Theo <b>trách nhiệm quản lý</b>: ai chịu trách nhiệm lợi nhuận thì là một profit center (nhà máy, ngành hàng, vùng).</li>
+<li>Không tạo quá chi tiết: chi tiết hơn dùng CO-PA (khách hàng, sản phẩm).</li>
+<li>Gán <b>segment</b> trên master profit center nếu cần báo cáo bộ phận.</li>
+<li>Standard hierarchy profit center (<code>KCH1</code>) cho báo cáo tổng hợp.</li>
+</ul>
+
+<h2>Margin Analysis (CO-PA)</h2>
+<p>CO-PA trả lời: <b>lãi gộp / lãi đóng góp theo khách hàng, sản phẩm, kênh, vùng, nhân viên bán hàng</b>... Trong S/4 có hai kiểu:</p>
+<table>
+<tr><th></th><th><b>Account-based</b> = <b>Margin Analysis</b></th><th>Costing-based (cổ điển)</th></tr>
+<tr><td>Dữ liệu</td><td>Các đặc tính (characteristic) nằm ngay trong ACDOCA</td><td>Bảng riêng (CE1xxxx) với value field</td></tr>
+<tr><td>Khớp FI</td><td>Luôn khớp (cùng dòng)</td><td>Phải đối chiếu</td></tr>
+<tr><td>Thời điểm ghi nhận giá vốn</td><td>Khi PGI, cùng lúc ghi nhận đúng chuẩn mực</td><td>Khi billing (có thể lệch)</td></tr>
+<tr><td>Hướng của SAP</td><td>Hướng chính trong S/4</td><td>Vẫn hỗ trợ, có thể chạy song song</td></tr>
+</table>
+<h3>Thành phần cấu hình</h3>
+<ul>
+<li><b>Operating concern</b> (<code>KEA0</code>): nhóm characteristic chung cho controlling area. Gán controlling area vào operating concern (<code>KEKK</code>).</li>
+<li><b>Characteristics</b>: chuẩn (khách hàng, vật tư, sales org, distribution channel, plant...) và tuỳ chỉnh (ngành hàng, vùng, kênh nội bộ).</li>
+<li><b>Derivation</b> (<code>KEDR</code>): quy tắc suy characteristic từ dữ liệu khác: từ khách hàng → vùng, từ vật tư → ngành hàng, bảng tra tuỳ chỉnh.</li>
+<li>Giá vốn tách theo cost component (NVL, nhân công, chi phí chung) trong Margin Analysis: cấu hình chia COGS theo cost component (có trong các bản S/4 mới) để thấy lãi đóng góp nhiều tầng.</li>
+<li>Settlement chênh lệch sản xuất, order marketing vào CO-PA (receiver <code>PSG</code>) để lãi lỗ theo sản phẩm có cả chênh lệch.</li>
+</ul>
+<sap title="Product and Service Margins (rút gọn)" tcode="Fiori">
+| Ngành hàng | Doanh thu | Giảm trừ | Giá vốn | Lãi gộp | Biên |
+| Nhựa gia dụng | 12.400.000.000 | 310.000.000 | 8.900.000.000 | 3.190.000.000 | 26,4% |
+| Bao bì công nghiệp | 9.800.000.000 | 120.000.000 | 7.700.000.000 | 1.980.000.000 | 20,5% |
+| Tổng | 22.200.000.000 | 430.000.000 | 16.600.000.000 | 5.170.000.000 | 23,7% |
+</sap>
+<p>Báo cáo: Fiori analytical apps (Product and Service Margins, Market Segment / P&amp;L theo đặc tính), <code>KE30</code> (báo cáo CO-PA cổ điển), hoặc SAP Analytics Cloud.</p>
+
+<h2>Báo cáo lãi lỗ theo nhiều chiều: chọn đúng công cụ</h2>
+<table>
+<tr><th>Câu hỏi</th><th>Chiều</th></tr>
+<tr><td>Chi phí phòng ban có vượt kế hoạch không?</td><td>Cost center</td></tr>
+<tr><td>Nhà máy / chi nhánh lãi bao nhiêu, có bảng cân đối riêng?</td><td>Profit center (+ document splitting)</td></tr>
+<tr><td>Báo cáo bộ phận theo chuẩn mực?</td><td>Segment</td></tr>
+<tr><td>Khách hàng / sản phẩm / kênh nào lãi?</td><td>Margin Analysis</td></tr>
+<tr><td>Dự án / sự kiện tốn bao nhiêu?</td><td>Internal order / WBS</td></tr>
+</table>
+
+<quiz q="Báo cáo lãi lỗ theo profit center có nhiều doanh thu ở dummy profit center. Nguyên nhân hay gặp?">
++ Vật tư bán ra thiếu profit center ở view Plant / sales order không suy ra được profit center
+- Thiếu cost center
+- Chưa chạy assessment
+- Chưa đóng kỳ
+? Doanh thu lấy profit center từ dòng sales order, thường suy từ vật tư - plant.
+</quiz>
+<quiz q="Ưu điểm chính của Margin Analysis (account-based) so với costing-based CO-PA?">
++ Dữ liệu nằm trong Universal Journal nên luôn khớp với FI, giá vốn ghi nhận cùng lúc PGI
+- Có nhiều value field hơn
+- Không cần characteristic
+- Chạy nhanh hơn trên ECC
+? Account-based dùng chính dòng ACDOCA, không có chênh lệch đối chiếu.
+</quiz>
+
+<details class="ex"><summary>Thiết kế báo cáo lợi nhuận</summary>
+<p>Ban giám đốc muốn: lãi gộp theo ngành hàng và theo vùng (Bắc, Trung, Nam); lãi theo nhà máy; lãi theo 20 khách hàng lớn nhất. Đề xuất: profit center, segment, characteristic CO-PA, quy tắc derivation.</p>
+<details class="sol"><summary>Gợi ý</summary>
+<ul>
+<li>Profit center theo nhà máy (PC_BD, PC_LA) và theo bộ phận phi sản xuất (PC_HQ).</li>
+<li>Characteristic: customer, material, ngành hàng (từ material group hoặc trường tuỳ chỉnh trên material qua derivation), vùng (từ region của khách hàng, bảng tra tỉnh → vùng).</li>
+<li>Top 20 khách hàng là báo cáo trên characteristic customer, không cần characteristic riêng.</li>
+<li>Settle chênh lệch sản xuất vào CO-PA theo vật tư để lãi gộp theo ngành hàng phản ánh giá thực tế.</li>
+</ul>
+</details>
+</details>

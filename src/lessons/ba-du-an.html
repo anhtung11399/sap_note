@@ -1,0 +1,165 @@
+<h2>SAP Activate: các giai đoạn của dự án</h2>
+<fig type="flow" caption="SAP Activate và sản phẩm chính của BA / functional consultant ở mỗi giai đoạn">
+[fe] Discover / Prepare / phạm vi, kế hoạch
+->
+[go] Explore / fit-to-standard, thiết kế
+->
+[warn] Realize / cấu hình, phát triển, test
+->
+[q] Deploy / UAT, đào tạo, cutover
+->
+[ok] Run / hypercare, vận hành
+</fig>
+<table>
+<tr><th>Giai đoạn</th><th>BA / consultant làm gì</th><th>Sản phẩm</th></tr>
+<tr><td><b>Prepare</b></td><td>Xác nhận phạm vi (scope items), chuẩn bị hệ thống mẫu, kế hoạch workshop</td><td>Danh sách scope item, lịch workshop</td></tr>
+<tr><td><b>Explore</b></td><td>Workshop <b>fit-to-standard</b>: trình diễn quy trình chuẩn, ghi nhận khoảng trống, thiết kế giải pháp</td><td>Business Process Design (BPD) / delta design, gap list, danh sách RICEFW, thiết kế cấu trúc tổ chức, chiến lược dữ liệu</td></tr>
+<tr><td><b>Realize</b></td><td>Cấu hình theo sprint, viết functional spec, unit test, hỗ trợ developer, chuẩn bị dữ liệu, SIT</td><td>Tài liệu cấu hình, FSD, kịch bản test, kết quả test, template dữ liệu</td></tr>
+<tr><td><b>Deploy</b></td><td>UAT với người dùng, đào tạo, chạy thử chuyển đổi dữ liệu (mock), cutover</td><td>Biên bản UAT, tài liệu đào tạo, kế hoạch cutover, sign-off</td></tr>
+<tr><td><b>Run</b></td><td>Hypercare (thường 1 đến 3 tháng), đóng sổ tháng đầu tiên cùng người dùng, chuyển giao cho support</td><td>Ticket log, tài liệu chuyển giao</td></tr>
+</table>
+<p>Roadmap chi tiết từng bước, mẫu tài liệu (accelerators) có trong <b>SAP Activate Roadmap Viewer</b> (truy cập qua SAP for Me). <b>SAP Best Practices</b> cung cấp quy trình chuẩn theo <b>scope item</b>, ví dụ: J45 Procurement of Direct Materials, BD9 Sell from Stock, J58 Accounting and Financial Close, J60 Accounts Payable, J59 Accounts Receivable, J62 Asset Accounting (kiểm tra mã và tên trong phiên bản bạn dùng trên SAP Signavio Process Navigator).</p>
+
+<h2>Workshop fit-to-standard</h2>
+<p>Khác cách cũ "hỏi người dùng muốn gì rồi thiết kế" (blueprint), fit-to-standard bắt đầu từ <b>quy trình chuẩn chạy trên hệ thống mẫu</b>, rồi hỏi "chỗ nào chưa phù hợp, vì sao".</p>
+<ol class="steps">
+<li><b>Chuẩn bị</b>: hệ thống mẫu có dữ liệu demo giống doanh nghiệp (vật tư, khách hàng thật hoá), kịch bản demo theo scope item, danh sách câu hỏi theo chủ đề.</li>
+<li><b>Trình diễn</b> quy trình chuẩn từ đầu đến cuối, kể cả bút toán sinh ra.</li>
+<li><b>Thảo luận</b>: với mỗi bước, phân loại: Fit (dùng chuẩn), Fit với cấu hình (đổi tham số), Gap (cần phát triển / quy trình thay thế).</li>
+<li><b>Ghi nhận</b> quyết định, người quyết định, câu hỏi mở và hạn trả lời.</li>
+<li><b>Xác nhận</b>: gửi biên bản, ký duyệt thiết kế cuối Explore.</li>
+</ol>
+<aside class="real"><p>Câu bạn sẽ nghe nhiều nhất: "Hệ thống cũ làm được, sao SAP không làm được?" Đừng vội hứa phát triển. Hỏi <b>mục đích nghiệp vụ</b> đằng sau (ví dụ "cần tài khoản đối ứng" → để kiểm toán đọc sổ dễ → có thể giải quyết bằng báo cáo + quy ước hạch toán). Mỗi gap phải có: lý do nghiệp vụ, phương án chuẩn đã cân nhắc, chi phí phát triển và bảo trì, người phê duyệt.</p></aside>
+
+<h2>Gap và RICEFW</h2>
+<table>
+<tr><th>Loại</th><th>Ví dụ FICO-MM</th></tr>
+<tr><td><b>R</b>eport</td><td>Sổ nhật ký chung, BCTC theo mẫu VAS, báo cáo nhập xuất tồn, tuổi nợ theo mẫu, thẻ tính giá thành</td></tr>
+<tr><td><b>I</b>nterface</td><td>Hoá đơn điện tử, ngân hàng (thanh toán, sao kê), lương, hệ thống bán lẻ / e-commerce, tỷ giá</td></tr>
+<tr><td><b>C</b>onversion</td><td>Chuyển đổi master data và số dư (dùng Migration Cockpit hoặc chương trình riêng)</td></tr>
+<tr><td><b>E</b>nhancement</td><td>Validation / substitution phức tạp (BAdI), kiểm tra nghiệp vụ khi lưu PO, tự điền trường hoá đơn</td></tr>
+<tr><td><b>F</b>orm</td><td>Mẫu in PO, phiếu nhập / xuất kho, phiếu thu / chi, uỷ nhiệm chi, biên bản đối chiếu công nợ</td></tr>
+<tr><td><b>W</b>orkflow</td><td>Duyệt hoá đơn, duyệt chứng từ park, duyệt PO theo cost center</td></tr>
+</table>
+<p>Ngoài RICEFW, S/4 còn có: Fiori / UI5 app tuỳ chỉnh (thế mạnh của bạn), CDS view và analytical app, extension trên SAP BTP (side-by-side), key user extensibility (custom fields, custom logic) không cần ABAP cổ điển.</p>
+<aside class="tip"><p>Trước khi đề xuất phát triển, kiểm tra theo thứ tự: cấu hình chuẩn → Fiori app chuẩn (Fiori Apps Reference Library) → key user extensibility (Custom Fields and Logic) → phát triển. Validation / substitution FI đơn giản cấu hình được (<code>OB28</code> / <code>OBBH</code>, hoặc app Manage Substitution/Validation Rules) mà không cần ABAP.</p></aside>
+
+<h2>Viết functional specification (FSD)</h2>
+<p>Developer đọc FSD và làm, không có cơ hội hỏi bạn mỗi phút. FSD tốt giúp tiết kiệm hàng tuần. Mẫu khung:</p>
+<table>
+<tr><th>Mục</th><th>Nội dung</th></tr>
+<tr><td>1. Thông tin chung</td><td>Mã RICEFW, tên, phân hệ, người viết, phiên bản, người duyệt, độ ưu tiên</td></tr>
+<tr><td>2. Bối cảnh nghiệp vụ</td><td>Ai dùng, khi nào, để làm gì, vì sao chuẩn không đáp ứng (tham chiếu gap ID)</td></tr>
+<tr><td>3. Phạm vi</td><td>Company code, plant, loại chứng từ áp dụng. Những gì <b>không</b> nằm trong phạm vi</td></tr>
+<tr><td>4. Mô tả chức năng</td><td>Luồng xử lý từng bước. Với báo cáo: màn hình chọn (trường, bắt buộc, mặc định, kiểm tra), bố cục đầu ra (cột, nhóm, tổng), sắp xếp</td></tr>
+<tr><td>5. Nguồn dữ liệu và logic</td><td><b>Bảng / CDS view, trường, điều kiện join, công thức</b>. Ví dụ "Số dư đầu kỳ = tổng HSL của ACDOCA với BUDAT &lt; ngày đầu kỳ và RLDNR = 0L". Xử lý tiền tệ, đơn vị tính, dấu Nợ / Có, chứng từ đảo</td></tr>
+<tr><td>6. Phân quyền</td><td>Đối tượng phân quyền kiểm tra (company code, plant), ai được chạy</td></tr>
+<tr><td>7. Xử lý lỗi, thông báo</td><td>Nội dung thông báo, loại (lỗi / cảnh báo), log</td></tr>
+<tr><td>8. Hiệu năng, khối lượng</td><td>Số dòng dự kiến, chạy nền hay trực tuyến, tần suất</td></tr>
+<tr><td>9. Kịch bản test</td><td>Dữ liệu test, kết quả mong đợi cụ thể (số tiền), trường hợp biên</td></tr>
+<tr><td>10. Phụ lục</td><td>Mẫu in (layout có đánh dấu trường), mapping trường interface, ví dụ file</td></tr>
+</table>
+<h3>Spec cho Fiori / UI5 (tận dụng kinh nghiệm UI5 của bạn)</h3>
+<ul>
+<li>Chọn kiểu: <b>Fiori elements</b> (List Report / Object Page / Analytical List Page, dựng từ CDS + annotation, nhanh, chuẩn giao diện) hay <b>freestyle UI5</b> (tự do, tốn công bảo trì).</li>
+<li>Mô tả <b>OData service</b> cần có: entity, trường, filter, action (ví dụ "Duyệt", "Từ chối"), quy tắc phân quyền phía backend.</li>
+<li>Wireframe màn hình, hành vi responsive, thông báo, trạng thái rỗng / lỗi.</li>
+<li>Tile trên launchpad, business catalog / role gán cho ai.</li>
+</ul>
+
+<h2>Cấu hình và tài liệu cấu hình</h2>
+<ul>
+<li>Cấu hình trên client cấu hình của DEV, mỗi chủ đề / sprint gom vào customizing request có mô tả rõ (ví dụ "FI-AP: payment terms Z030, Z2N1").</li>
+<li>Tài liệu cấu hình (configuration document / config rationale): điểm IMG, giá trị, <b>lý do</b>, số request. Người support sau này cần biết "vì sao", không chỉ "cái gì".</li>
+<li>Unit test ngay sau khi cấu hình, chụp kết quả.</li>
+</ul>
+
+<h2>Test</h2>
+<table>
+<tr><th>Loại</th><th>Ai</th><th>Nội dung</th></tr>
+<tr><td>Unit test</td><td>Consultant / developer</td><td>Từng cấu hình, từng chương trình</td></tr>
+<tr><td><b>SIT</b> (system integration test)</td><td>Đội dự án</td><td>Quy trình end-to-end xuyên phân hệ, có interface, dữ liệu gần thật</td></tr>
+<tr><td><b>UAT</b> (user acceptance test)</td><td>Người dùng chính (key user)</td><td>Người dùng tự chạy kịch bản nghiệp vụ, ký chấp nhận</td></tr>
+<tr><td>Regression</td><td>Đội dự án / support</td><td>Chạy lại sau thay đổi / nâng cấp</td></tr>
+</table>
+<sap title="Kịch bản test SIT - P2P-01 Mua nguyên liệu trong nước" tcode="Test">
+| Bước | Giao dịch | Dữ liệu | Kết quả mong đợi | Kết quả | Đạt |
+| 1 | ME51N | RM-0001, 1.000 kg, plant 1100 | PR tạo, số 0010xxxxxx | | |
+| 2 | ME21N | Từ PR, NCC 2000123, giá 25.000 | PO tạo, bị khoá chờ duyệt (> 20 triệu) | | |
+| 3 | ME29N | Mã duyệt 10 | PO được duyệt, in được | | |
+| 4 | MIGO 101 | 1.000 kg vào SLoc 1101 | Nợ 152 25tr / Có GR/IR 25tr | | |
+| 5 | MIRO | HĐ 0001234, 25tr + VAT 10% | Nợ GR/IR 25tr, Nợ 1331 2,5tr / Có 331 27,5tr | | |
+| 6 | F110 | Ngày đến hạn | NCC 2000123 được trả, file ngân hàng đúng định dạng | | |
+</sap>
+<p>Kịch bản test tốt có <b>kết quả mong đợi cụ thể</b> (số tiền, tài khoản), không chỉ "thành công". Lỗi (defect) ghi vào công cụ quản lý (Jira, SAP Cloud ALM, Solution Manager) có bước tái hiện, ảnh chụp, mức độ nghiêm trọng.</p>
+
+<h2>Chuyển đổi dữ liệu</h2>
+<h3>Đối tượng và thứ tự</h3>
+<table>
+<tr><th>Thứ tự</th><th>Đối tượng</th><th>Lưu ý</th></tr>
+<tr><td>1</td><td>GL account, cost center, profit center, cost element (GL)</td><td>Có thể qua transport / cấu hình hoặc Migration Cockpit</td></tr>
+<tr><td>2</td><td>Bank, BP khách hàng / nhà cung cấp</td><td>Làm sạch trùng lặp trước khi chuyển. MST, ngân hàng nhận tiền</td></tr>
+<tr><td>3</td><td>Vật tư, BOM, routing, info record, source list</td><td>Valuation class, giá chuẩn / bình quân đúng</td></tr>
+<tr><td>4</td><td>Tài sản cố định kèm số dư</td><td>Nguyên giá, hao mòn, ngày đưa vào sử dụng</td></tr>
+<tr><td>5</td><td>Tồn kho (561)</td><td>Số lượng và giá trị theo plant / SLoc / lô</td></tr>
+<tr><td>6</td><td>Công nợ mở: AR, AP, tạm ứng (theo từng hoá đơn)</td><td>Đối ứng tài khoản chuyển đổi, giữ ngày đến hạn và số hoá đơn gốc</td></tr>
+<tr><td>7</td><td>Số dư GL còn lại</td><td>Các tài khoản không có sổ chi tiết</td></tr>
+<tr><td>8</td><td>PO mở, sales order mở, contract</td><td>Chỉ phần chưa thực hiện</td></tr>
+</table>
+<p>Sau khi chuyển, tài khoản chuyển đổi số dư (migration clearing) phải về <b>0</b>: đó là bằng chứng mọi phần đã khớp. Đối chiếu: trial balance hệ thống cũ = SAP, công nợ chi tiết = SAP, tồn kho = SAP.</p>
+<h3>Công cụ</h3>
+<ul>
+<li><b>SAP S/4HANA Migration Cockpit</b> (Fiori "Migrate Your Data"): đối tượng chuẩn (bank, customer, supplier, material, fixed asset, open items, GL balances, inventory...), dùng file template (XML / Excel) hoặc staging tables. Có mapping giá trị, mô phỏng, log lỗi.</li>
+<li>LSMW (cổ điển, ECC), chương trình tuỳ chỉnh cho đối tượng không có sẵn.</li>
+<li>Ít nhất 2 đến 3 lần <b>mock load</b> trên hệ thống giống PRD trước cutover thật, đo thời gian từng bước.</li>
+</ul>
+
+<h2>Cutover và go-live</h2>
+<p>Kế hoạch cutover là danh sách từng giờ từ lúc khoá hệ thống cũ tới lúc mở SAP cho người dùng: việc, người làm, thời gian, phụ thuộc, tiêu chí kiểm tra, phương án quay lại.</p>
+<ol class="steps">
+<li>Khoá giao dịch hệ thống cũ, chốt số liệu (thường cuối tháng / cuối năm).</li>
+<li>Kiểm tra cấu hình PRD, mở kỳ, number range, phân quyền người dùng.</li>
+<li>Load master data, kiểm tra.</li>
+<li>Load số dư theo thứ tự, đối chiếu từng bước, ký xác nhận với kế toán trưởng.</li>
+<li>Go / No-go meeting.</li>
+<li>Mở hệ thống, hypercare: đội dự án ngồi cùng người dùng, xử lý lỗi trong ngày, theo dõi đóng sổ tháng đầu tiên.</li>
+</ol>
+
+<h2>Kỹ năng mềm của BA SAP</h2>
+<ul>
+<li><b>Nói ngôn ngữ của kế toán</b>: giải thích bằng bút toán và báo cáo, không bằng T-code.</li>
+<li><b>Viết</b>: biên bản, spec, email tóm tắt quyết định trong ngày.</li>
+<li><b>Quản lý thay đổi</b>: người dùng mất thói quen cũ, cần đào tạo, tài liệu hướng dẫn tiếng Việt, và lý do vì sao quy trình mới tốt hơn.</li>
+<li><b>Nói "không" có lý do</b> với yêu cầu phát triển không cần thiết, đề xuất phương án chuẩn.</li>
+</ul>
+
+<quiz q="Trong fit-to-standard, người dùng yêu cầu một báo cáo y hệt hệ thống cũ. Bước đầu tiên của BA?">
+- Ghi ngay vào danh sách RICEFW
++ Hỏi mục đích sử dụng báo cáo, kiểm tra báo cáo / Fiori app chuẩn có đáp ứng mục đích đó không
+- Từ chối
+- Yêu cầu developer làm prototype
+? Gap chỉ được ghi nhận sau khi đã cân nhắc phương án chuẩn. Mục đích nghiệp vụ quan trọng hơn hình thức.
+</quiz>
+<quiz q="Sau khi chuyển đổi toàn bộ số dư, tài khoản chuyển đổi (migration clearing) nên có số dư bao nhiêu?">
++ Bằng 0
+- Bằng tổng tài sản
+- Bằng lợi nhuận chưa phân phối
+- Không quan trọng
+? Mọi phần chuyển đổi (tồn kho, công nợ, tài sản, GL) dùng cùng tài khoản đối ứng. Về 0 nghĩa là tổng chi tiết khớp tổng số dư.
+</quiz>
+
+<details class="ex"><summary>Viết FSD cho báo cáo sổ chi tiết công nợ phải trả</summary>
+<p>Viết FSD (theo khung 10 mục ở trên) cho báo cáo: chọn company code, khoảng ngày, nhà cung cấp, tài khoản recon; đầu ra theo từng nhà cung cấp: số dư đầu kỳ, từng chứng từ phát sinh (ngày, số chứng từ, số hoá đơn, diễn giải, tài khoản đối ứng, Nợ, Có), số dư cuối kỳ; tách riêng phần tạm ứng (special GL A).</p>
+<details class="sol"><summary>Điểm cần có trong phần logic</summary>
+<ul>
+<li>Nguồn: ACDOCA (RLDNR = 0L, RBUKRS, LIFNR, KOART = K) hoặc BSIK/BSAK (view), lấy cả khoản đã clear trong kỳ.</li>
+<li>Số dư đầu kỳ = tổng HSL các dòng có BUDAT &lt; ngày đầu (bao gồm số dư chuyển năm).</li>
+<li>Special GL: UMSKZ khác trống tách nhóm riêng. UMSKZ = F (request, noted item) loại khỏi số dư.</li>
+<li>Dấu: HSL dương là Nợ, âm là Có.</li>
+<li>Tài khoản đối ứng: quy tắc lấy dòng GL có số tiền lớn nhất khác dòng NCC trong cùng chứng từ (ghi rõ đây là quy ước).</li>
+<li>Ngoại tệ: hiển thị thêm cột nguyên tệ (WSL, RWCUR) cho NCC nước ngoài.</li>
+<li>Phân quyền: kiểm tra F_BKPF_BUK theo company code.</li>
+<li>Test: một NCC có hoá đơn, thanh toán một phần, tạm ứng, chứng từ đảo trong kỳ, số liệu mong đợi tính tay.</li>
+</ul>
+</details>
+</details>

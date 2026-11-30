@@ -35,11 +35,107 @@
     <p class="lead">Các chứng chỉ FI, CO, MM hiện tại, cách học trên SAP Learning, cách ôn, câu hỏi phỏng vấn kỹ thuật và tình huống thường gặp kèm gợi ý trả lời.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Có kế hoạch ôn chứng chỉ</li><li>Trả lời được câu hỏi phỏng vấn hay gặp</li><li>Biết cách trình bày kinh nghiệm của mình</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="chung-chi-sap-lien-quan"><a href="#chung-chi-sap-lien-quan" class="anchor" aria-hidden="true">#</a>Chứng chỉ SAP liên quan</h2>
+<table>
+<tr><th>Chứng chỉ</th><th>Mã (dạng)</th><th>Learning journey chính thức</th><th>Hợp với bạn</th></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Financial Accounting</td><td><code>C_TS4FI_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-financial-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Financial Accounting in SAP S/4HANA</a></td><td>Ưu tiên 1: lấp khoảng trống FI</td></tr>
+<tr><td>SAP Certified - S/4HANA Cloud Private Edition, Management Accounting</td><td><code>C_TS4CO_...</code></td><td><a href="https://learning.sap.com/learning-journeys/implementing-management-accounting-in-sap-s-4hana" target="_blank" rel="noopener">Implementing Management Accounting in SAP S/4HANA</a></td><td>Ưu tiên 2 nếu theo FICO</td></tr>
+<tr><td>SAP Certified Associate - S/4HANA Cloud Private Edition, Sourcing and Procurement</td><td><code>C_TS452_...</code></td><td>Learning journey Sourcing and Procurement trên SAP Learning</td><td>Hợp thức hoá kinh nghiệm MM</td></tr>
+</table>
+<ul>
+<li>Learning journey trên <b>SAP Learning</b> (learning.sap.com) miễn phí, có bài học, video, câu hỏi kiểm tra. Hệ thống thực hành và quyền thi cần mua (SAP Learning Hub / Certification Hub, đăng ký từng lần thi tuỳ thời điểm).</li>
+<li>SAP tổ chức các buổi live "Get Certified" cho từng chứng chỉ: kick-off giới thiệu đề thi và giao diện, các buổi ôn nội dung trọng tâm.</li>
+<li>Đề thi trắc nghiệm, không được dùng tài liệu hay hệ thống trong khi thi. Số câu, thời gian, điểm đạt, cách giữ hiệu lực (Stay Certified) thay đổi theo từng phiên bản: <b>luôn đọc trang chứng chỉ</b> của mã mới nhất trước khi đăng ký.</li>
+<li>Mỗi chứng chỉ có bảng <b>topic areas</b> với tỷ trọng: học theo đúng tỷ trọng, đừng dàn đều.</li>
+</ul>
+
+<h2 id="ke-hoach-on-fi-trong-8-tuan"><a href="#ke-hoach-on-fi-trong-8-tuan" class="anchor" aria-hidden="true">#</a>Kế hoạch ôn FI trong 8 tuần</h2>
+<table>
+<tr><th>Tuần</th><th>Nội dung</th><th>Bài trong trang này</th></tr>
+<tr><td>1</td><td>Tổng quan S/4, org structure, global settings</td><td>1, 2</td></tr>
+<tr><td>2</td><td>GL master, ledger, document, posting period, splitting</td><td>3, 10</td></tr>
+<tr><td>3</td><td>BP, AP, AR, payment program, dunning, credit</td><td>11, 12</td></tr>
+<tr><td>4</td><td>Asset Accounting</td><td>13</td></tr>
+<tr><td>5</td><td>Bank, cash, foreign currency, tax</td><td>14, 15</td></tr>
+<tr><td>6</td><td>Closing, integration MM / SD</td><td>16, 21</td></tr>
+<tr><td>7</td><td>Làm lại toàn bộ câu hỏi learning journey, câu hỏi trang <a href="cau-hoi.html">Ngân hàng câu hỏi</a></td><td></td></tr>
+<tr><td>8</td><td>Ôn điểm yếu, đề mẫu chính thức (sample questions), thi</td><td></td></tr>
+</table>
+<aside class="warn"><p>Tránh "đề thi trôi nổi" (dump). Ngoài vấn đề đạo đức và vi phạm điều khoản (có thể bị huỷ chứng chỉ), câu hỏi trong đó thường sai hoặc cũ, và nhà tuyển dụng phỏng vấn kỹ sẽ nhận ra ngay người chỉ học thuộc.</p></aside>
+
+<h2 id="phong-van-consultant-ba-fico-mm"><a href="#phong-van-consultant-ba-fico-mm" class="anchor" aria-hidden="true">#</a>Phỏng vấn consultant / BA FICO-MM</h2>
+<p>Phỏng vấn thường có ba phần: kiến thức (câu hỏi kỹ thuật), tình huống (cho một yêu cầu, bạn thiết kế thế nào), kinh nghiệm (kể dự án). Với hồ sơ của bạn, nhà tuyển dụng sẽ đào sâu vào: bạn hiểu tới mức cấu hình chưa, và bạn đã thực sự làm gì trong dự án.</p>
+
+<h3>Câu hỏi kỹ thuật thường gặp</h3>
+<details class="ex"><summary>1. Universal Journal là gì, lợi ích?</summary>
+<p>Bảng ACDOCA chứa dòng bút toán của FI, CO, AA, ML trong một nơi. Lợi ích: một nguồn sự thật, FI = CO không cần đối chiếu, báo cáo theo mọi chiều (GL, cost center, profit center, CO-PA) từ cùng dữ liệu, bỏ bảng tổng hợp giúp hạch toán và báo cáo nhanh, mở rộng trường một lần dùng mọi nơi.</p>
+</details>
+<details class="ex"><summary>2. Giải thích account determination của MM</summary>
+<p>Chart of accounts + transaction key (từ movement type) + valuation grouping code (từ valuation area) + general modifier + valuation class (từ material master) → GL trong OBYC. Ví dụ 201: GBB-VBR theo valuation class. Mô phỏng bằng OMWB. Kể một ticket thật bạn đã gỡ.</p>
+</details>
+<details class="ex"><summary>3. Price control S và V khác nhau thế nào? Khi nào dùng?</summary>
+<p>V: giá bình quân thay đổi theo nhập, chênh lệch vào tồn kho. S: giá cố định, chênh lệch vào PRD. V cho hàng mua, S cho thành phẩm tự sản xuất. Kèm ML actual costing nếu cần giá thực tế.</p>
+</details>
+<details class="ex"><summary>4. GR/IR là gì, xử lý số dư cuối kỳ thế nào?</summary>
+<p>Tài khoản trung gian giữa nhập kho và hoá đơn. Phân tích theo PO, dọn chênh lệch vĩnh viễn bằng MR11, phân loại lại phần dư Nợ / dư Có cho báo cáo. Nêu thêm cách phòng ngừa: GR-based IV, tolerance hợp lý.</p>
+</details>
+<details class="ex"><summary>5. Reconciliation account, special GL indicator</summary>
+<p>Recon: tài khoản tổng hợp công nợ, chỉ ghi qua sổ chi tiết. Special GL: ghi vào recon thay thế cho tạm ứng, ký quỹ, bảo lãnh. Cấu hình OBYR (FBKP).</p>
+</details>
+<details class="ex"><summary>6. Các bước cấu hình F110</summary>
+<p>FBZP: all company codes, paying company codes, payment methods in country, payment methods in company code, bank determination (ranking, bank accounts, available amounts, value date). Master NCC: payment method, ngân hàng. Chạy: parameters → proposal → payment run → printout / DME.</p>
+</details>
+<details class="ex"><summary>7. Document splitting dùng để làm gì?</summary>
+<p>Để có bảng cân đối theo profit center / segment: tách dòng công nợ, thuế, tiền theo tỷ lệ dòng gốc. Cấu hình: characteristic, zero balance, item category, business transaction variant. Quyết định từ đầu dự án.</p>
+</details>
+<details class="ex"><summary>8. Assessment và distribution khác nhau?</summary>
+<p>Distribution giữ cost element sơ cấp, chỉ cho chi phí sơ cấp. Assessment dùng cost element thứ cấp loại 42, gom chi phí. Cả hai dùng cycle / segment, tiêu thức cố định hoặc SKF.</p>
+</details>
+<details class="ex"><summary>9. Đóng kỳ sản xuất gồm những bước nào?</summary>
+<p>Overhead (CO43), WIP (KKAX), variance (KKS1), settlement (CO88), ML actual costing (CKMLCP) nếu dùng. Thứ tự sau khi phân bổ cost center và tính giá hoạt động thực tế.</p>
+</details>
+<details class="ex"><summary>10. Tolerance trong MIRO và cách gỡ khoá hoá đơn</summary>
+<p>OMR6: PP, DQ, DW, BD, AN / AP... Vượt tolerance → khoá thanh toán. MRBR gỡ thủ công hoặc tự động. Kể thiết kế tolerance bạn đã làm / đề xuất.</p>
+</details>
+<details class="ex"><summary>11. Những thay đổi lớn ECC → S/4 trong phạm vi FICO-MM</summary>
+<p>ACDOCA, cost element = GL, BP bắt buộc, ML bắt buộc, New AA bắt buộc, MATDOC, credit management FSCM, Margin Analysis, MRP Live, Fiori. Nếu từng làm dự án chuyển đổi, kể simplification item bạn đã xử lý.</p>
+</details>
+<details class="ex"><summary>12. Valuation class đổi được không khi có tồn?</summary>
+<p>Không, khi có tồn kho hoặc PO / chứng từ mở trong kỳ. Phải xuất hết tồn / dùng thủ tục chuyển đổi có kiểm soát, sau đó đổi và nhập lại. Thiết kế đúng từ đầu.</p>
+</details>
+
+<h3>Câu hỏi tình huống</h3>
+<details class="ex"><summary>13. Kế toán trưởng muốn báo cáo nhập xuất tồn có giá trị khớp sổ cái 152 theo tháng. Bạn làm gì?</summary>
+<p>Kiểm tra chuẩn trước (MB5B valuated stock, MB5L, CKM3 / app ML). Hiểu mẫu kế toán muốn (theo kho, theo vật tư, theo tài khoản). Nếu phải phát triển: spec từ MATDOC / ACDOCA, định nghĩa đầu kỳ / nhập / xuất / cuối kỳ, xử lý chênh lệch giá, đảm bảo tổng cuối kỳ = số dư GL. Đề xuất khoá hạch toán tay vào 152 (post automatically only) để luôn khớp.</p>
+</details>
+<details class="ex"><summary>14. Người dùng muốn "tắt" khoá thanh toán vì làm chậm việc trả tiền</summary>
+<p>Tìm nguyên nhân khoá (giá, số lượng). Phân tích dữ liệu: khoá do PO sai giá? do nhập kho chậm? Sửa gốc (quy trình cập nhật giá PO, nhập kho kịp thời), điều chỉnh tolerance hợp lý với phê duyệt của tài chính, chạy MRBR tự động. Không tắt kiểm soát mà không có người chịu trách nhiệm phê duyệt.</p>
+</details>
+<details class="ex"><summary>15. Doanh nghiệp cần giá thành thực tế theo VAS nhưng muốn kế hoạch theo giá chuẩn</summary>
+<p>Thành phẩm giá S cho kế hoạch và phân tích chênh lệch, bật ML actual costing để cuối kỳ có periodic unit price, tồn kho và giá vốn theo thực tế. Nêu chi phí: đóng kỳ phức tạp hơn, cần đào tạo, hiệu năng.</p>
+</details>
+<details class="ex"><summary>16. Thiết kế chart of accounts cho công ty con của tập đoàn Nhật</summary>
+<p>Operating CoA của tập đoàn (0L theo chuẩn tập đoàn), country CoA / alternative account theo VAS, cân nhắc ledger 2L cho chênh lệch định giá (khấu hao, dự phòng). Báo cáo VAS từ country CoA, báo cáo tập đoàn từ operating. Mapping n:1 và các trường hợp phải tách tài khoản.</p>
+</details>
+<details class="ex"><summary>17. Go-live tháng đầu, kế toán báo tồn kho MM lệch sổ cái</summary>
+<p>MB5L xem lệch ở tài khoản nào, kỳ nào. Nguyên nhân hay gặp: bút toán tay vào tài khoản tồn kho, chuyển đổi tồn kho (561) và số dư GL dùng số khác nhau, chứng từ hạch toán lệch kỳ. Sửa: điều chỉnh có kiểm soát, khoá tài khoản cho hạch toán tay.</p>
+</details>
+
+<h3>Câu hỏi về kinh nghiệm (chuẩn bị theo mẫu STAR)</h3>
+<ul>
+<li>"Kể một vấn đề khó nhất bạn đã giải quyết trong support." → Tình huống, nhiệm vụ, hành động (bạn tìm nguyên nhân gốc thế nào, cấu hình nào), kết quả (đo được).</li>
+<li>"Bạn làm gì trong dự án triển khai?" → nói rõ phần <b>bạn</b> làm: workshop nào, tài liệu nào, kịch bản test nào, bao nhiêu người dùng đào tạo.</li>
+<li>"Kinh nghiệm UI5 giúp gì cho vai trò functional?" → viết spec Fiori sát thực tế, hiểu OData, nói chuyện được với developer, đề xuất Fiori elements thay vì phát triển nặng.</li>
+<li>"Bạn xử lý thế nào khi người dùng không đồng ý với thiết kế chuẩn?"</li>
+</ul>
+<aside class="tip"><p>Mang theo hồ sơ dự án Sao Mai (bài 25): sơ đồ tổ chức, một BPD, một FSD, một kịch bản test có bút toán. Cho nhà tuyển dụng thấy sản phẩm thật luôn thuyết phục hơn liệt kê T-code.</p></aside>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Cách học hiệu quả nhất cho chứng chỉ SAP là gì?</p><div class="qo"><button type="button" class="opt" data-ok>Học theo learning journey chính thức, theo tỷ trọng topic area, thực hành trên hệ thống, làm câu hỏi kiểm tra</button><button type="button" class="opt">Học thuộc đề trôi nổi</button><button type="button" class="opt">Chỉ xem video tóm tắt</button><button type="button" class="opt">Chỉ đọc danh sách T-code</button></div><p class="why" hidden>Đề thi kiểm tra hiểu biết cấu hình và quy trình, và phỏng vấn sau đó cũng vậy.</p></div>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="chung-chi-phong-van">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="du-an.html"><small>Bài trước</small>Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</a><a class="next" href="tcode.html"><small>Tra cứu</small>Bảng T-code FI, CO, MM</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#chung-chi-sap-lien-quan">Chứng chỉ SAP liên quan</a><a href="#ke-hoach-on-fi-trong-8-tuan">Kế hoạch ôn FI trong 8 tuần</a><a href="#phong-van-consultant-ba-fico-mm">Phỏng vấn consultant / BA FICO-MM</a></nav>
 </div>
 </body>
 </html>

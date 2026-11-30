@@ -103,7 +103,7 @@
 <li><b>Hoá đơn không PO</b>: nhập trong MIRO tab G/L account, hoặc dùng FB60 (bài 11).</li>
 <li><b>Huỷ hoá đơn</b>: <code>MR8M</code> (đảo ngược toàn bộ chứng từ).</li>
 <li><b>ERS</b> (<code>MRRL</code>): tự lập hoá đơn từ nhập kho.</li>
-<li><b>Kiểm tra trùng</b>: cấu hình duplicate invoice check (IMG LIV → Set Check for Duplicate Invoices) theo company code, reference, ngày; BP bật "Check double invoice".</li>
+<li><b>Kiểm tra trùng</b>: cấu hình duplicate invoice check (IMG LIV → Set Check for Duplicate Invoices) theo company code, reference, ngày, BP bật "Check double invoice".</li>
 <li><b>Ngoại tệ</b>: PO bằng USD, nhập kho theo tỷ giá ngày nhập, hoá đơn theo tỷ giá ngày hoá đơn, chênh lệch vào <code>KDM</code>.</li>
 </ul>
 <aside class="real"><p>Đặc thù Việt Nam: trường <b>Reference</b> (<code>XBLNR</code>) thường dùng cho số hoá đơn GTGT, ký hiệu hoá đơn đưa vào trường khác (header text, hoặc trường tuỳ chỉnh). Thống nhất quy ước ngay từ thiết kế để báo cáo thuế đầu vào và kiểm tra trùng hoạt động đúng. Với hoá đơn điện tử đầu vào, nhiều dự án tích hợp công cụ đọc XML hoá đơn để tự điền MIRO.</p></aside>
@@ -116,7 +116,7 @@
 <li><b>Phân loại lại</b> (regroup) cho báo cáo tài chính: phần dư Có trình bày là nợ phải trả chưa có hoá đơn (dự phòng phải trả / chi phí phải trả), phần dư Nợ là trả trước. ECC dùng <code>F.19</code>, S/4 có thể dùng F.19 hoặc chức năng tương ứng trong valuation cuối kỳ tuỳ bản phát hành. Bút toán phân loại lại tự đảo đầu kỳ sau.</li>
 </ol>
 
-<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Hoá đơn có số lượng 100 nhưng mới nhập kho 80, GR-based IV đang bật. Kết quả MIRO?</p><div class="qo"><button type="button" class="opt">Không hạch toán được</button><button type="button" class="opt">Hạch toán 100, không khoá</button><button type="button" class="opt" data-ok>Chỉ đề xuất 80 theo nhập kho; nếu nhập 100 thì vượt tolerance số lượng, hoá đơn bị khoá Q</button><button type="button" class="opt">Tự tạo nhập kho 20</button></div><p class="why" hidden>GR-based IV đối chiếu với số đã nhận. Phần vượt bị khoá cho tới khi nhập đủ, MRBR tự động có thể gỡ sau đó.</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Hoá đơn có số lượng 100 nhưng mới nhập kho 80, GR-based IV đang bật. Kết quả MIRO?</p><div class="qo"><button type="button" class="opt">Không hạch toán được</button><button type="button" class="opt">Hạch toán 100, không khoá</button><button type="button" class="opt" data-ok>Chỉ đề xuất 80 theo nhập kho, nếu nhập 100 thì vượt tolerance số lượng, hoá đơn bị khoá Q</button><button type="button" class="opt">Tự tạo nhập kho 20</button></div><p class="why" hidden>GR-based IV đối chiếu với số đã nhận. Phần vượt bị khoá cho tới khi nhập đủ, MRBR tự động có thể gỡ sau đó.</p></div>
 <div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> PO đã giao đủ, NCC xuất hoá đơn ít hơn 2 cái và xác nhận không lập thêm. GR/IR còn dư. Xử lý?</p><div class="qo"><button type="button" class="opt">Để nguyên số dư mãi mãi</button><button type="button" class="opt" data-ok>Dùng MR11 để dọn số dư GR/IR của PO đó vào tài khoản điều chỉnh</button><button type="button" class="opt">Làm thêm hoá đơn giả</button><button type="button" class="opt">Huỷ nhập kho</button></div><p class="why" hidden>MR11 dành cho chênh lệch số lượng vĩnh viễn giữa nhập kho và hoá đơn.</p></div>
 
 <details class="ex"><summary>Bút toán hoá đơn có chênh lệch giá</summary>

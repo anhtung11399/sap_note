@@ -46,7 +46,7 @@ C 33180000 Trả trước cho người bán (sp.GL A) | 300.000.000 | 39
 <ol class="steps">
 <li><b>All company codes</b>: company code nào thanh toán cho ai (paying company code), có dùng special GL nào không.</li>
 <li><b>Paying company codes</b>: số tiền tối thiểu, mẫu in, sender details.</li>
-<li><b>Payment methods in country</b> (VN): ví dụ <code>T</code> chuyển khoản, <code>C</code> tiền mặt / séc; loại (outgoing), yêu cầu trường gì trên master nhà cung cấp (số tài khoản ngân hàng), định dạng file (DMEE).</li>
+<li><b>Payment methods in country</b> (VN): ví dụ <code>T</code> chuyển khoản, <code>C</code> tiền mặt / séc, loại (outgoing), yêu cầu trường gì trên master nhà cung cấp (số tài khoản ngân hàng), định dạng file (DMEE).</li>
 <li><b>Payment methods in company code</b>: số tiền tối thiểu / tối đa, có cho ngoại tệ, cho nước ngoài không, form.</li>
 <li><b>Bank determination</b>: ranking order (ưu tiên trả bằng ngân hàng nào cho phương thức nào, tiền tệ nào), bank accounts (house bank / account ID → tài khoản trung gian chi ra), available amounts (số tiền còn được chi theo ngân hàng), value date.</li>
 </ol>
@@ -111,7 +111,7 @@ C 11210109 Tiền gửi VCB - trung gian chi ra | 660.000.000 | 50
 ? Số dư lớn không ngăn thanh toán. Khoá thanh toán, thiếu ngân hàng, vượt giới hạn số tiền của phương thức đều làm hoá đơn rơi vào exception list.
 </quiz>
 <quiz q="Vì sao F110 ghi Có tài khoản trung gian thay vì tài khoản tiền gửi chính?">
-+ Vì tiền thực sự rời ngân hàng khi ngân hàng xử lý; tài khoản trung gian được đối trừ khi sao kê xác nhận, giúp đối chiếu ngân hàng
++ Vì tiền thực sự rời ngân hàng khi ngân hàng xử lý, tài khoản trung gian được đối trừ khi sao kê xác nhận, giúp đối chiếu ngân hàng
 - Vì tài khoản chính không có open item
 - Vì luật Việt Nam bắt buộc
 - Vì F110 không ghi được vào tài khoản cash

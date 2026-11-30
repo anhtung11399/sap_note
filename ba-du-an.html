@@ -79,7 +79,7 @@
 <tr><td>2. Bối cảnh nghiệp vụ</td><td>Ai dùng, khi nào, để làm gì, vì sao chuẩn không đáp ứng (tham chiếu gap ID)</td></tr>
 <tr><td>3. Phạm vi</td><td>Company code, plant, loại chứng từ áp dụng. Những gì <b>không</b> nằm trong phạm vi</td></tr>
 <tr><td>4. Mô tả chức năng</td><td>Luồng xử lý từng bước. Với báo cáo: màn hình chọn (trường, bắt buộc, mặc định, kiểm tra), bố cục đầu ra (cột, nhóm, tổng), sắp xếp</td></tr>
-<tr><td>5. Nguồn dữ liệu và logic</td><td><b>Bảng / CDS view, trường, điều kiện join, công thức</b>. Ví dụ "Số dư đầu kỳ = tổng HSL của ACDOCA với BUDAT &lt; ngày đầu kỳ và RLDNR = 0L". Xử lý tiền tệ, đơn vị tính, dấu Nợ / Có, chứng từ đảo</td></tr>
+<tr><td>5. Nguồn dữ liệu và logic</td><td><b>Bảng / CDS view, trường, điều kiện join, công thức</b>. Ví dụ "Số dư đầu kỳ = tổng HSL của ACDOCA với BUDAT &lt, ngày đầu kỳ và RLDNR = 0L". Xử lý tiền tệ, đơn vị tính, dấu Nợ / Có, chứng từ đảo</td></tr>
 <tr><td>6. Phân quyền</td><td>Đối tượng phân quyền kiểm tra (company code, plant), ai được chạy</td></tr>
 <tr><td>7. Xử lý lỗi, thông báo</td><td>Nội dung thông báo, loại (lỗi / cảnh báo), log</td></tr>
 <tr><td>8. Hiệu năng, khối lượng</td><td>Số dòng dự kiến, chạy nền hay trực tuyến, tần suất</td></tr>
@@ -156,11 +156,11 @@
 <div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Sau khi chuyển đổi toàn bộ số dư, tài khoản chuyển đổi (migration clearing) nên có số dư bao nhiêu?</p><div class="qo"><button type="button" class="opt" data-ok>Bằng 0</button><button type="button" class="opt">Bằng tổng tài sản</button><button type="button" class="opt">Bằng lợi nhuận chưa phân phối</button><button type="button" class="opt">Không quan trọng</button></div><p class="why" hidden>Mọi phần chuyển đổi (tồn kho, công nợ, tài sản, GL) dùng cùng tài khoản đối ứng. Về 0 nghĩa là tổng chi tiết khớp tổng số dư.</p></div>
 
 <details class="ex"><summary>Viết FSD cho báo cáo sổ chi tiết công nợ phải trả</summary>
-<p>Viết FSD (theo khung 10 mục ở trên) cho báo cáo: chọn company code, khoảng ngày, nhà cung cấp, tài khoản recon; đầu ra theo từng nhà cung cấp: số dư đầu kỳ, từng chứng từ phát sinh (ngày, số chứng từ, số hoá đơn, diễn giải, tài khoản đối ứng, Nợ, Có), số dư cuối kỳ; tách riêng phần tạm ứng (special GL A).</p>
+<p>Viết FSD (theo khung 10 mục ở trên) cho báo cáo: chọn company code, khoảng ngày, nhà cung cấp, tài khoản recon, đầu ra theo từng nhà cung cấp: số dư đầu kỳ, từng chứng từ phát sinh (ngày, số chứng từ, số hoá đơn, diễn giải, tài khoản đối ứng, Nợ, Có), số dư cuối kỳ, tách riêng phần tạm ứng (special GL A).</p>
 <details class="sol"><summary>Điểm cần có trong phần logic</summary>
 <ul>
 <li>Nguồn: ACDOCA (RLDNR = 0L, RBUKRS, LIFNR, KOART = K) hoặc BSIK/BSAK (view), lấy cả khoản đã clear trong kỳ.</li>
-<li>Số dư đầu kỳ = tổng HSL các dòng có BUDAT &lt; ngày đầu (bao gồm số dư chuyển năm).</li>
+<li>Số dư đầu kỳ = tổng HSL các dòng có BUDAT &lt, ngày đầu (bao gồm số dư chuyển năm).</li>
 <li>Special GL: UMSKZ khác trống tách nhóm riêng. UMSKZ = F (request, noted item) loại khỏi số dư.</li>
 <li>Dấu: HSL dương là Nợ, âm là Có.</li>
 <li>Tài khoản đối ứng: quy tắc lấy dòng GL có số tiền lớn nhất khác dòng NCC trong cùng chứng từ (ghi rõ đây là quy ước).</li>

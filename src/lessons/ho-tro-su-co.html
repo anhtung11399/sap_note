@@ -1,0 +1,114 @@
+<h2>Từ "sửa theo kinh nghiệm" sang "gỡ lỗi có phương pháp"</h2>
+<p>Bạn đã có một năm support. Bước tiến lên consultant là: tìm được <b>nguyên nhân gốc</b> (cấu hình, dữ liệu gốc, quy trình, chương trình), không chỉ cách vượt qua lỗi lần này.</p>
+<fig type="flow" dir="down" caption="Quy trình xử lý một ticket">
+[fe] 1. Tái hiện / T-code, dữ liệu, user, thời điểm, ảnh chụp
+->
+[go] 2. Đọc message / số message, long text, technical info
+->
+[go] 3. Xác định loại / cấu hình, master data, phân quyền, chương trình, quy trình
+->
+[warn] 4. Tìm nguồn / IMG, bảng, SAP Note, debug
+->
+[ok] 5. Sửa và phòng ngừa / sửa đúng chỗ, transport, cập nhật tài liệu
+</fig>
+
+<h2>Đọc message như consultant</h2>
+<p>Mọi thông báo SAP có <b>message class</b> và <b>số</b>. Nhấp đúp vào thông báo (hoặc biểu tượng "?") để xem long text, nhiều long text có nút đi thẳng tới điểm cấu hình liên quan. Nút "Technical information" cho message class / số.</p>
+<sap title="Performance Assistant" tcode="Message">
+Message no.: M7 021
+Text: Deficit of SL Unrestricted-use 20 KG : RM-0001 1100 1101
+# Diagnosis
+The available stock in storage location 1101 of plant 1100 is less than the quantity to be posted
+# Procedure
+Check the stock (MMBE) and the sequence of goods movements. Negative stocks are only possible if allowed for plant, storage location and material
+</sap>
+<table>
+<tr><th>Message class</th><th>Phân hệ</th></tr>
+<tr><td><code>F5</code>, <code>FH</code>, <code>FS</code>, <code>GLT0</code>, <code>FAGL_...</code></td><td>FI chứng từ, GL</td></tr>
+<tr><td><code>KI</code>, <code>KM</code>, <code>KO</code></td><td>CO (KI: đối tượng CO khi hạch toán)</td></tr>
+<tr><td><code>M7</code></td><td>Inventory management (MIGO)</td></tr>
+<tr><td><code>M8</code></td><td>Invoice verification (MIRO)</td></tr>
+<tr><td><code>ME</code>, <code>06</code></td><td>Mua hàng</td></tr>
+<tr><td><code>AA</code>, <code>AU</code></td><td>Asset Accounting</td></tr>
+<tr><td><code>CK</code>, <code>C+</code></td><td>Product costing, ML</td></tr>
+<tr><td><code>VF</code>, <code>V1</code></td><td>SD billing, sales</td></tr>
+</table>
+<aside class="tip"><p>Nhiều message M7 / M8 có thể đổi mức độ (cảnh báo / lỗi / tắt) bằng cấu hình system messages: <code>OMCQ</code> (inventory management), cấu hình tương tự trong LIV, và <code>OBA5</code> cho message FI. Trước khi "tắt cảnh báo cho người dùng đỡ phiền", hỏi kỹ ai là người chịu trách nhiệm kiểm soát đó.</p></aside>
+
+<h2>Bốn nguồn nguyên nhân</h2>
+<table>
+<tr><th>Loại</th><th>Dấu hiệu</th><th>Ví dụ</th><th>Sửa ở</th></tr>
+<tr><td><b>Master data</b></td><td>Lỗi chỉ xảy ra với một vật tư / NCC / cost center</td><td>Thiếu view Accounting, cost center khoá, BP thiếu company code</td><td>Dữ liệu gốc (người dùng / data team)</td></tr>
+<tr><td><b>Cấu hình</b></td><td>Lỗi xảy ra với mọi đối tượng cùng loại mới</td><td>Valuation class mới thiếu OBYC, document type thiếu number range</td><td>IMG ở DEV + transport</td></tr>
+<tr><td><b>Phân quyền</b></td><td>Lỗi "You are not authorized", lỗi chỉ xảy ra với một số user</td><td>Thiếu company code trong role</td><td>Đội phân quyền (<code>SU53</code> để xem kiểm tra thất bại gần nhất)</td></tr>
+<tr><td><b>Chương trình / quy trình</b></td><td>Lỗi trong enhancement, interface, người dùng làm sai thứ tự</td><td>Validation tuỳ chỉnh chặn sai, MIRO trước MIGO</td><td>Developer / đào tạo người dùng</td></tr>
+</table>
+
+<h2>Công cụ của consultant</h2>
+<ul>
+<li><code>SE16N</code> / <code>SE16H</code>: xem dữ liệu bảng.</li>
+<li><code>SU53</code>: kiểm tra phân quyền thất bại gần nhất của user. <code>SUIM</code>: tra cứu phân quyền.</li>
+<li><code>ST22</code>: dump ABAP (lỗi chương trình), gửi cho developer kèm thời điểm và user.</li>
+<li><code>SM37</code>: job nền (AFAB, MRBR tự động, ML) chạy lỗi?</li>
+<li><code>SLG1</code>: application log.</li>
+<li>Change log: material (<code>MM04</code>), BP (BP → Change history), GL (<code>FS04</code>), cấu hình (<code>SCU3</code> nếu bật table logging), chứng từ (<code>FB04</code>). Trả lời "ai đổi gì, khi nào".</li>
+<li><code>/h</code> debug: consultant chức năng nên biết đặt breakpoint ở message (Breakpoint → at Message) để tìm chỗ phát sinh lỗi, đọc giá trị biến. Không sửa giá trị biến trên PRD.</li>
+<li><b>SAP Note / KBA</b> trên SAP for Me (Knowledge Base): tìm theo số message + T-code. Nhiều lỗi lạ là bug đã có Note sửa.</li>
+</ul>
+
+<h2>20 lỗi FICO-MM gặp nhiều nhất</h2>
+<table>
+<tr><th>Message</th><th>Nghĩa</th><th>Hướng xử lý</th></tr>
+<tr><td>Posting period ... is not open (message class F5)</td><td>Kỳ FI đóng cho loại tài khoản</td><td>OB52 (đúng người có quyền), hoặc sửa ngày hạch toán</td></tr>
+<tr><td><code>M7 053</code> Posting only possible in periods ... and ...</td><td>Kỳ MM</td><td>MMRV / MMPV</td></tr>
+<tr><td>Account determination for entry ... not possible (M7 / M8)</td><td>Thiếu OBYC</td><td>OMWB tìm key thiếu, bổ sung OBYC</td></tr>
+<tr><td><code>KI 235</code> Account requires an assignment to a CO object</td><td>Chi phí thiếu cost center / order</td><td>Nhập đối tượng, hoặc OKB9</td></tr>
+<tr><td>Cost center ... is blocked / does not exist on date (message class KI)</td><td>Cost center khoá / hết hiệu lực</td><td>Sửa master hoặc dùng cost center khác</td></tr>
+<tr><td><code>F5 808</code> Field ... is a required field for G/L account ...</td><td>Field status bắt buộc</td><td>Nhập trường, hoặc xem lại field status group</td></tr>
+<tr><td><code>F5 702</code> Balance in transaction currency</td><td>Chứng từ không cân</td><td>Kiểm tra số tiền, thuế (tự tính thuế chưa bật?)</td></tr>
+<tr><td>G/L account ... is not defined in company code</td><td>GL chưa tạo phần company code</td><td>FS00 tạo dữ liệu company code</td></tr>
+<tr><td><code>M7 021</code> Deficit of ... stock</td><td>Không đủ tồn</td><td>Kiểm tra tồn (MMBE), thứ tự giao dịch, cho phép âm nếu phù hợp</td></tr>
+<tr><td>MIRO: Balance not zero / price variance (M8)</td><td>Hoá đơn lệch với PO</td><td>Kiểm tra số tiền, thuế, giá, dùng invoice reduction nếu cần</td></tr>
+<tr><td>Hoá đơn bị khoá thanh toán</td><td>Vượt tolerance</td><td>MRBR, xem lại OMR6</td></tr>
+<tr><td><code>ME</code> Vendor ... not created for purchasing org</td><td>BP thiếu role FLVN01 cho POrg</td><td>Bổ sung BP</td></tr>
+<tr><td>Supplier not created in company code (MIRO)</td><td>BP thiếu FLVN00</td><td>Bổ sung BP</td></tr>
+<tr><td>Billing không sang kế toán</td><td>VKOA, kỳ, thiếu profit center...</td><td>VFX3 → log, VF02 Release to Accounting</td></tr>
+<tr><td><code>AA</code> lỗi AFAB</td><td>Cost center khoá, kỳ chưa mở</td><td>Log AFAB, sửa master</td></tr>
+<tr><td>Balancing field "Profit Center" in line item not filled</td><td>Document splitting không suy ra được PC</td><td>Nhập PC / đối tượng CO, kiểm tra quy tắc splitting</td></tr>
+<tr><td>Exchange rate ... not maintained</td><td>Thiếu tỷ giá</td><td>OB08</td></tr>
+<tr><td>Number range ... does not exist / interval</td><td>Năm mới chưa tạo number range</td><td>FBN1 (trực tiếp trên hệ thống)</td></tr>
+<tr><td>PO không bị khoá duyệt</td><td>Release strategy không khớp</td><td>Kiểm tra characteristic, mô phỏng</td></tr>
+<tr><td>Valuation class cannot be changed</td><td>Còn tồn / PO mở</td><td>Quy trình đổi valuation class có kiểm soát</td></tr>
+</table>
+<p>Một số số message trong bảng chỉ để minh hoạ dạng thông báo: số chính xác có thể khác theo phiên bản, luôn đọc trong "Technical information". Danh sách chi tiết hơn ở trang <a href="loi-thuong-gap.html">Lỗi thường gặp</a>.</p>
+
+<h2>Trả lời ticket như consultant</h2>
+<pre lang="text" file="Mẫu trả lời ticket">
+Hiện tượng: Xuất kho 201 vật tư RM-0098 báo "Account determination for entry YVN1 GBB VBR 0001 3060 not possible".
+Nguyên nhân: Valuation class 3060 (tạo ngày 12/03, request DEVK900123) chưa được khai báo tài khoản cho GBB-VBR trong OBYC.
+Xử lý: Đã bổ sung OBYC GBB / 0001 / VBR / 3060 -> 62110000 (request DEVK900140), kiểm tra bằng OMWB, đã transport QAS. Chờ duyệt để chuyển PRD.
+Phòng ngừa: Bổ sung bước "rà OBYC cho mọi key" vào checklist tạo valuation class mới. Đã rà các key VAX, VNG, INV, BSA cho 3060.
+Người dùng: Sau khi PRD được cập nhật (dự kiến 15h hôm nay), vui lòng thực hiện lại giao dịch, không cần thay đổi dữ liệu.
+</pre>
+
+<quiz q="Một người dùng không hạch toán được, người khác cùng phòng làm được với cùng dữ liệu. Kiểm tra gì đầu tiên?">
++ Phân quyền: SU53 ngay sau khi lỗi xảy ra với user đó
+- OBYC
+- OB52
+- Master data vật tư
+? Cùng dữ liệu, khác người là dấu hiệu phân quyền (hoặc tham số user như default company code).
+</quiz>
+<quiz q="Muốn biết ai đã đổi payment terms của một nhà cung cấp tuần trước. Dùng gì?">
++ Change history của BP (hoặc change document của vendor)
+- SE16N bảng LFB1
+- ST22
+- SM37
+? Change document ghi lại ai đổi, giá trị cũ / mới, thời điểm.
+</quiz>
+
+<details class="ex"><summary>Tự gỡ lại ba ticket cũ</summary>
+<p>Chọn ba ticket bạn từng xử lý (hoặc ba lỗi trong bảng trên). Với mỗi ticket, viết lại theo mẫu trả lời: hiện tượng, nguyên nhân gốc (chỉ ra điểm cấu hình / bảng cụ thể), xử lý, phòng ngừa. Nếu trước đây bạn chỉ "làm cách khác cho qua", hãy tìm nguyên nhân thật trên sandbox.</p>
+<details class="sol"><summary>Cách đánh giá</summary>
+<p>Một câu trả lời tốt: người đọc không cần hỏi lại, có điểm cấu hình / số request cụ thể, có phần phòng ngừa để ticket tương tự không quay lại. Những câu trả lời này cũng là chất liệu tốt cho phỏng vấn (bài {{n:chung-chi-phong-van}}).</p>
+</details>
+</details>

@@ -35,11 +35,79 @@
     <p class="lead">Báo cáo FI, CO, MM chuẩn, Fiori app thay cho T-code, CDS view, embedded analytics, khi nào cần báo cáo tuỳ chỉnh, các bảng dữ liệu chính để tra cứu.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Chọn báo cáo chuẩn trước khi đòi phát triển</li><li>Đọc được bảng dữ liệu bằng SE16N</li><li>Viết yêu cầu báo cáo rõ ràng</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="nguyen-tac-chuan-truoc-phat-trien-sau"><a href="#nguyen-tac-chuan-truoc-phat-trien-sau" class="anchor" aria-hidden="true">#</a>Nguyên tắc: chuẩn trước, phát triển sau</h2>
+<p>Mỗi báo cáo tự phát triển là chi phí làm, chi phí test, chi phí bảo trì khi nâng cấp. Trước khi viết spec, hãy chắc rằng báo cáo chuẩn / Fiori app không đáp ứng được mục đích (kể cả khi thêm filter, thêm cột, lưu variant).</p>
+
+<h2 id="bao-cao-chuan-theo-cau-hoi-nghiep-vu"><a href="#bao-cao-chuan-theo-cau-hoi-nghiep-vu" class="anchor" aria-hidden="true">#</a>Báo cáo chuẩn theo câu hỏi nghiệp vụ</h2>
+<h3>FI</h3>
+<table>
+<tr><th>Câu hỏi</th><th>T-code</th><th>Fiori app</th></tr>
+<tr><td>Bảng cân đối phát sinh</td><td><code>FAGLB03</code>, <code>S_ALR_87012277</code></td><td>Trial Balance</td></tr>
+<tr><td>Bảng cân đối kế toán, kết quả kinh doanh (theo FSV)</td><td><code>S_ALR_87012284</code>, <code>F.01</code></td><td>Balance Sheet/Income Statement</td></tr>
+<tr><td>Chi tiết dòng GL</td><td><code>FAGLL03H</code>, <code>FBL3N</code></td><td>Display Line Items in General Ledger</td></tr>
+<tr><td>Chứng từ theo ngày, người nhập</td><td><code>S_ALR_87012287</code> (Document Journal)</td><td>Manage Journal Entries</td></tr>
+<tr><td>Công nợ phải thu / trả, tuổi nợ</td><td><code>FBL5N</code>, <code>FBL1N</code>, <code>S_ALR_87012168</code>, <code>S_ALR_87012078</code></td><td>Manage Customer / Supplier Line Items, Aging Analysis</td></tr>
+<tr><td>Tài sản</td><td><code>S_ALR_87011990</code>, <code>AR01</code></td><td>Asset History Sheet, Asset Balances</td></tr>
+<tr><td>Thuế</td><td><code>S_ALR_87012357</code></td><td>Tax reports</td></tr>
+</table>
+<h3>CO</h3>
+<table>
+<tr><th>Câu hỏi</th><th>T-code</th><th>Fiori app</th></tr>
+<tr><td>Chi phí cost center kế hoạch / thực tế</td><td><code>S_ALR_87013611</code>, <code>KSB1</code></td><td>Cost Centers - Plan/Actual, Display Line Items - Cost Accounting</td></tr>
+<tr><td>Chi phí internal order</td><td><code>KOB1</code>, <code>S_ALR_87013019</code></td><td>Internal Orders - Plan/Actual</td></tr>
+<tr><td>Giá thành, chênh lệch lệnh sản xuất</td><td><code>KKBC_ORD</code>, <code>S_ALR_87013127</code></td><td>Production Cost Analysis</td></tr>
+<tr><td>Giá thực tế vật tư</td><td><code>CKM3</code></td><td>Material Price Analysis / Value Chain</td></tr>
+<tr><td>Lãi lỗ theo profit center / khách hàng / sản phẩm</td><td><code>KE30</code></td><td>Profit Center - Actuals, Product and Service Margins</td></tr>
+</table>
+<h3>MM</h3>
+<p>Xem bảng ở bài 9.</p>
+
+<h2 id="fiori-app-thay-cho-t-code"><a href="#fiori-app-thay-cho-t-code" class="anchor" aria-hidden="true">#</a>Fiori: app thay cho T-code</h2>
+<ul>
+<li>Tra cứu: <a href="https://fioriappslibrary.hana.ondemand.com" target="_blank" rel="noopener">SAP Fiori Apps Reference Library</a>. Tìm theo T-code (ví dụ "FBL1N") sẽ ra app tương ứng, app ID (F-xxxx), business role, OData service cần kích hoạt.</li>
+<li>Nhiều app analytical (Trial Balance, Display Line Items) cho phép tự chọn cột, nhóm, lọc, lưu variant (view), xuất Excel: thường đủ thay cho yêu cầu "báo cáo mới".</li>
+<li><b>Business role</b> chuẩn như <code>SAP_BR_GL_ACCOUNTANT</code>, <code>SAP_BR_AP_ACCOUNTANT</code>, <code>SAP_BR_PURCHASER</code>, <code>SAP_BR_INVENTORY_MANAGER</code> là điểm khởi đầu để thiết kế phân quyền và launchpad.</li>
+</ul>
+
+<h2 id="du-lieu-cds-view-va-embedded-analytics"><a href="#du-lieu-cds-view-va-embedded-analytics" class="anchor" aria-hidden="true">#</a>Dữ liệu: CDS view và embedded analytics</h2>
+<p>S/4HANA có <b>virtual data model</b> (VDM): hàng nghìn CDS view chuẩn, phân tầng basic / composite / consumption. App analytical và báo cáo đều dựa trên đó.</p>
+<ul>
+<li>CDS view quan trọng cho FI: <code>I_JournalEntryItem</code> (dòng ACDOCA), <code>I_GLAccountLineItem</code>, <code>I_OperationalAcctgDocItem</code> (BSEG). Cube / query: <code>C_TrialBalance</code>, các <code>C_...</code> view.</li>
+<li>Key user có thể tạo báo cáo bằng app <b>Custom Analytical Queries</b> trên CDS view chuẩn, không cần developer: lựa chọn đáng cân nhắc trước khi viết spec ABAP.</li>
+<li>Khi viết spec báo cáo tuỳ chỉnh, đề nghị developer dựng trên CDS view chuẩn (I_ view) thay vì đọc thẳng bảng, để ổn định khi nâng cấp.</li>
+</ul>
+
+<h2 id="doc-bang-de-go-loi-se16n"><a href="#doc-bang-de-go-loi-se16n" class="anchor" aria-hidden="true">#</a>Đọc bảng để gỡ lỗi: SE16N</h2>
+<p>Consultant dùng <code>SE16N</code> (hoặc <code>SE16H</code>) để xem dữ liệu thô khi báo cáo không giải thích được. Các bảng chính có ở trang <a href="bang-du-lieu.html">Bảng dữ liệu chính</a>. Một số mẹo:</p>
+<ul>
+<li>Luôn lọc theo khoá (company code, năm, số chứng từ) để không đọc hàng triệu dòng.</li>
+<li>Bảng ACDOCA rất rộng: chọn chỉ các cột cần (Layout / "Field selection").</li>
+<li>Không sửa dữ liệu bằng SE16N trên PRD (chức năng sửa bị khoá và vi phạm kiểm soát). Sửa dữ liệu luôn qua giao dịch hoặc chương trình được kiểm soát.</li>
+<li>Mối liên hệ bảng: F1 trên trường → Technical information → bảng / trường. Hoặc <code>SE11</code> xem cấu trúc bảng và khoá ngoại.</li>
+</ul>
+
+<h2 id="viet-yeu-cau-bao-cao-tot"><a href="#viet-yeu-cau-bao-cao-tot" class="anchor" aria-hidden="true">#</a>Viết yêu cầu báo cáo tốt</h2>
+<table>
+<tr><th>Thiếu</th><th>Hậu quả</th><th>Cách viết đúng</th></tr>
+<tr><td>"Báo cáo công nợ như hệ thống cũ"</td><td>Developer đoán</td><td>Mẫu đầu ra từng cột, định nghĩa từng số</td></tr>
+<tr><td>Không nói số dư tính thế nào</td><td>Số sai so với Trial Balance</td><td>Công thức, nguồn, ledger, kỳ đặc biệt có tính không</td></tr>
+<tr><td>Không nói chứng từ đảo, special GL, ngoại tệ</td><td>Lệch số khi test</td><td>Quy tắc cho từng trường hợp</td></tr>
+<tr><td>Không có số liệu đối chiếu</td><td>Không biết đúng sai</td><td>"Tổng cột X phải bằng báo cáo chuẩn Y với điều kiện Z"</td></tr>
+</table>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Kế toán cần danh sách dòng GL có thêm cột cost center và profit center, lọc theo khoảng tài khoản, xuất Excel. Đề xuất?</p><div class="qo"><button type="button" class="opt" data-ok>Dùng app Display Line Items in General Ledger (hoặc FAGLL03H), lưu variant với các cột cần thiết</button><button type="button" class="opt">Viết báo cáo ABAP mới</button><button type="button" class="opt">Dùng SE16N trên ACDOCA cho người dùng cuối</button><button type="button" class="opt">Xuất dữ liệu sang BI</button></div><p class="why" hidden>Báo cáo chuẩn có đủ trường và chức năng xuất. Variant giúp người dùng mở lại nhanh.</p></div>
+
+<details class="ex"><summary>Tìm app thay thế</summary>
+<p>Với mỗi T-code sau, tìm app Fiori tương ứng trong Fiori Apps Reference Library, ghi app ID và business role: <code>FBL1N</code>, <code>MIRO</code>, <code>ME2N</code>, <code>MB52</code>, <code>KSB1</code>, <code>F110</code>, <code>AFAB</code>, <code>FB50</code>.</p>
+<details class="sol"><summary>Gợi ý tên app</summary>
+<p>Manage Supplier Line Items, Create Supplier Invoice / Manage Supplier Invoices, Manage Purchase Orders / Monitor Purchase Order Items, Stock - Multiple Materials, Display Line Items - Cost Accounting, Manage Automatic Payments, Schedule Depreciation Posting Run, Post General Journal Entries. App ID tra trực tiếp trên thư viện (có thể khác theo phiên bản).</p>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="bao-cao-fiori">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="ba-du-an.html"><small>Bài trước</small>BA trong dự án SAP: Activate, fit-to-standard, FSD, test, cutover</a><a class="next" href="ho-tro-su-co.html"><small>Bài tiếp theo</small>Hỗ trợ vận hành: gỡ lỗi như consultant</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#nguyen-tac-chuan-truoc-phat-trien-sau">Nguyên tắc: chuẩn trước, phát triển sau</a><a href="#bao-cao-chuan-theo-cau-hoi-nghiep-vu">Báo cáo chuẩn theo câu hỏi nghiệp vụ</a><a href="#fiori-app-thay-cho-t-code">Fiori: app thay cho T-code</a><a href="#du-lieu-cds-view-va-embedded-analytics">Dữ liệu: CDS view và embedded analytics</a><a href="#doc-bang-de-go-loi-se16n">Đọc bảng để gỡ lỗi: SE16N</a><a href="#viet-yeu-cau-bao-cao-tot">Viết yêu cầu báo cáo tốt</a></nav>
 </div>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <tr><td>Thứ cấp (secondary): chỉ tồn tại trong CO</td><td><code>21</code> settlement nội bộ, <code>41</code> overhead, <code>42</code> assessment, <code>43</code> activity allocation</td><td>"Phân bổ chi phí IT", "Giờ máy ép nhựa"</td></tr>
 </table>
 <p>Tạo trong <code>FS00</code> (GL type Primary Costs or Revenue / Secondary Costs). Hạch toán vào tài khoản sơ cấp loại chi phí <b>bắt buộc</b> có một đối tượng CO thật (cost center, order, WBS...), nếu không sẽ báo lỗi "Account requires an assignment to a CO object". Có thể đặt đối tượng mặc định cho tài khoản bằng <code>OKB9</code> (ví dụ tài khoản phí ngân hàng luôn vào cost center Tài chính).</p>
-<aside class="tip"><p>Lỗi KI235 "Account ... requires an assignment to a CO object" là một trong những ticket FICO phổ biến nhất. Ba hướng xử lý: người dùng nhập cost center; cấu hình mặc định ở OKB9; hoặc nếu tài khoản thật sự không cần CO thì GL type phải là Nonoperating / Balance sheet, không phải Primary Costs.</p></aside>
+<aside class="tip"><p>Lỗi KI235 "Account ... requires an assignment to a CO object" là một trong những ticket FICO phổ biến nhất. Ba hướng xử lý: người dùng nhập cost center, cấu hình mặc định ở OKB9, hoặc nếu tài khoản thật sự không cần CO thì GL type phải là Nonoperating / Balance sheet, không phải Primary Costs.</p></aside>
 
 <h2>Cost center</h2>
 <ul>

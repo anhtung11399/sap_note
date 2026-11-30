@@ -1,0 +1,153 @@
+<h2>Bối cảnh doanh nghiệp</h2>
+<p><b>Công ty CP Sao Mai</b> (doanh nghiệp giả định) sản xuất đồ nhựa gia dụng và bao bì, doanh thu khoảng 800 tỷ / năm, 600 nhân viên. Đang dùng phần mềm kế toán Việt Nam và Excel, quyết định triển khai SAP S/4HANA (Private Edition) cho FI, CO, MM, SD, PP. Go-live dự kiến 01/01 năm sau.</p>
+<table>
+<tr><th>Thông tin</th><th>Chi tiết</th></tr>
+<tr><td>Pháp nhân</td><td>Sao Mai (sản xuất, bán trong nước), Sao Mai Trading (công ty con 100%, nhập khẩu hạt nhựa và xuất khẩu thành phẩm)</td></tr>
+<tr><td>Địa điểm</td><td>Trụ sở TP.HCM, nhà máy Bình Dương (ép nhựa, in bao bì), kho Hà Nội (phân phối miền Bắc), Trading dùng kho thuê ở Long An</td></tr>
+<tr><td>Mua hàng</td><td>Hạt nhựa (70% nhập khẩu qua Trading, 30% mua trong nước), phụ gia, bao bì, phụ tùng, dịch vụ. Mua hàng tập trung ở trụ sở</td></tr>
+<tr><td>Sản xuất</td><td>Sản xuất theo kế hoạch (make-to-stock), một số đơn hàng bao bì theo đơn (make-to-order), thuê gia công in một phần</td></tr>
+<tr><td>Bán hàng</td><td>Đại lý, siêu thị, khách công nghiệp (bao bì), xuất khẩu (qua Trading)</td></tr>
+<tr><td>Kế toán</td><td>Theo VAS (Thông tư 99/2025 từ năm tài chính 2026), báo cáo quản trị theo ngành hàng và nhà máy, cần giá thành thực tế</td></tr>
+<tr><td>Yêu cầu đặc biệt</td><td>Hoá đơn điện tử, duyệt PO theo giá trị, kiểm soát ngân sách marketing, báo cáo nhập xuất tồn và sổ sách theo mẫu Việt Nam</td></tr>
+</table>
+<p>Nhiệm vụ của bạn: đóng vai consultant FICO-MM, làm lần lượt các sản phẩm dưới đây. Mỗi phần có gợi ý / đáp án mẫu để so sánh. Lưu tất cả trong một thư mục "Hồ sơ dự án Sao Mai": đây là portfolio để mang đi phỏng vấn.</p>
+
+<h2>Sản phẩm 1: Thiết kế cấu trúc tổ chức</h2>
+<p>Vẽ sơ đồ và lập bảng: company code, controlling area, plant, storage location, purchasing org, sales org / channel / division, profit center, segment. Ghi rõ các quyết định và lý do (valuation level, document splitting, số plant cho Trading).</p>
+<details class="sol"><summary>Phương án mẫu</summary>
+<arch w="900" h="300" caption="Cấu trúc tổ chức Sao Mai">
+node ca 450 40 carea "CO area SM00"
+node c1 260 130 ccode "1000 Sao Mai"
+node c2 640 130 ccode "2000 SM Trading"
+node p1 120 240 plant "1100 BD" "nhà máy"
+node p2 300 240 plant "1200 HN" "kho phân phối"
+node p3 640 240 plant "2100 LA" "kho thuê"
+node po 450 240 porg "POrg 1000" "tập trung"
+edge c1 ca "" route=vhv
+edge c2 ca "" route=vhv
+edge p1 c1 "" route=vhv
+edge p2 c1 "" route=vhv
+edge p3 c2 ""
+</arch>
+<ul>
+<li>Valuation level: plant. Document splitting: bật, characteristic profit center + segment (zero balance) vì ban giám đốc muốn bảng cân đối theo nhà máy / mảng.</li>
+<li>Segment: SEG_GD (gia dụng), SEG_BB (bao bì). Profit center: PC_BD_GD, PC_BD_BB, PC_HN, PC_HQ, PC_TRD.</li>
+<li>Storage location 1100: 1101 NVL, 1102 bao bì, 1103 bán thành phẩm, 1104 thành phẩm, 1105 phụ tùng, 1109 hàng lỗi. 1200: 1201 thành phẩm, 1209 hàng trả về.</li>
+<li>Sales org 1000 (channel 10 đại lý, 20 siêu thị, 30 công nghiệp), 2000 (channel 40 xuất khẩu, 50 bán nội bộ).</li>
+</ul>
+</details>
+
+<h2>Sản phẩm 2: Thiết kế dữ liệu gốc</h2>
+<ol>
+<li>Chart of accounts: mô hình (VAS mở rộng 8 số), 40 tài khoản chính (tiền, công nợ, tồn kho, GR/IR, TSCĐ, doanh thu, giá vốn, chi phí 621/622/627/641/642 theo chế độ hiện hành), tài khoản nào open item, recon, post automatically only.</li>
+<li>Material type và valuation class (bài {{n:du-lieu-goc-mm}}), price control.</li>
+<li>BP grouping: KH trong nước, KH nước ngoài, NCC trong nước, NCC nước ngoài, nhân viên, nội bộ.</li>
+<li>Cost center hierarchy và activity type cho nhà máy.</li>
+</ol>
+<details class="sol"><summary>Kiểm tra nhanh thiết kế của bạn</summary>
+<ul>
+<li>Mỗi valuation class đã có tài khoản BSX tương ứng chưa? Có tách hạt nhựa nhập khẩu / trong nước (split valuation) không và vì sao?</li>
+<li>Tài khoản GR/IR riêng cho hàng hoá và dịch vụ?</li>
+<li>Recon account riêng cho NCC nội bộ (Trading) để loại trừ hợp nhất?</li>
+<li>Cost center có category để ra B02 theo chức năng (giá vốn / bán hàng / quản lý)?</li>
+</ul>
+</details>
+
+<h2>Sản phẩm 3: Thiết kế quy trình (BPD)</h2>
+<p>Viết BPD cho các quy trình, mỗi quy trình: sơ đồ bước, vai trò, T-code / Fiori app, bút toán, kiểm soát, báo cáo:</p>
+<table>
+<tr><th>Mã</th><th>Quy trình</th><th>Bài tham khảo</th></tr>
+<tr><td>P2P-01</td><td>Mua NVL trong nước có duyệt PO theo giá trị</td><td>{{n:mua-hang}}, {{n:hoa-don-ncc}}</td></tr>
+<tr><td>P2P-02</td><td>Nhập khẩu NVL qua Trading: mua nội bộ, chi phí nhập khẩu vào giá vốn</td><td>{{n:mua-hang}}, {{n:tich-hop}}</td></tr>
+<tr><td>P2P-03</td><td>Mua dịch vụ / chi phí cho cost center</td><td>{{n:mua-hang}}</td></tr>
+<tr><td>P2P-04</td><td>Gia công in bao bì</td><td>{{n:kho-movement}}</td></tr>
+<tr><td>INV-01</td><td>Kiểm kê cuối năm</td><td>{{n:kho-movement}}</td></tr>
+<tr><td>FI-AP-01</td><td>Thanh toán tự động hằng tuần</td><td>{{n:phai-tra}}</td></tr>
+<tr><td>FI-BK-01</td><td>Sao kê và đối chiếu ngân hàng</td><td>{{n:ngan-hang-ngoai-te}}</td></tr>
+<tr><td>FI-AA-01</td><td>Đầu tư dây chuyền mới qua internal order, AuC</td><td>{{n:tai-san}}, {{n:internal-order}}</td></tr>
+<tr><td>CO-PC-01</td><td>Giá thành và đóng kỳ sản xuất, ML actual costing</td><td>{{n:gia-thanh}}</td></tr>
+<tr><td>R2R-01</td><td>Đóng sổ tháng</td><td>{{n:dong-so}}</td></tr>
+</table>
+
+<h2>Sản phẩm 4: Danh sách cấu hình (configuration workbook)</h2>
+<p>Bảng các điểm cấu hình cần làm, theo thứ tự phụ thuộc. Mẫu một phần:</p>
+<table>
+<tr><th>#</th><th>Phân hệ</th><th>Điểm cấu hình</th><th>T-code</th><th>Giá trị Sao Mai</th><th>Phụ thuộc</th></tr>
+<tr><td>1</td><td>ES</td><td>Company code 1000, 2000</td><td>OX02 / EC01</td><td>VND, VN, K4</td><td></td></tr>
+<tr><td>2</td><td>FI</td><td>Global parameters</td><td>OBY6</td><td>CoA YSM1, FSV, PPV 1000</td><td>1</td></tr>
+<tr><td>3</td><td>FI</td><td>Ledger, currencies</td><td>FINSC_LEDGER</td><td>0L, VND (+ USD group nếu cần)</td><td>1</td></tr>
+<tr><td>4</td><td>CO</td><td>Controlling area</td><td>OKKP</td><td>SM00</td><td>1, 2</td></tr>
+<tr><td>5</td><td>ES</td><td>Plant, SLoc, gán</td><td>OX10, OX09, OX18</td><td>1100, 1200, 2100</td><td>1</td></tr>
+<tr><td>6</td><td>MM</td><td>Valuation level, grouping code</td><td>OX14, OMWD</td><td>Plant, 0001</td><td>5</td></tr>
+<tr><td>7</td><td>FI</td><td>Document splitting</td><td>IMG GL</td><td>PC + Segment, zero balance</td><td>3</td></tr>
+<tr><td>8</td><td>MM</td><td>Material type, valuation class</td><td>OMS2, OMSK</td><td>ZROH, ZFER...</td><td>6</td></tr>
+<tr><td>9</td><td>MM</td><td>OBYC</td><td>OBYC</td><td>Theo bảng mapping</td><td>2, 8</td></tr>
+<tr><td>10</td><td>FI</td><td>Tax procedure, tax code, tax account</td><td>OBBG, FTXP, OB40</td><td>V0, V5, V8, V1, A0...</td><td>2</td></tr>
+<tr><td>...</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<details class="sol"><summary>Danh sách nhóm cấu hình nên có (khoảng 80 đến 120 dòng)</summary>
+<p>Enterprise structure, GL (ledger, CoA, account groups, field status, posting periods, document types, number ranges, splitting, FSV, retained earnings), AP / AR (BP grouping, CVI, recon, payment terms, special GL, tolerance OBA3 / OBA4, dunning), Bank (house bank, payment program FBZP, DMEE, bank statement OT83), Tax (procedure, codes, accounts, WHT), AA (chart of depreciation, areas, classes, AO90, depreciation keys), CO (controlling area, cost center hierarchy, activity types, cycles, order types, settlement profiles, costing variant, cost component structure, ML actual costing, operating concern, derivation), MM (material types, valuation, OBYC, document types, number ranges, release strategy / flexible workflow, calculation schema, account assignment categories, movement types, tolerance OMR6, duplicate invoice check, MMPV), SD-FI (VKOA, credit management).</p>
+</details>
+
+<h2>Sản phẩm 5: Gap list và RICEFW</h2>
+<p>Liệt kê gap với lý do, phương án chuẩn đã cân nhắc, ước lượng độ phức tạp. Viết đầy đủ FSD cho <b>một</b> report và <b>một</b> interface.</p>
+<details class="sol"><summary>Gap list mẫu</summary>
+<table>
+<tr><th>ID</th><th>Loại</th><th>Mô tả</th><th>Độ phức tạp</th></tr>
+<tr><td>R01</td><td>Report</td><td>Sổ nhật ký chung, sổ cái theo mẫu VAS có tài khoản đối ứng</td><td>Cao</td></tr>
+<tr><td>R02</td><td>Report</td><td>BCTC B01, B02, B03 theo mẫu</td><td>Cao</td></tr>
+<tr><td>R03</td><td>Report</td><td>Nhập xuất tồn có giá trị theo kỳ</td><td>Trung bình</td></tr>
+<tr><td>R04</td><td>Report</td><td>Sổ chi tiết và biên bản đối chiếu công nợ</td><td>Trung bình</td></tr>
+<tr><td>I01</td><td>Interface</td><td>Hoá đơn điện tử đầu ra</td><td>Cao</td></tr>
+<tr><td>I02</td><td>Interface</td><td>Thanh toán và sao kê ngân hàng (VCB, BIDV)</td><td>Cao</td></tr>
+<tr><td>I03</td><td>Interface</td><td>Tỷ giá hằng ngày</td><td>Thấp</td></tr>
+<tr><td>C01-C10</td><td>Conversion</td><td>BP, vật tư, BOM, routing, tài sản, tồn kho, công nợ mở, số dư GL, PO mở</td><td>Trung bình</td></tr>
+<tr><td>E01</td><td>Enhancement</td><td>Lưu ký hiệu hoá đơn đầu vào (custom field) và kiểm tra trùng</td><td>Thấp</td></tr>
+<tr><td>F01-F06</td><td>Form</td><td>PO, phiếu nhập / xuất kho, phiếu thu / chi, UNC</td><td>Trung bình</td></tr>
+<tr><td>W01</td><td>Workflow</td><td>Duyệt PO (flexible workflow, cấu hình)</td><td>Thấp</td></tr>
+</table>
+</details>
+
+<h2>Sản phẩm 6: Kịch bản test end-to-end</h2>
+<p>Viết ít nhất 8 kịch bản SIT theo mẫu ở bài {{n:ba-du-an}}, mỗi kịch bản có bút toán mong đợi. Bắt buộc có: P2P nhập khẩu qua Trading, gia công, sản xuất và đóng kỳ với ML, bán hàng có chiết khấu và thu tiền thiếu phí ngân hàng, thanh lý tài sản, đánh giá lại ngoại tệ, đóng sổ tháng, kiểm kê có chênh lệch.</p>
+
+<h2>Sản phẩm 7: Kế hoạch chuyển đổi dữ liệu và cutover</h2>
+<details class="sol"><summary>Khung kế hoạch cutover (go-live 01/01)</summary>
+<table>
+<tr><th>Thời điểm</th><th>Việc</th><th>Kiểm tra</th></tr>
+<tr><td>T-8 tuần</td><td>Mock load 1 (toàn bộ master + số dư tháng 9)</td><td>Tỷ lệ lỗi, thời gian</td></tr>
+<tr><td>T-4 tuần</td><td>Mock load 2 (số dư tháng 11), UAT trên dữ liệu chuyển đổi</td><td>Đối chiếu trial balance</td></tr>
+<tr><td>T-2 tuần</td><td>Đóng băng master data hệ thống cũ (chỉ thêm qua yêu cầu), load master vào PRD</td><td>Đếm số bản ghi</td></tr>
+<tr><td>31/12</td><td>Khoá hệ thống cũ sau giao dịch cuối, kiểm kê</td><td>Biên bản kiểm kê</td></tr>
+<tr><td>01-03/01</td><td>Load tồn kho (561), tài sản, công nợ mở, PO mở</td><td>Khớp chi tiết với hệ thống cũ</td></tr>
+<tr><td>Khi kế toán chốt số năm cũ (có thể giữa tháng 1)</td><td>Load số dư GL, migration clearing về 0</td><td>Ký xác nhận kế toán trưởng</td></tr>
+<tr><td>03/01</td><td>Go / No-go, mở hệ thống</td><td></td></tr>
+<tr><td>Tháng 1-3</td><td>Hypercare, đóng sổ tháng 1 cùng người dùng</td><td>Báo cáo tháng 1 đúng hạn</td></tr>
+</table>
+<p>Điểm khó: số dư GL cuối năm chỉ chính xác sau khi quyết toán. Thường chuyển số dư tạm, sau đó điều chỉnh khi kiểm toán xong (qua tài khoản chuyển đổi, có kiểm soát).</p>
+</details>
+
+<h2>Lịch làm gợi ý (song song với công việc)</h2>
+<table>
+<tr><th>Tuần</th><th>Sản phẩm</th></tr>
+<tr><td>1</td><td>1, 2</td></tr>
+<tr><td>2-3</td><td>3 (BPD 10 quy trình)</td></tr>
+<tr><td>4</td><td>4 (cấu hình trên sandbox các phần cốt lõi: org, GL, OBYC, một vòng P2P và O2C)</td></tr>
+<tr><td>5</td><td>5 (gap list, 2 FSD)</td></tr>
+<tr><td>6</td><td>6, 7</td></tr>
+</table>
+
+<quiz q="Sao Mai Trading nhập khẩu hạt nhựa rồi bán cho Sao Mai. Trên SAP đây là giao dịch gì?">
++ Mua bán giữa hai company code (intercompany): Trading bán (billing nội bộ), Sao Mai mua (PO với NCC là Trading), có công nợ nội bộ hai bên
+- Chuyển kho 301 giữa hai plant
+- Chỉ cần một bút toán FB50
+- Gia công
+? Hai pháp nhân khác nhau nên phải có hoá đơn và công nợ, không phải chuyển kho nội bộ.
+</quiz>
+
+<details class="ex"><summary>Trình bày dự án trong 10 phút</summary>
+<p>Chuẩn bị 8 đến 10 slide trình bày giải pháp Sao Mai như đang báo cáo với ban giám đốc: cấu trúc tổ chức, 3 quyết định thiết kế quan trọng nhất và lý do, quy trình P2P nhập khẩu, cách ra giá thành thực tế, danh sách gap, rủi ro chính và cách giảm. Tập nói trước gương / quay video.</p>
+<details class="sol"><summary>Tiêu chí</summary>
+<p>Người nghe không biết SAP vẫn hiểu, mỗi quyết định có lý do nghiệp vụ, có ít nhất một bút toán minh hoạ, nêu được rủi ro thật (dữ liệu, thay đổi thói quen của kế toán, hoá đơn điện tử, giá thành). Đây chính là kỹ năng bạn cần trong vòng phỏng vấn tình huống.</p>
+</details>
+</details>

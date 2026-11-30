@@ -1,1 +1,578 @@
-<p>Đang viết.</p>
+<p>Câu hỏi tự soạn theo nội dung các bài, phong cách gần với đề chứng chỉ (một đáp án đúng). Bấm chọn để xem giải thích. Đây không phải đề thi thật: hãy dùng thêm câu hỏi trong learning journey chính thức.</p>
+
+<h2>Nền tảng và tổ chức</h2>
+<quiz q="Bảng nào lưu dòng bút toán của cả FI và CO trong S/4HANA?">
+- BSEG
+- COEP
++ ACDOCA
+- FAGLFLEXA
+? ACDOCA là Universal Journal.
+</quiz>
+<quiz q="Trong S/4HANA, cost element sơ cấp là gì?">
+- Đối tượng riêng tạo bằng KA01
++ Thuộc tính của GL account loại Primary Costs or Revenue
+- Một loại cost center
+- Một trường trong material master
+? Cost element được hợp nhất vào GL account.
+</quiz>
+<quiz q="Một plant có thể thuộc bao nhiêu company code?">
++ Một
+- Hai
+- Không giới hạn
+- Không thuộc company code nào
+? Plant gán đúng một company code (OX18).
+</quiz>
+<quiz q="Điều kiện để nhiều company code dùng chung controlling area?">
+- Cùng plant
++ Cùng operating chart of accounts và fiscal year variant
+- Cùng sales org
+- Cùng tiền tệ báo cáo tập đoàn
+? Controlling area dùng chung tài khoản và kỳ.
+</quiz>
+<quiz q="Valuation level có thể là gì?">
++ Plant hoặc company code
+- Storage location
+- Purchasing org
+- Controlling area
+? Quyết định ở OX14, khuyến nghị plant.
+</quiz>
+<quiz q="Purchasing organization có thể gán với plant thế nào?">
+- Một - một
++ Nhiều - nhiều
+- Không gán
+- Chỉ qua company code
+? OX17 cho phép một POrg phục vụ nhiều plant và một plant thuộc nhiều POrg.
+</quiz>
+<quiz q="Khách hàng và nhà cung cấp trong S/4HANA được tạo bằng?">
+- XD01 / XK01
++ Business Partner (BP) với role tương ứng
+- FD01 / FK01
+- VD01 / MK01
+? BP bắt buộc, CVI đồng bộ sang KNA1 / LFA1.
+</quiz>
+<quiz q="Customizing request dùng để?">
++ Ghi nhận thay đổi cấu hình để chuyển sang hệ thống khác
+- Lưu dữ liệu gốc
+- Chạy báo cáo
+- Phân quyền
+? Release và import request đưa cấu hình DEV sang QAS, PRD.
+</quiz>
+<quiz q="Fiscal year variant K4 nghĩa là?">
+- 4 kỳ một năm
++ Năm dương lịch, 12 kỳ thường và 4 kỳ đặc biệt
+- Năm tài chính bắt đầu tháng 4
+- 13 kỳ
+? Dùng phổ biến ở Việt Nam.
+</quiz>
+<quiz q="Material Ledger trong S/4HANA:">
+- Không còn tồn tại
++ Bắt buộc cho định giá vật tư, actual costing là tuỳ chọn
+- Tuỳ chọn hoàn toàn
+- Chỉ dùng cho thành phẩm
+? ML luôn bật, actual costing mới là tuỳ chọn.
+</quiz>
+
+<h2>FI</h2>
+<quiz q="Tài khoản nào không thể hạch toán trực tiếp?">
++ Reconciliation account
+- Tài khoản chi phí
+- Tài khoản ngân hàng
+- Tài khoản doanh thu
+? Recon account chỉ ghi qua sổ chi tiết.
+</quiz>
+<quiz q="Field status group được gán ở đâu?">
+- Posting key
++ Dữ liệu company code của GL account
+- Document type
+- Company code
+? FS00, tab Create/bank/interest.
+</quiz>
+<quiz q="Interval 1 của OB52 có thể giới hạn bằng gì?">
++ Authorization group
+- Document type
+- Posting key
+- Ledger
+? Cho phép chỉ một nhóm người hạch toán vào kỳ cũ.
+</quiz>
+<quiz q="Posting key 31 là?">
+- Nợ nhà cung cấp
++ Có nhà cung cấp (hoá đơn)
+- Nợ khách hàng
+- Có GL
+? 31 hoá đơn NCC, 21 credit memo NCC, 25 thanh toán NCC.
+</quiz>
+<quiz q="Document splitting cần để:">
+- Tách thuế
++ Lập bảng cân đối theo profit center / segment
+- Tách chứng từ theo ngày
+- Chạy F110
+? Splitting gán profit center / segment cho dòng không có.
+</quiz>
+<quiz q="Special GL indicator A dùng cho:">
++ Tạm ứng (down payment)
+- Hối phiếu
+- Bảo lãnh
+- Yêu cầu tạm ứng (noted item)
+? F là down payment request, A là down payment.
+</quiz>
+<quiz q="Recon account thay thế cho special GL được cấu hình ở:">
+- OBA7
++ OBYR (FBKP)
+- OBB8
+- OB40
+? Mỗi recon thường có một recon thay thế cho từng special GL.
+</quiz>
+<quiz q="Bước nào của F110 thực sự hạch toán thanh toán?">
+- Parameters
+- Proposal
++ Payment run
+- Printout
+? Proposal chỉ đề xuất, có thể sửa.
+</quiz>
+<quiz q="Ranking order trong FBZP quyết định:">
++ Ngân hàng nào được dùng cho payment method / tiền tệ theo thứ tự ưu tiên
+- Thứ tự NCC được trả
+- Thứ tự hoá đơn
+- Ngày thanh toán
+? Bank determination.
+</quiz>
+<quiz q="Dunning procedure được gán ở:">
+- Company code
++ Master khách hàng (company code data)
+- Document type
+- Sales order
+? FBMP định nghĩa, gán trên BP.
+</quiz>
+<quiz q="Trong S/4HANA, kiểm tra hạn mức tín dụng của đơn bán dùng:">
+- FD32
++ SAP Credit Management (FSCM), BP role UKM000
+- OVA8 kiểu cũ
+- F150
+? Credit management cũ của SD được thay thế.
+</quiz>
+<quiz q="Asset Accounting trong S/4HANA ghi giao dịch song song cho các ledger thế nào?">
++ Đồng thời theo depreciation area gán ledger / accounting principle
+- Qua ASKB định kỳ
+- Chỉ ledger 0L
+- Bằng bút toán tay
+? New Asset Accounting.
+</quiz>
+<quiz q="Chạy khấu hao dùng:">
+- AJAB
++ AFAB
+- ABAVN
+- AS91
+? AJAB đóng năm, ABAVN thanh lý không doanh thu, AS91 chuyển đổi tài sản cũ.
+</quiz>
+<quiz q="Xây dựng dở dang hoàn thành, chuyển sang tài sản bằng:">
++ AIAB / AIBU
+- ABUMN
+- F-90
+- AFAB
+? Settlement AuC.
+</quiz>
+<quiz q="Đánh giá lại ngoại tệ cuối kỳ dùng:">
+- F.05
++ FAGL_FCV
+- OB08
+- FAGLGVTR
+? F.05 là chương trình cũ của ECC. FAGL_FCV đánh giá khoản mở và số dư GL ngoại tệ.
+</quiz>
+<quiz q="Tài khoản lãi / lỗ chênh lệch tỷ giá đánh giá lại được cấu hình ở:">
++ OBA1
+- OB40
+- OBYC
+- OB53
+? OBA1, theo recon account / GL.
+</quiz>
+<quiz q="Kết chuyển số dư GL sang năm mới:">
+- F.07
++ FAGLGVTR
+- AJRW
+- OB53
+? F.07 cho công nợ KH / NCC. OB53 cấu hình tài khoản lợi nhuận chưa phân phối.
+</quiz>
+<quiz q="Tax code được tạo bằng:">
++ FTXP
+- OBBG
+- OB40
+- OBQ3
+? OBQ3 tax procedure, OBBG gán quốc gia, OB40 tài khoản thuế.
+</quiz>
+<quiz q="Thuế suất thay đổi thì nên:">
++ Tạo tax code mới
+- Sửa thuế suất tax code cũ
+- Đổi tax procedure
+- Xoá tax code cũ
+? Giữ lịch sử đúng cho chứng từ cũ.
+</quiz>
+<quiz q="Tài khoản 'Post automatically only' dùng để:">
++ Ngăn hạch toán tay vào tài khoản chỉ nhận bút toán tự động (tồn kho, GR/IR)
+- Tự động hạch toán hằng tháng
+- Tự clear
+- Tự tính thuế
+? Giữ tồn kho MM khớp với sổ cái.
+</quiz>
+<quiz q="Sao kê ngân hàng: external transaction type ánh xạ sang posting rule ở:">
+- FBZP
++ OT83 (hoặc app tương ứng)
+- OB74
+- FF_5
+? FF_5 là chương trình import.
+</quiz>
+<quiz q="Chứng từ FI do MIGO sinh ra bị sai, cần đảo ở đâu?">
+- FB08
++ Từ MIGO (huỷ chứng từ vật tư)
+- F.80
+- FBRA
+? Đảo từ phân hệ gốc.
+</quiz>
+
+<h2>CO</h2>
+<quiz q="Cost element thứ cấp category 42 dùng cho:">
+- Settlement
++ Assessment
+- Activity allocation
+- Overhead
+? 43 activity allocation, 41 overhead, 21 settlement nội bộ.
+</quiz>
+<quiz q="Distribution khác assessment ở:">
++ Distribution giữ cost element sơ cấp
+- Distribution dùng cost element thứ cấp
+- Assessment chỉ cho chi phí sơ cấp
+- Không khác
+? Assessment gom vào cost element thứ cấp.
+</quiz>
+<quiz q="Mặc định cost center cho một GL account cấu hình ở:">
++ OKB9
+- OKKP
+- KS01
+- OBYC
+? Default account assignment.
+</quiz>
+<quiz q="Statistical internal order:">
++ Chỉ ghi để báo cáo, chi phí thật ở đối tượng khác, không settle
+- Phải settle cuối kỳ
+- Không có số
+- Dùng cho tài sản
+? Luôn đi kèm đối tượng CO thật.
+</quiz>
+<quiz q="Availability control tính ngân sách đã dùng gồm:">
+- Chỉ chi phí thực tế
++ Thực tế và cam kết (PR / PO mở)
+- Chỉ kế hoạch
+- Chỉ cam kết
+? Cam kết trừ ngân sách ngay khi tạo PO.
+</quiz>
+<quiz q="Settlement profile cấu hình ở:">
++ OKO7
+- OKO6
+- OKKN
+- KEA0
+? OKO6 là allocation structure.
+</quiz>
+<quiz q="Costing variant chuẩn cho standard cost estimate:">
++ PPC1
+- PREM
+- PPP1
+- PC01
+? PPC1 (tham khảo).
+</quiz>
+<quiz q="Cost component structure dùng để:">
++ Chia giá thành theo khoản mục (NVL, nhân công, chi phí chung)
+- Phân bổ chi phí cost center
+- Xác định tài khoản
+- Tính thuế
+? OKTZ.
+</quiz>
+<quiz q="Release giá chuẩn mới khi đang có tồn kho sẽ:">
++ Đánh giá lại tồn kho, chênh lệch vào tài khoản UMB
+- Không ảnh hưởng tồn
+- Báo lỗi
+- Ghi vào PRD
+? Tồn kho được định giá theo giá chuẩn mới.
+</quiz>
+<quiz q="Thứ tự đúng cuối kỳ cho lệnh sản xuất:">
++ Overhead → WIP → variance → settlement
+- Settlement → variance → WIP
+- Variance → overhead → settlement
+- WIP → settlement → overhead
+? Settlement luôn cuối.
+</quiz>
+<quiz q="Chênh lệch lệnh sản xuất khi settle đi vào:">
++ Tài khoản chênh lệch giá (PRD-PRF) và có thể CO-PA
+- Tồn kho thành phẩm
+- Cost center sản xuất
+- GR/IR
+? Với giá S, chênh lệch không vào tồn kho (trừ khi dùng ML actual costing).
+</quiz>
+<quiz q="CKMLCP dùng để:">
++ Chạy actual costing của Material Ledger
+- Tính cost estimate
+- Settle lệnh
+- Phân bổ cost center
+? Ra periodic unit price, đánh giá lại tồn cuối kỳ và giá vốn.
+</quiz>
+<quiz q="Margin Analysis (account-based CO-PA) lưu dữ liệu ở:">
++ ACDOCA
+- CE1xxxx
+- COEP
+- KEKO
+? Costing-based mới dùng bảng CE1.
+</quiz>
+<quiz q="Characteristic CO-PA được suy ra bằng:">
+- OKB9
++ Derivation (KEDR)
+- VKOA
+- OBYC
+? Derivation rule / table lookup.
+</quiz>
+<quiz q="Doanh thu rơi vào dummy profit center thường do:">
++ Vật tư / sales order không suy ra được profit center
+- Thiếu cost center
+- Thiếu tax code
+- Kỳ đóng
+? Kiểm tra profit center trên material (view plant).
+</quiz>
+
+<h2>MM</h2>
+<quiz q="Material type quyết định quantity / value update cấu hình ở:">
++ OMS2
+- OMSK
+- OMJJ
+- OBYC
+? OMS2, bảng con Quantity/value updating theo valuation area.
+</quiz>
+<quiz q="Valuation class nằm ở view nào?">
+- Purchasing
+- MRP 1
++ Accounting 1
+- Costing 1
+? Cùng với price control.
+</quiz>
+<quiz q="Info record category Subcontracting lưu giá gì?">
+- Giá NVL
++ Phí gia công
+- Giá thành phẩm
+- Giá vận chuyển
+? Giá mình trả cho nhà gia công.
+</quiz>
+<quiz q="Release strategy cổ điển dùng class type:">
++ 032
+- 001
+- 023
+- 300
+? Class 032 cho release strategy.
+</quiz>
+<quiz q="Characteristic tổng giá trị PO trong release strategy dùng trường:">
++ CEKKO-GNETW
+- EKKO-NETWR
+- CEBAN-GSWRT
+- EKPO-NETPR
+? CEBAN cho PR, CEKKO cho PO.
+</quiz>
+<quiz q="Account assignment category K là:">
++ Cost center
+- Order
+- Asset
+- Project
+? F order, A asset, P project.
+</quiz>
+<quiz q="Item category L trên PO là:">
+- Consignment
++ Subcontracting
+- Stock transfer
+- Third-party
+? K consignment, U stock transfer, S third-party.
+</quiz>
+<quiz q="Movement type xuất kho cho lệnh sản xuất:">
+- 201
++ 261
+- 601
+- 551
+? 201 cost center, 601 giao hàng, 551 huỷ.
+</quiz>
+<quiz q="Movement type nhập tồn đầu kỳ khi go-live:">
++ 561
+- 501
+- 101
+- 701
+? GBB-BSA.
+</quiz>
+<quiz q="Movement 541 (giao NVL cho nhà gia công) sinh bút toán?">
+- Nợ chi phí / Có tồn kho
++ Không, chỉ chuyển sang special stock O
+- Nợ GR/IR / Có tồn kho
+- Nợ tồn tại NCC / Có tồn kho với giá khác
+? Vẫn là tồn của mình, cùng giá trị.
+</quiz>
+<quiz q="Nhập hàng ký gửi 101 K sinh bút toán?">
++ Không
+- Nợ tồn kho / Có GR/IR
+- Nợ tồn kho / Có KON
+- Nợ chi phí / Có KON
+? Nợ phải trả phát sinh khi rút dùng.
+</quiz>
+<quiz q="Transaction key cho tài khoản tồn kho:">
++ BSX
+- WRX
+- GBB
+- PRD
+? WRX GR/IR, GBB đối ứng, PRD chênh lệch giá.
+</quiz>
+<quiz q="General modifier cho giá vốn hàng bán (không CO-PA riêng):">
+- VBR
++ VAX
+- VNG
+- INV
+? VAY khi cần cost element CO-PA.
+</quiz>
+<quiz q="Chênh lệch tỷ giá giữa GR và IR cho PO ngoại tệ đi transaction key:">
++ KDM
+- PRD
+- WRX
+- UMB
+? KDM exchange rate differences.
+</quiz>
+<quiz q="Vật tư giá V, hoá đơn cao hơn PO, tồn kho đủ. Chênh lệch đi đâu?">
++ Vào tồn kho, giá bình quân tăng
+- PRD
+- KDM
+- GR/IR
+? Giá V hấp thụ chênh lệch nếu còn hàng.
+</quiz>
+<quiz q="Mô phỏng account determination MM:">
++ OMWB
+- OBYC
+- OMJJ
+- OMWD
+? OMWB.
+</quiz>
+<quiz q="Tolerance key cho chênh lệch giá trong LIV:">
++ PP
+- DQ
+- BD
+- DW
+? DQ số lượng, BD chênh lệch nhỏ, DW khi chưa nhập kho.
+</quiz>
+<quiz q="Gỡ khoá hoá đơn:">
++ MRBR
+- MR11
+- MR8M
+- MIR7
+? MR11 dọn GR/IR, MR8M huỷ hoá đơn, MIR7 park.
+</quiz>
+<quiz q="Chi phí giao hàng không có trên PO nhập trong MIRO là:">
++ Unplanned delivery costs
+- Planned delivery costs
+- Subsequent debit
+- Credit memo
+? Có thể phân bổ vào dòng hàng hoặc vào GL riêng.
+</quiz>
+<quiz q="Giá tăng sau khi đã có hoá đơn, không đổi số lượng, dùng:">
++ Subsequent debit
+- Credit memo
+- Invoice reduction
+- ERS
+? Chỉ điều chỉnh giá trị.
+</quiz>
+<quiz q="Chuyển kỳ vật tư hằng tháng:">
++ MMPV
+- OMSY
+- MMRV
+- OB52
+? OMSY chỉ khởi tạo, MMRV xem / cho phép kỳ trước.
+</quiz>
+<quiz q="MRP Live:">
++ MD01N
+- MD01
+- MD04
+- MD03
+? MD04 là stock / requirements list.
+</quiz>
+<quiz q="Báo cáo đối chiếu giá trị tồn kho với số dư sổ cái:">
++ MB5L
+- MB52
+- MB5B
+- MMBE
+? MB5L.
+</quiz>
+<quiz q="Bảng chứng từ vật tư trong S/4HANA:">
++ MATDOC
+- MKPF
+- MSEG
+- MBEW
+? MKPF / MSEG thành view.
+</quiz>
+
+<h2>Tích hợp và dự án</h2>
+<quiz q="Tài khoản doanh thu của billing được xác định ở:">
++ VKOA
+- OBYC
+- OB40
+- AO90
+? Theo account assignment group KH / vật tư, account key.
+</quiz>
+<quiz q="Trường cho biết chứng từ gốc của chứng từ FI:">
++ BKPF-AWTYP, AWKEY
+- BKPF-XBLNR
+- BSEG-ZUONR
+- BKPF-BLART
+? Đối tượng và khoá chứng từ gốc.
+</quiz>
+<quiz q="Giai đoạn SAP Activate có workshop fit-to-standard:">
+- Prepare
++ Explore
+- Realize
+- Deploy
+? Explore: thiết kế dựa trên quy trình chuẩn.
+</quiz>
+<quiz q="Chữ F trong RICEFW là:">
++ Form (mẫu in)
+- Fiori
+- Function
+- Field
+? Reports, Interfaces, Conversions, Enhancements, Forms, Workflows.
+</quiz>
+<quiz q="UAT do ai thực hiện chính?">
+- Developer
++ Người dùng chính (key user)
+- Basis
+- Consultant
+? User acceptance test là người dùng nghiệm thu.
+</quiz>
+<quiz q="Công cụ chuyển đổi dữ liệu chuẩn của S/4HANA:">
++ Migration Cockpit
+- LSMW
+- SE16N
+- SCC1
+? Fiori Migrate Your Data, file template hoặc staging tables.
+</quiz>
+<quiz q="Sau khi load toàn bộ số dư, tài khoản migration clearing nên:">
++ Bằng 0
+- Bằng tổng tài sản
+- Bằng doanh thu
+- Có số dư Nợ
+? Chứng tỏ chi tiết khớp tổng.
+</quiz>
+<quiz q="Trước khi đề xuất phát triển một báo cáo, nên kiểm tra theo thứ tự:">
++ Báo cáo / app chuẩn → Custom Analytical Queries / key user extensibility → phát triển
+- Phát triển ngay
+- Hỏi developer
+- Dùng SE16N cho người dùng
+? Chuẩn trước, phát triển sau.
+</quiz>
+<quiz q="Một user lỗi phân quyền, xem thông tin bằng:">
++ SU53
+- ST22
+- SM37
+- SE10
+? Kiểm tra phân quyền thất bại gần nhất.
+</quiz>
+<quiz q="Từ năm tài chính 2026, chế độ kế toán doanh nghiệp Việt Nam theo:">
++ Thông tư 99/2025/TT-BTC
+- Thông tư 200/2014/TT-BTC
+- Thông tư 133/2016/TT-BTC
+- Thông tư 45/2013/TT-BTC
+? Thay Thông tư 200 từ 01/01/2026.
+</quiz>

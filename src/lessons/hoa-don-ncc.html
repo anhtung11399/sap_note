@@ -80,7 +80,7 @@ Blocking procedure: Blocked due to variances
 <li><b>Hoá đơn không PO</b>: nhập trong MIRO tab G/L account, hoặc dùng FB60 (bài {{n:phai-tra}}).</li>
 <li><b>Huỷ hoá đơn</b>: <code>MR8M</code> (đảo ngược toàn bộ chứng từ).</li>
 <li><b>ERS</b> (<code>MRRL</code>): tự lập hoá đơn từ nhập kho.</li>
-<li><b>Kiểm tra trùng</b>: cấu hình duplicate invoice check (IMG LIV → Set Check for Duplicate Invoices) theo company code, reference, ngày; BP bật "Check double invoice".</li>
+<li><b>Kiểm tra trùng</b>: cấu hình duplicate invoice check (IMG LIV → Set Check for Duplicate Invoices) theo company code, reference, ngày, BP bật "Check double invoice".</li>
 <li><b>Ngoại tệ</b>: PO bằng USD, nhập kho theo tỷ giá ngày nhập, hoá đơn theo tỷ giá ngày hoá đơn, chênh lệch vào <code>KDM</code>.</li>
 </ul>
 <aside class="real"><p>Đặc thù Việt Nam: trường <b>Reference</b> (<code>XBLNR</code>) thường dùng cho số hoá đơn GTGT, ký hiệu hoá đơn đưa vào trường khác (header text, hoặc trường tuỳ chỉnh). Thống nhất quy ước ngay từ thiết kế để báo cáo thuế đầu vào và kiểm tra trùng hoạt động đúng. Với hoá đơn điện tử đầu vào, nhiều dự án tích hợp công cụ đọc XML hoá đơn để tự điền MIRO.</p></aside>
@@ -96,7 +96,7 @@ Blocking procedure: Blocked due to variances
 <quiz q="Hoá đơn có số lượng 100 nhưng mới nhập kho 80, GR-based IV đang bật. Kết quả MIRO?">
 - Không hạch toán được
 - Hạch toán 100, không khoá
-+ Chỉ đề xuất 80 theo nhập kho; nếu nhập 100 thì vượt tolerance số lượng, hoá đơn bị khoá Q
++ Chỉ đề xuất 80 theo nhập kho, nếu nhập 100 thì vượt tolerance số lượng, hoá đơn bị khoá Q
 - Tự tạo nhập kho 20
 ? GR-based IV đối chiếu với số đã nhận. Phần vượt bị khoá cho tới khi nhập đủ, MRBR tự động có thể gỡ sau đó.
 </quiz>

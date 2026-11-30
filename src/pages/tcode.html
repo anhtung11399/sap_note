@@ -1,1 +1,157 @@
-<p>Đang viết.</p>
+<p>T-code giao dịch và cấu hình hay dùng, kèm tên Fiori app gần tương ứng (tra app ID và business role trên <a href="https://fioriappslibrary.hana.ondemand.com" target="_blank" rel="noopener">Fiori Apps Reference Library</a>). Dùng Ctrl+F để tìm.</p>
+
+<h2>FI: giao dịch</h2>
+<table>
+<tr><th>T-code</th><th>Việc</th><th>Fiori app</th></tr>
+<tr><td><code>FB50</code> / <code>F-02</code></td><td>Hạch toán GL</td><td>Post General Journal Entries</td></tr>
+<tr><td><code>FV50</code>, <code>FBV0</code></td><td>Park / post chứng từ tạm</td><td>Manage Journal Entries</td></tr>
+<tr><td><code>FB03</code>, <code>FB02</code>, <code>FB08</code></td><td>Xem / sửa / đảo chứng từ</td><td>Manage Journal Entries</td></tr>
+<tr><td><code>F.80</code></td><td>Đảo hàng loạt</td><td></td></tr>
+<tr><td><code>FBD1</code>, <code>F.14</code></td><td>Mẫu và chạy bút toán định kỳ</td><td></td></tr>
+<tr><td><code>F.81</code></td><td>Đảo bút toán trích trước</td><td></td></tr>
+<tr><td><code>FB60</code>, <code>FB65</code></td><td>Hoá đơn / credit memo NCC không PO</td><td>Create Incoming Invoices</td></tr>
+<tr><td><code>F-47</code>, <code>F-48</code>, <code>F-54</code></td><td>Yêu cầu / trả / đối trừ tạm ứng NCC</td><td>Manage Down Payment Requests</td></tr>
+<tr><td><code>F-53</code>, <code>F-44</code></td><td>Thanh toán thủ công / clear NCC</td><td>Post Outgoing Payments, Clear Open Items</td></tr>
+<tr><td><code>F110</code></td><td>Chạy thanh toán tự động</td><td>Manage Automatic Payments</td></tr>
+<tr><td><code>FB70</code>, <code>FB75</code></td><td>Hoá đơn / credit memo KH</td><td>Create Outgoing Invoices</td></tr>
+<tr><td><code>F-28</code>, <code>F-32</code></td><td>Thu tiền / clear KH</td><td>Post Incoming Payments</td></tr>
+<tr><td><code>F-37</code>, <code>F-29</code>, <code>F-39</code></td><td>Tạm ứng của KH</td><td></td></tr>
+<tr><td><code>F150</code></td><td>Nhắc nợ</td><td>Create Dunning Notices</td></tr>
+<tr><td><code>F.13</code>, <code>F13E</code></td><td>Clear tự động</td><td>Schedule Automatic Clearing</td></tr>
+<tr><td><code>FF_5</code>, <code>FEBAN</code>, <code>FF67</code></td><td>Sao kê điện tử / xử lý / thủ công</td><td>Manage Bank Statements, Reprocess Bank Statement Items</td></tr>
+<tr><td><code>FBCJ</code></td><td>Sổ quỹ tiền mặt</td><td>Cash Journal</td></tr>
+<tr><td><code>FAGL_FCV</code></td><td>Đánh giá lại ngoại tệ</td><td>Perform Foreign Currency Valuation</td></tr>
+<tr><td><code>FAGLGVTR</code>, <code>F.07</code></td><td>Kết chuyển số dư năm GL / công nợ</td><td>Carry Forward Balances</td></tr>
+<tr><td><code>AS01</code>, <code>AS02</code>, <code>AS03</code></td><td>Master tài sản</td><td>Manage Fixed Assets</td></tr>
+<tr><td><code>F-90</code>, <code>ABZON</code></td><td>Ghi tăng tài sản</td><td>Post Acquisition</td></tr>
+<tr><td><code>AFAB</code></td><td>Chạy khấu hao</td><td>Schedule Depreciation Posting Run</td></tr>
+<tr><td><code>F-92</code>, <code>ABAON</code>, <code>ABAVN</code></td><td>Thanh lý tài sản</td><td>Post Retirement</td></tr>
+<tr><td><code>ABUMN</code></td><td>Điều chuyển tài sản</td><td>Post Transfer</td></tr>
+<tr><td><code>AIAB</code>, <code>AIBU</code></td><td>Settle AuC</td><td>Settle Assets under Construction</td></tr>
+<tr><td><code>AJAB</code></td><td>Đóng năm tài sản</td><td></td></tr>
+</table>
+
+<h2>FI: báo cáo</h2>
+<table>
+<tr><th>T-code</th><th>Báo cáo</th><th>Fiori app</th></tr>
+<tr><td><code>FAGLB03</code></td><td>Số dư GL</td><td>Display G/L Account Balances</td></tr>
+<tr><td><code>FAGLL03H</code>, <code>FBL3N</code></td><td>Dòng GL</td><td>Display Line Items in General Ledger</td></tr>
+<tr><td><code>S_ALR_87012277</code></td><td>Số dư tài khoản (trial balance kiểu cũ)</td><td>Trial Balance</td></tr>
+<tr><td><code>S_ALR_87012284</code></td><td>Bảng cân đối / kết quả kinh doanh theo FSV</td><td>Balance Sheet/Income Statement</td></tr>
+<tr><td><code>S_ALR_87012287</code></td><td>Document journal</td><td></td></tr>
+<tr><td><code>FBL1N</code>, <code>FK10N</code></td><td>Dòng / số dư NCC</td><td>Manage Supplier Line Items</td></tr>
+<tr><td><code>FBL5N</code>, <code>FD10N</code></td><td>Dòng / số dư KH</td><td>Manage Customer Line Items</td></tr>
+<tr><td><code>S_ALR_87012078</code>, <code>S_ALR_87012168</code></td><td>Tuổi nợ NCC / KH</td><td>Aging Analysis</td></tr>
+<tr><td><code>F.18</code>, <code>F.17</code></td><td>Thư xác nhận số dư NCC / KH</td><td></td></tr>
+<tr><td><code>S_ALR_87012357</code></td><td>Báo cáo thuế GTGT</td><td></td></tr>
+<tr><td><code>AW01N</code>, <code>AR01</code>, <code>S_ALR_87011990</code></td><td>Tài sản</td><td>Asset History Sheet</td></tr>
+</table>
+
+<h2>FI: cấu hình</h2>
+<table>
+<tr><th>T-code</th><th>Cấu hình</th></tr>
+<tr><td><code>OX02</code>, <code>EC01</code>, <code>OBY6</code></td><td>Company code, copy, global parameters</td></tr>
+<tr><td><code>OB13</code>, <code>OB62</code></td><td>Chart of accounts, gán company code</td></tr>
+<tr><td><code>OBD4</code></td><td>Account group GL</td></tr>
+<tr><td><code>FS00</code></td><td>GL account master (cả cost element)</td></tr>
+<tr><td><code>OB29</code>, <code>OB37</code></td><td>Fiscal year variant, gán</td></tr>
+<tr><td><code>OBBO</code>, <code>OBBP</code>, <code>OB52</code></td><td>Posting period variant, gán, mở / đóng kỳ</td></tr>
+<tr><td><code>OBC4</code>, <code>OBC5</code></td><td>Field status variant / group, gán</td></tr>
+<tr><td><code>OBA7</code>, <code>FBN1</code></td><td>Document type, number range</td></tr>
+<tr><td><code>OB41</code></td><td>Posting key</td></tr>
+<tr><td><code>FINSC_LEDGER</code></td><td>Ledger, tiền tệ (S/4)</td></tr>
+<tr><td><code>OB53</code></td><td>Tài khoản lợi nhuận chưa phân phối</td></tr>
+<tr><td><code>OB58</code></td><td>Financial statement version</td></tr>
+<tr><td><code>OB28</code>, <code>OBBH</code></td><td>Validation, substitution FI</td></tr>
+<tr><td><code>OBA5</code></td><td>Thay đổi mức message FI</td></tr>
+<tr><td><code>OB08</code>, <code>OBBS</code></td><td>Tỷ giá, translation ratio</td></tr>
+<tr><td><code>OB59</code>, <code>OBA1</code></td><td>Valuation method, tài khoản chênh lệch tỷ giá</td></tr>
+<tr><td><code>OBB8</code></td><td>Payment terms</td></tr>
+<tr><td><code>OBYR</code></td><td>Special GL: recon account thay thế</td></tr>
+<tr><td><code>OBA3</code>, <code>OBA4</code></td><td>Tolerance KH / NCC, tolerance nhân viên</td></tr>
+<tr><td><code>OBBE</code></td><td>Reason code</td></tr>
+<tr><td><code>OB74</code></td><td>Quy tắc clear tự động</td></tr>
+<tr><td><code>FBZP</code></td><td>Payment program</td></tr>
+<tr><td><code>FBMP</code></td><td>Dunning procedure</td></tr>
+<tr><td><code>FI12_HBANK</code>, <code>FI01</code></td><td>House bank, bank key</td></tr>
+<tr><td><code>OT83</code></td><td>Sao kê: posting rule, transaction type</td></tr>
+<tr><td><code>FBCJC0</code></td><td>Cash journal</td></tr>
+<tr><td><code>OBQ3</code>, <code>OBBG</code>, <code>FTXP</code>, <code>OB40</code></td><td>Tax procedure, gán quốc gia, tax code, tax account</td></tr>
+<tr><td><code>EC08</code>, <code>OAOB</code>, <code>OADB</code></td><td>Chart of depreciation, gán, depreciation area</td></tr>
+<tr><td><code>OAOA</code>, <code>AO90</code>, <code>AFAMA</code>, <code>OAVH</code></td><td>Asset class, account determination, depreciation key, period control</td></tr>
+</table>
+
+<h2>CO</h2>
+<table>
+<tr><th>T-code</th><th>Việc</th></tr>
+<tr><td><code>OKKP</code>, <code>OX19</code></td><td>Controlling area, gán company code</td></tr>
+<tr><td><code>OKEON</code>, <code>KS01</code>, <code>KSH1</code></td><td>Standard hierarchy, cost center, nhóm cost center</td></tr>
+<tr><td><code>KL01</code>, <code>KP26</code>, <code>KSPI</code></td><td>Activity type, giá hoạt động kế hoạch, tính giá</td></tr>
+<tr><td><code>KK01</code>, <code>KP46</code></td><td>Statistical key figure, kế hoạch SKF</td></tr>
+<tr><td><code>KP06</code></td><td>Kế hoạch chi phí cost center</td></tr>
+<tr><td><code>OKB9</code></td><td>Default account assignment</td></tr>
+<tr><td><code>KSV1</code>/<code>KSV5</code>, <code>KSU1</code>/<code>KSU5</code></td><td>Distribution / assessment: tạo cycle, chạy</td></tr>
+<tr><td><code>KSII</code></td><td>Tính giá hoạt động thực tế</td></tr>
+<tr><td><code>KOT2_OPA</code>, <code>KO01</code>, <code>KO22</code></td><td>Order type, tạo internal order, ngân sách</td></tr>
+<tr><td><code>OKO7</code>, <code>OKO6</code></td><td>Settlement profile, allocation structure</td></tr>
+<tr><td><code>KO88</code>, <code>KO8G</code></td><td>Settle internal order</td></tr>
+<tr><td><code>OKKN</code>, <code>OKTZ</code></td><td>Costing variant, cost component structure</td></tr>
+<tr><td><code>CK11N</code>, <code>CK13N</code>, <code>CK40N</code>, <code>CK24</code></td><td>Cost estimate, xem, costing run, mark / release</td></tr>
+<tr><td><code>CO43</code>, <code>KKAX</code>, <code>KKS1</code>, <code>CO88</code></td><td>Overhead, WIP, variance, settlement lệnh sản xuất</td></tr>
+<tr><td><code>CKMLCP</code>, <code>CKM3</code></td><td>ML actual costing, phân tích giá vật tư</td></tr>
+<tr><td><code>KE51</code>, <code>KCH1</code>, <code>OKC9</code></td><td>Profit center, hierarchy, substitution</td></tr>
+<tr><td><code>KEA0</code>, <code>KEDR</code>, <code>KE30</code></td><td>Operating concern, derivation, báo cáo CO-PA</td></tr>
+<tr><td><code>KSB1</code>, <code>KOB1</code>, <code>S_ALR_87013611</code></td><td>Báo cáo cost center, order, kế hoạch / thực tế</td></tr>
+<tr><td><code>OKP1</code></td><td>Khoá kỳ CO</td></tr>
+</table>
+
+<h2>MM: giao dịch và báo cáo</h2>
+<table>
+<tr><th>T-code</th><th>Việc</th><th>Fiori app</th></tr>
+<tr><td><code>MM01</code>, <code>MM02</code>, <code>MM03</code>, <code>MM04</code></td><td>Vật tư: tạo, sửa, xem, lịch sử thay đổi</td><td>Manage Product Master Data</td></tr>
+<tr><td><code>BP</code></td><td>Business Partner</td><td>Manage Business Partner Master Data</td></tr>
+<tr><td><code>ME11</code>, <code>ME01</code>, <code>MEQ1</code></td><td>Info record, source list, quota</td><td>Manage Purchasing Info Records, Manage Source Lists</td></tr>
+<tr><td><code>ME51N</code>, <code>ME21N</code>, <code>ME29N</code>, <code>ME28</code></td><td>PR, PO, duyệt</td><td>Manage Purchase Requisitions / Orders, My Inbox</td></tr>
+<tr><td><code>ME31K</code>, <code>ME31L</code>, <code>ME38</code></td><td>Contract, scheduling agreement, lịch giao</td><td></td></tr>
+<tr><td><code>MIGO</code></td><td>Nhập / xuất / chuyển kho</td><td>Post Goods Receipt for PO, Post Goods Movement</td></tr>
+<tr><td><code>MB21</code></td><td>Reservation</td><td>Manage Reservations</td></tr>
+<tr><td><code>MI01</code>, <code>MI04</code>, <code>MI20</code>, <code>MI07</code></td><td>Kiểm kê</td><td>Physical inventory apps</td></tr>
+<tr><td><code>MIRO</code>, <code>MIR7</code>, <code>MR8M</code></td><td>Hoá đơn, park, huỷ</td><td>Create Supplier Invoice, Manage Supplier Invoices</td></tr>
+<tr><td><code>MRBR</code>, <code>MR11</code>, <code>MRRL</code>, <code>MRKO</code></td><td>Gỡ khoá, dọn GR/IR, ERS, thanh toán ký gửi</td><td>Clear GR/IR</td></tr>
+<tr><td><code>MR21</code>, <code>MR22</code></td><td>Đổi giá, ghi tăng / giảm giá trị</td><td></td></tr>
+<tr><td><code>MD01N</code>, <code>MD04</code></td><td>MRP Live, stock / requirements</td><td>Monitor / Manage Material Coverage</td></tr>
+<tr><td><code>MMPV</code>, <code>MMRV</code></td><td>Chuyển kỳ, cho phép kỳ trước</td><td></td></tr>
+<tr><td><code>MMBE</code>, <code>MB52</code>, <code>MB51</code>, <code>MB5B</code>, <code>MB5L</code>, <code>MB5T</code>, <code>MB5S</code></td><td>Tồn kho, chứng từ, tồn theo ngày, tồn vs GL, hàng đi đường, GR/IR theo PO</td><td>Stock - Single / Multiple Materials, Material Documents Overview</td></tr>
+<tr><td><code>ME2N</code>, <code>ME2M</code>, <code>ME5A</code>, <code>ME80FN</code></td><td>Báo cáo mua hàng</td><td>Monitor Purchase Order Items</td></tr>
+</table>
+
+<h2>MM: cấu hình</h2>
+<table>
+<tr><th>T-code</th><th>Cấu hình</th></tr>
+<tr><td><code>OX10</code>, <code>OX09</code>, <code>OX18</code>, <code>EC02</code></td><td>Plant, SLoc, gán plant, copy plant</td></tr>
+<tr><td><code>OX08</code>, <code>OX01</code>, <code>OX17</code></td><td>Purchasing org, gán company code, gán plant</td></tr>
+<tr><td><code>OX14</code>, <code>OMWM</code>, <code>OMWD</code></td><td>Valuation level, bật / gán valuation grouping code</td></tr>
+<tr><td><code>OMS2</code>, <code>OMSK</code>, <code>OMS9</code>, <code>MMNR</code></td><td>Material type, valuation class, field selection, number range</td></tr>
+<tr><td><code>OMWC</code></td><td>Split valuation</td></tr>
+<tr><td><code>OBYC</code>, <code>OMWB</code></td><td>Account determination, mô phỏng</td></tr>
+<tr><td><code>OMJJ</code>, <code>OMCQ</code>, <code>OMB3</code></td><td>Movement type, system message IM, tự tạo SLoc</td></tr>
+<tr><td><code>OME9</code>, <code>OMH6</code>, <code>OMH7</code></td><td>Account assignment category, number range PO / PR</td></tr>
+<tr><td><code>CT04</code>, <code>CL02</code></td><td>Characteristic, class (release strategy)</td></tr>
+<tr><td><code>OMQW</code></td><td>Material group → valuation class</td></tr>
+<tr><td><code>OMR6</code></td><td>Tolerance LIV</td></tr>
+<tr><td><code>OMSY</code></td><td>Khởi tạo kỳ MM</td></tr>
+</table>
+
+<h2>SD - FI và hệ thống</h2>
+<table>
+<tr><th>T-code</th><th>Việc</th></tr>
+<tr><td><code>VKOA</code></td><td>Tài khoản doanh thu</td></tr>
+<tr><td><code>VF04</code>, <code>VFX3</code>, <code>VF02</code></td><td>Billing due list, billing chưa sang kế toán, release to accounting</td></tr>
+<tr><td><code>UKM_BP</code></td><td>Dữ liệu tín dụng (FSCM)</td></tr>
+<tr><td><code>SPRO</code></td><td>IMG</td></tr>
+<tr><td><code>SE16N</code>, <code>SE16H</code>, <code>SE11</code></td><td>Xem bảng, cấu trúc bảng</td></tr>
+<tr><td><code>SE09</code>, <code>SE10</code>, <code>SCC1</code></td><td>Transport request, copy cấu hình giữa client</td></tr>
+<tr><td><code>SU53</code>, <code>SUIM</code></td><td>Phân quyền</td></tr>
+<tr><td><code>ST22</code>, <code>SM37</code>, <code>SLG1</code></td><td>Dump, job, application log</td></tr>
+<tr><td><code>SCU3</code></td><td>Lịch sử thay đổi bảng cấu hình</td></tr>
+</table>

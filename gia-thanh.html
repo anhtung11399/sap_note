@@ -89,7 +89,7 @@
 <li><b>Overhead</b>: <code>CO43</code> cho mọi lệnh.</li>
 <li><b>WIP</b> (sản phẩm dở dang, lệnh chưa hoàn thành cuối kỳ): <code>KKAO</code> / <code>KKAX</code>. WIP ghi vào bảng cân đối (154) khi settle.</li>
 <li><b>Variance</b> (lệnh đã hoàn thành / TECO): <code>KKS1</code> / <code>KKS2</code>. Phân tích chênh lệch thành: giá đầu vào, lượng đầu vào, sử dụng nguồn lực, quy mô lô, ... </li>
-<li><b>Settlement</b>: <code>CO88</code> (hàng loạt), <code>KO88</code> (một lệnh). Chênh lệch settle vào tài khoản chênh lệch giá sản xuất (OBYC <code>PRD</code> modifier <code>PRF</code>) và có thể vào CO-PA; WIP vào tài khoản WIP.</li>
+<li><b>Settlement</b>: <code>CO88</code> (hàng loạt), <code>KO88</code> (một lệnh). Chênh lệch settle vào tài khoản chênh lệch giá sản xuất (OBYC <code>PRD</code> modifier <code>PRF</code>) và có thể vào CO-PA, WIP vào tài khoản WIP.</li>
 </ol>
 <div class="je"><div class="je-h">Settlement chênh lệch lệnh sản xuất<small>CO88</small></div><table><tr><th></th><th>Tài khoản</th><th style="text-align:right">Số tiền</th><th>Khoá</th></tr><tr class="dr"><td class="dc">Nợ</td><td class="acc">63290000 Chênh lệch giá sản xuất</td><td class="amt">400.000</td><td class="key">PRD-PRF</td></tr><tr class="cr"><td class="dc">Có</td><td class="acc">15400000 Chi phí SXKD dở dang / tài khoản đối ứng lệnh</td><td class="amt">400.000</td><td class="key"></td></tr></table></div>
 <aside class="tip"><p>Các bản S/4HANA mới có tuỳ chọn <b>event-based production cost posting</b>: WIP và chênh lệch được hạch toán ngay khi có giao dịch, không chờ đóng kỳ. Kiểm tra dự án của bạn dùng cách nào (period-based hay event-based) trước khi hướng dẫn người dùng.</p></aside>

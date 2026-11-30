@@ -35,11 +35,94 @@
     <p class="lead">Quy trình xử lý ticket, đọc message, tìm cấu hình gây lỗi, tra bảng, SAP Note / KBA, những lỗi FICO-MM hay gặp nhất và cách xử lý.</p>
     <div class="goals"><b>Học xong bài này bạn sẽ:</b><ul><li>Có phương pháp gỡ lỗi thay vì đoán</li><li>Tự tìm được cấu hình gây lỗi</li><li>Viết câu trả lời ticket rõ ràng</li></ul></div>
   </header>
-  <div class="prose"><p>Bài này đang được viết.</p></div>
+  <div class="prose"><h2 id="tu-sua-theo-kinh-nghiem-sang-go-loi-co-phuong-phap"><a href="#tu-sua-theo-kinh-nghiem-sang-go-loi-co-phuong-phap" class="anchor" aria-hidden="true">#</a>Từ "sửa theo kinh nghiệm" sang "gỡ lỗi có phương pháp"</h2>
+<p>Bạn đã có một năm support. Bước tiến lên consultant là: tìm được <b>nguyên nhân gốc</b> (cấu hình, dữ liệu gốc, quy trình, chương trình), không chỉ cách vượt qua lỗi lần này.</p>
+<figure class="dg"><svg viewBox="0 0 485.76000000000005 558" style="min-width:485.76000000000005px;max-width:485.76000000000005px" role="img" aria-label="Quy trình xử lý một ticket"><g class="nd fe"><rect x="10" y="10" width="425.76000000000005" height="66" rx="10"/><text x="222.88000000000002" y="40" class="tt" text-anchor="middle">1. Tái hiện</text><text x="222.88000000000002" y="58" class="ts" text-anchor="middle">T-code, dữ liệu, user, thời điểm, ảnh chụp</text></g><line x1="222.88000000000002" y1="80" x2="222.88000000000002" y2="124" class="ln" marker-end="url(#ar)"/><g class="nd go"><rect x="10" y="128" width="425.76000000000005" height="66" rx="10"/><text x="222.88000000000002" y="158" class="tt" text-anchor="middle">2. Đọc message</text><text x="222.88000000000002" y="176" class="ts" text-anchor="middle">số message, long text, technical info</text></g><line x1="222.88000000000002" y1="198" x2="222.88000000000002" y2="242" class="ln" marker-end="url(#ar)"/><g class="nd go"><rect x="10" y="246" width="425.76000000000005" height="66" rx="10"/><text x="222.88000000000002" y="276" class="tt" text-anchor="middle">3. Xác định loại</text><text x="222.88000000000002" y="294" class="ts" text-anchor="middle">cấu hình, master data, phân quyền, chương trình, quy trình</text></g><line x1="222.88000000000002" y1="316" x2="222.88000000000002" y2="360" class="ln" marker-end="url(#ar)"/><g class="nd warn"><rect x="10" y="364" width="425.76000000000005" height="66" rx="10"/><text x="222.88000000000002" y="394" class="tt" text-anchor="middle">4. Tìm nguồn</text><text x="222.88000000000002" y="412" class="ts" text-anchor="middle">IMG, bảng, SAP Note, debug</text></g><line x1="222.88000000000002" y1="434" x2="222.88000000000002" y2="478" class="ln" marker-end="url(#ar)"/><g class="nd ok"><rect x="10" y="482" width="425.76000000000005" height="66" rx="10"/><text x="222.88000000000002" y="512" class="tt" text-anchor="middle">5. Sửa và phòng ngừa</text><text x="222.88000000000002" y="530" class="ts" text-anchor="middle">sửa đúng chỗ, transport, cập nhật tài liệu</text></g></svg><figcaption>Quy trình xử lý một ticket</figcaption></figure>
+
+<h2 id="doc-message-nhu-consultant"><a href="#doc-message-nhu-consultant" class="anchor" aria-hidden="true">#</a>Đọc message như consultant</h2>
+<p>Mọi thông báo SAP có <b>message class</b> và <b>số</b>. Nhấp đúp vào thông báo (hoặc biểu tượng "?") để xem long text, nhiều long text có nút đi thẳng tới điểm cấu hình liên quan. Nút "Technical information" cho message class / số.</p>
+<div class="sapw" role="img" aria-label="Performance Assistant"><div class="sapw-h"><b>Message</b><span>Performance Assistant</span><span class="sim">Mô phỏng</span></div><div class="sapw-b"><div class="sapw-f"><span>Message no.</span><span>M7 021</span><span>Text</span><span>Deficit of SL Unrestricted-use 20 KG : RM-0001 1100 1101</span></div><div class="sapw-sec">Diagnosis</div><div class="sapw-f"><span></span><span>The available stock in storage location 1101 of plant 1100 is less than the quantity to be posted</span></div><div class="sapw-sec">Procedure</div><div class="sapw-f"><span></span><span>Check the stock (MMBE) and the sequence of goods movements. Negative stocks are only possible if allowed for plant, storage location and material</span></div></div></div>
+<table>
+<tr><th>Message class</th><th>Phân hệ</th></tr>
+<tr><td><code>F5</code>, <code>FH</code>, <code>FS</code>, <code>GLT0</code>, <code>FAGL_...</code></td><td>FI chứng từ, GL</td></tr>
+<tr><td><code>KI</code>, <code>KM</code>, <code>KO</code></td><td>CO (KI: đối tượng CO khi hạch toán)</td></tr>
+<tr><td><code>M7</code></td><td>Inventory management (MIGO)</td></tr>
+<tr><td><code>M8</code></td><td>Invoice verification (MIRO)</td></tr>
+<tr><td><code>ME</code>, <code>06</code></td><td>Mua hàng</td></tr>
+<tr><td><code>AA</code>, <code>AU</code></td><td>Asset Accounting</td></tr>
+<tr><td><code>CK</code>, <code>C+</code></td><td>Product costing, ML</td></tr>
+<tr><td><code>VF</code>, <code>V1</code></td><td>SD billing, sales</td></tr>
+</table>
+<aside class="tip"><p>Nhiều message M7 / M8 có thể đổi mức độ (cảnh báo / lỗi / tắt) bằng cấu hình system messages: <code>OMCQ</code> (inventory management), cấu hình tương tự trong LIV, và <code>OBA5</code> cho message FI. Trước khi "tắt cảnh báo cho người dùng đỡ phiền", hỏi kỹ ai là người chịu trách nhiệm kiểm soát đó.</p></aside>
+
+<h2 id="bon-nguon-nguyen-nhan"><a href="#bon-nguon-nguyen-nhan" class="anchor" aria-hidden="true">#</a>Bốn nguồn nguyên nhân</h2>
+<table>
+<tr><th>Loại</th><th>Dấu hiệu</th><th>Ví dụ</th><th>Sửa ở</th></tr>
+<tr><td><b>Master data</b></td><td>Lỗi chỉ xảy ra với một vật tư / NCC / cost center</td><td>Thiếu view Accounting, cost center khoá, BP thiếu company code</td><td>Dữ liệu gốc (người dùng / data team)</td></tr>
+<tr><td><b>Cấu hình</b></td><td>Lỗi xảy ra với mọi đối tượng cùng loại mới</td><td>Valuation class mới thiếu OBYC, document type thiếu number range</td><td>IMG ở DEV + transport</td></tr>
+<tr><td><b>Phân quyền</b></td><td>Lỗi "You are not authorized", lỗi chỉ xảy ra với một số user</td><td>Thiếu company code trong role</td><td>Đội phân quyền (<code>SU53</code> để xem kiểm tra thất bại gần nhất)</td></tr>
+<tr><td><b>Chương trình / quy trình</b></td><td>Lỗi trong enhancement, interface, người dùng làm sai thứ tự</td><td>Validation tuỳ chỉnh chặn sai, MIRO trước MIGO</td><td>Developer / đào tạo người dùng</td></tr>
+</table>
+
+<h2 id="cong-cu-cua-consultant"><a href="#cong-cu-cua-consultant" class="anchor" aria-hidden="true">#</a>Công cụ của consultant</h2>
+<ul>
+<li><code>SE16N</code> / <code>SE16H</code>: xem dữ liệu bảng.</li>
+<li><code>SU53</code>: kiểm tra phân quyền thất bại gần nhất của user. <code>SUIM</code>: tra cứu phân quyền.</li>
+<li><code>ST22</code>: dump ABAP (lỗi chương trình), gửi cho developer kèm thời điểm và user.</li>
+<li><code>SM37</code>: job nền (AFAB, MRBR tự động, ML) chạy lỗi?</li>
+<li><code>SLG1</code>: application log.</li>
+<li>Change log: material (<code>MM04</code>), BP (BP → Change history), GL (<code>FS04</code>), cấu hình (<code>SCU3</code> nếu bật table logging), chứng từ (<code>FB04</code>). Trả lời "ai đổi gì, khi nào".</li>
+<li><code>/h</code> debug: consultant chức năng nên biết đặt breakpoint ở message (Breakpoint → at Message) để tìm chỗ phát sinh lỗi, đọc giá trị biến. Không sửa giá trị biến trên PRD.</li>
+<li><b>SAP Note / KBA</b> trên SAP for Me (Knowledge Base): tìm theo số message + T-code. Nhiều lỗi lạ là bug đã có Note sửa.</li>
+</ul>
+
+<h2 id="20-loi-fico-mm-gap-nhieu-nhat"><a href="#20-loi-fico-mm-gap-nhieu-nhat" class="anchor" aria-hidden="true">#</a>20 lỗi FICO-MM gặp nhiều nhất</h2>
+<table>
+<tr><th>Message</th><th>Nghĩa</th><th>Hướng xử lý</th></tr>
+<tr><td>Posting period ... is not open (message class F5)</td><td>Kỳ FI đóng cho loại tài khoản</td><td>OB52 (đúng người có quyền), hoặc sửa ngày hạch toán</td></tr>
+<tr><td><code>M7 053</code> Posting only possible in periods ... and ...</td><td>Kỳ MM</td><td>MMRV / MMPV</td></tr>
+<tr><td>Account determination for entry ... not possible (M7 / M8)</td><td>Thiếu OBYC</td><td>OMWB tìm key thiếu, bổ sung OBYC</td></tr>
+<tr><td><code>KI 235</code> Account requires an assignment to a CO object</td><td>Chi phí thiếu cost center / order</td><td>Nhập đối tượng, hoặc OKB9</td></tr>
+<tr><td>Cost center ... is blocked / does not exist on date (message class KI)</td><td>Cost center khoá / hết hiệu lực</td><td>Sửa master hoặc dùng cost center khác</td></tr>
+<tr><td><code>F5 808</code> Field ... is a required field for G/L account ...</td><td>Field status bắt buộc</td><td>Nhập trường, hoặc xem lại field status group</td></tr>
+<tr><td><code>F5 702</code> Balance in transaction currency</td><td>Chứng từ không cân</td><td>Kiểm tra số tiền, thuế (tự tính thuế chưa bật?)</td></tr>
+<tr><td>G/L account ... is not defined in company code</td><td>GL chưa tạo phần company code</td><td>FS00 tạo dữ liệu company code</td></tr>
+<tr><td><code>M7 021</code> Deficit of ... stock</td><td>Không đủ tồn</td><td>Kiểm tra tồn (MMBE), thứ tự giao dịch, cho phép âm nếu phù hợp</td></tr>
+<tr><td>MIRO: Balance not zero / price variance (M8)</td><td>Hoá đơn lệch với PO</td><td>Kiểm tra số tiền, thuế, giá, dùng invoice reduction nếu cần</td></tr>
+<tr><td>Hoá đơn bị khoá thanh toán</td><td>Vượt tolerance</td><td>MRBR, xem lại OMR6</td></tr>
+<tr><td><code>ME</code> Vendor ... not created for purchasing org</td><td>BP thiếu role FLVN01 cho POrg</td><td>Bổ sung BP</td></tr>
+<tr><td>Supplier not created in company code (MIRO)</td><td>BP thiếu FLVN00</td><td>Bổ sung BP</td></tr>
+<tr><td>Billing không sang kế toán</td><td>VKOA, kỳ, thiếu profit center...</td><td>VFX3 → log, VF02 Release to Accounting</td></tr>
+<tr><td><code>AA</code> lỗi AFAB</td><td>Cost center khoá, kỳ chưa mở</td><td>Log AFAB, sửa master</td></tr>
+<tr><td>Balancing field "Profit Center" in line item not filled</td><td>Document splitting không suy ra được PC</td><td>Nhập PC / đối tượng CO, kiểm tra quy tắc splitting</td></tr>
+<tr><td>Exchange rate ... not maintained</td><td>Thiếu tỷ giá</td><td>OB08</td></tr>
+<tr><td>Number range ... does not exist / interval</td><td>Năm mới chưa tạo number range</td><td>FBN1 (trực tiếp trên hệ thống)</td></tr>
+<tr><td>PO không bị khoá duyệt</td><td>Release strategy không khớp</td><td>Kiểm tra characteristic, mô phỏng</td></tr>
+<tr><td>Valuation class cannot be changed</td><td>Còn tồn / PO mở</td><td>Quy trình đổi valuation class có kiểm soát</td></tr>
+</table>
+<p>Một số số message trong bảng chỉ để minh hoạ dạng thông báo: số chính xác có thể khác theo phiên bản, luôn đọc trong "Technical information". Danh sách chi tiết hơn ở trang <a href="loi-thuong-gap.html">Lỗi thường gặp</a>.</p>
+
+<h2 id="tra-loi-ticket-nhu-consultant"><a href="#tra-loi-ticket-nhu-consultant" class="anchor" aria-hidden="true">#</a>Trả lời ticket như consultant</h2>
+<div class="code"><div class="code-h"><span>Mẫu trả lời ticket</span><button class="copy" type="button">Sao chép</button></div><pre><code>Hiện tượng: Xuất kho 201 vật tư RM-0098 báo &quot;Account determination for entry YVN1 GBB VBR 0001 3060 not possible&quot;.
+Nguyên nhân: Valuation class 3060 (tạo ngày 12/03, request DEVK900123) chưa được khai báo tài khoản cho GBB-VBR trong OBYC.
+Xử lý: Đã bổ sung OBYC GBB / 0001 / VBR / 3060 -&gt; 62110000 (request DEVK900140), kiểm tra bằng OMWB, đã transport QAS. Chờ duyệt để chuyển PRD.
+Phòng ngừa: Bổ sung bước &quot;rà OBYC cho mọi key&quot; vào checklist tạo valuation class mới. Đã rà các key VAX, VNG, INV, BSA cho 3060.
+Người dùng: Sau khi PRD được cập nhật (dự kiến 15h hôm nay), vui lòng thực hiện lại giao dịch, không cần thay đổi dữ liệu.</code></pre></div>
+
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Một người dùng không hạch toán được, người khác cùng phòng làm được với cùng dữ liệu. Kiểm tra gì đầu tiên?</p><div class="qo"><button type="button" class="opt" data-ok>Phân quyền: SU53 ngay sau khi lỗi xảy ra với user đó</button><button type="button" class="opt">OBYC</button><button type="button" class="opt">OB52</button><button type="button" class="opt">Master data vật tư</button></div><p class="why" hidden>Cùng dữ liệu, khác người là dấu hiệu phân quyền (hoặc tham số user như default company code).</p></div>
+<div class="quiz"><p class="qq"><b>Câu hỏi nhanh.</b> Muốn biết ai đã đổi payment terms của một nhà cung cấp tuần trước. Dùng gì?</p><div class="qo"><button type="button" class="opt" data-ok>Change history của BP (hoặc change document của vendor)</button><button type="button" class="opt">SE16N bảng LFB1</button><button type="button" class="opt">ST22</button><button type="button" class="opt">SM37</button></div><p class="why" hidden>Change document ghi lại ai đổi, giá trị cũ / mới, thời điểm.</p></div>
+
+<details class="ex"><summary>Tự gỡ lại ba ticket cũ</summary>
+<p>Chọn ba ticket bạn từng xử lý (hoặc ba lỗi trong bảng trên). Với mỗi ticket, viết lại theo mẫu trả lời: hiện tượng, nguyên nhân gốc (chỉ ra điểm cấu hình / bảng cụ thể), xử lý, phòng ngừa. Nếu trước đây bạn chỉ "làm cách khác cho qua", hãy tìm nguyên nhân thật trên sandbox.</p>
+<details class="sol"><summary>Cách đánh giá</summary>
+<p>Một câu trả lời tốt: người đọc không cần hỏi lại, có điểm cấu hình / số request cụ thể, có phần phòng ngừa để ticket tương tự không quay lại. Những câu trả lời này cũng là chất liệu tốt cho phỏng vấn (bài 26).</p>
+</details>
+</details>
+</div>
   <div class="done-box"><button class="done-btn" type="button" data-slug="ho-tro-su-co">Đánh dấu đã học xong bài này</button></div>
   <nav class="pn"><a class="prev" href="bao-cao-fiori.html"><small>Bài trước</small>Báo cáo, Fiori app và dữ liệu</a><a class="next" href="du-an.html"><small>Bài tiếp theo</small>Dự án mô phỏng: công ty sản xuất Sao Mai trên S/4HANA</a></nav>
 </article></main>
-  
+  <nav class="toc" aria-label="Trong bài này"><div class="toc-h">Trong bài này</div><a href="#tu-sua-theo-kinh-nghiem-sang-go-loi-co-phuong-phap">Từ &quot;sửa theo kinh nghiệm&quot; sang &quot;gỡ lỗi có phương pháp&quot;</a><a href="#doc-message-nhu-consultant">Đọc message như consultant</a><a href="#bon-nguon-nguyen-nhan">Bốn nguồn nguyên nhân</a><a href="#cong-cu-cua-consultant">Công cụ của consultant</a><a href="#20-loi-fico-mm-gap-nhieu-nhat">20 lỗi FICO-MM gặp nhiều nhất</a><a href="#tra-loi-ticket-nhu-consultant">Trả lời ticket như consultant</a></nav>
 </div>
 </body>
 </html>

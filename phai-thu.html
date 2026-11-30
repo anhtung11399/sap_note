@@ -52,7 +52,7 @@
 <tr><td><code>MWS</code></td><td>Thuế đầu ra (tài khoản thực tế lấy từ cấu hình thuế OB40)</td><td>33311</td></tr>
 <tr><td><code>EVV</code></td><td>Cash clearing (bán thu tiền ngay)</td><td></td></tr>
 </table>
-<p>Ví dụ thiết kế: account assignment group KH <code>01</code> trong nước, <code>02</code> nước ngoài, <code>03</code> bên liên quan; account assignment group vật tư <code>10</code> thành phẩm, <code>20</code> hàng hoá, <code>30</code> dịch vụ. VKOA cho ra 5112 (thành phẩm), 5111 (hàng hoá), 5113 (dịch vụ), tách riêng doanh thu nội bộ cho bên liên quan.</p>
+<p>Ví dụ thiết kế: account assignment group KH <code>01</code> trong nước, <code>02</code> nước ngoài, <code>03</code> bên liên quan, account assignment group vật tư <code>10</code> thành phẩm, <code>20</code> hàng hoá, <code>30</code> dịch vụ. VKOA cho ra 5112 (thành phẩm), 5111 (hàng hoá), 5113 (dịch vụ), tách riêng doanh thu nội bộ cho bên liên quan.</p>
 <aside class="warn"><p>Billing không chuyển được sang kế toán (trạng thái "Error in account determination") khi thiếu dòng VKOA cho tổ hợp mới. Xem bằng <code>VFX3</code>, phân tích bằng nút "Account determination analysis" trong billing (<code>VF02</code> → Goto → Header → Account determination). Sửa VKOA rồi chuyển lại từ VF02 (Release to Accounting).</p></aside>
 
 <h2 id="hoa-don-khach-hang-khong-tu-sd"><a href="#hoa-don-khach-hang-khong-tu-sd" class="anchor" aria-hidden="true">#</a>Hoá đơn khách hàng không từ SD</h2>
